@@ -4,6 +4,67 @@
 
 ---
 
+## Changelog
+
+### 2026-11-30 — BFX Buy Now button
+Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile bar, and `trackBuyClick` utility. Replaced "Add to Cart" on product page hero and `ProductCard` with `BuyButton`. The `Product` type gained `buy_url?: string | null`.
+
+---
+
+## BuyButton
+
+**File:** `src/components/BuyButton.tsx`  
+**Purpose:** External checkout link to bestforextool.com. Always an `<a>` tag (navigation, not action) or a non-interactive `<div>` when unavailable. Never a `<button>`.
+
+### Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `buyUrl` | `string \| null` | — | `null` renders unavailable state |
+| `eaName` | `string` | — | Used in `aria-label` |
+| `variant` | `"primary" \| "compact" \| "sticky"` | `"primary"` | Controls size and layout |
+| `className` | `string?` | — | Applied to wrapper |
+| `onBeforeNavigate` | `() => void` | — | Fire-and-forget tracking hook |
+
+### Variants
+
+| Variant | Usage | Layout |
+|---|---|---|
+| `primary` | Product page hero summary box | Full-width, two-line label, affiliate disclosure below |
+| `compact` | `ProductCard` listing | Single line "Buy now →", no disclosure |
+| `sticky` | `BuyButtonSticky` mobile bar | Full-width, two-line label, `rounded-lg` |
+
+### Tokens used
+- `bg-primary` / `text-primary-foreground` — teal CTA background
+- `hover:opacity-90` — hover state (no `--color-primary-dark` defined yet)
+- `focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2` — focus ring
+- `text-muted-foreground text-xs` — affiliate disclosure and secondary label text
+
+### Accessibility
+- Enabled state: `<a>` with `aria-label="Buy {name} on bestforextool.com"` and `sr-only` new-tab notice
+- Unavailable state: `<div>` — no link, no keyboard trap, `opacity-50 cursor-not-allowed`
+- `min-h-[44px]` enforces 44px touch target on all variants
+- `data-testid="buy-button"` on enabled `<a>`, `data-testid="buy-unavailable"` on unavailable `<div>`
+
+### Do / Don't
+- **Do** pass `onBeforeNavigate` from the parent to fire click tracking before navigation
+- **Do** show affiliate disclosure on `primary` and `sticky` variants
+- **Don't** show disclosure on `compact` (listing card, space-constrained)
+- **Don't** use a `<button>` — the action is external navigation
+
+---
+
+## BuyButtonSticky
+
+**File:** `src/components/BuyButtonSticky.tsx`  
+**Purpose:** Mobile-only fixed bar at the bottom of product pages. Hidden on `lg:` and above (`lg:hidden`). Renders nothing when `buyUrl` is `null`.
+
+- `z-40` — below cookie banners (typically z-50+), same layer as site header
+- `pb-[env(safe-area-inset-bottom)]` — iOS safe-area notch padding
+- `data-testid="buy-button-sticky"` on the root div
+
+---
+
 ## 1. Current Tokens
 
 All CSS tokens are defined in `src/styles.css` via `@theme inline` and `:root` custom properties. No separate `tailwind.config.ts` exists — Tailwind 4 is configured entirely through the CSS layer.
