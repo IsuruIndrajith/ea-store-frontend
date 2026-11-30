@@ -15,10 +15,11 @@ export type { Product, Category, ProductExtended, ProductImage, SetReviewData, S
 
 // import.meta.env is only available in the client bundle (Vite replaces it at build time).
 // On the SSR server, fall back to process.env so server-side loaders can reach the backend.
-export const API_URL = (import.meta.env["VITE_API_URL"] ??
-  (typeof process !== "undefined" ? process.env["VITE_API_URL"] : undefined)) as
-  | string
-  | undefined;
+export const API_URL =
+  (import.meta.env["VITE_API_URL"] ??
+    (typeof process !== "undefined" ? process.env["VITE_API_URL"] : undefined)) ||
+  // Empty VITE_API_URL means the Vite proxy is configured; SSR needs an absolute URL.
+  (typeof window === "undefined" ? "http://localhost:9000" : "");
 
 export class ApiError extends Error {
   constructor(
@@ -42,6 +43,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const response = await fetch(`${API_URL.replace(/\/$/, "")}/api${path}`, {
     ...init,
     headers,
+    signal: init.signal ?? AbortSignal.timeout(10_000),
   });
   const responseText = await response.text();
   let body: unknown = null;

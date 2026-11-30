@@ -17,7 +17,12 @@ export default defineConfig({
   },
   vite: {
     server: {
+      host: true,
       proxy: {
+        "/api": {
+          target: "http://localhost:9000",
+          changeOrigin: true,
+        },
         // Forward /images requests to the Laravel backend so images placed in
         // ea-store/public/images/ are reachable from the frontend dev server.
         "/images": {
