@@ -45,6 +45,26 @@ export const Route = createFileRoute("/product/$slug")({
       },
       { property: "og:type", content: "product" },
     ],
+    scripts:
+      loaderData?.buy_url && loaderData.sale_price > 0
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                name: loaderData.name,
+                offers: {
+                  "@type": "Offer",
+                  url: loaderData.buy_url,
+                  price: loaderData.sale_price.toFixed(2),
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                },
+              }),
+            },
+          ]
+        : [],
   }),
   component: ProductPage,
   notFoundComponent: () => (
