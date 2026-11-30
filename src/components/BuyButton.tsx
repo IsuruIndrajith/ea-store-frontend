@@ -33,7 +33,7 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
         data-testid="buy-button"
         href={buyUrl}
         target="_blank"
-        rel="nofollow noopener noreferrer"
+        rel="sponsored noopener noreferrer"
         aria-label={`Buy ${eaName} on bestforextool.com`}
         className={`${baseClasses} ${variantClasses[variant]}`}
         onClick={() => onBeforeNavigate?.()}
