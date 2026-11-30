@@ -32,7 +32,7 @@ export const Route = createFileRoute("/product/$slug")({
       },
       {
         name: "description",
-        content: loaderData?.meta_description ?? loaderData?.description.slice(0, 155) ?? "",
+        content: loaderData?.meta_description ?? loaderData?.description?.slice(0, 155) ?? "",
       },
       {
         property: "og:title",
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/product/$slug")({
       },
       {
         property: "og:description",
-        content: loaderData?.meta_description ?? loaderData?.description.slice(0, 155) ?? "",
+        content: loaderData?.meta_description ?? loaderData?.description?.slice(0, 155) ?? "",
       },
       { property: "og:type", content: "product" },
     ],
