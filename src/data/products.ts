@@ -119,5 +119,6 @@ export interface Product {
   set_review_data?: SetReviewData;
   set_review_slug?: string;
   is_purchasable?: boolean;
+  buy_url?: string | null;
 }
 
