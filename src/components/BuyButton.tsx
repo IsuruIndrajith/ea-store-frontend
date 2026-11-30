@@ -22,9 +22,9 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
     "inline-flex items-center justify-center min-h-[44px] rounded-full bg-primary text-primary-foreground font-semibold transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
   const variantClasses: Record<NonNullable<BuyButtonProps["variant"]>, string> = {
-    primary: "w-full px-6 py-4 gap-2 flex-col",
-    compact: "px-3.5 py-2 text-sm gap-1",
-    sticky: "w-full px-6 py-4 rounded-lg gap-2 flex-col",
+    primary: "w-full px-4 py-2 text-sm",
+    compact: "px-3 py-1.5 text-sm",
+    sticky: "w-full px-4 py-2 text-sm rounded-lg",
   };
 
   return (
@@ -38,14 +38,7 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
         className={`${baseClasses} ${variantClasses[variant]}`}
         onClick={() => onBeforeNavigate?.()}
       >
-        {variant === "compact" ? (
-          <span className="font-bold">Buy now &rarr;</span>
-        ) : (
-          <>
-            <span className="font-bold">Buy now</span>
-            <span className="text-xs font-normal opacity-80">Secure checkout on bestforextool.com</span>
-          </>
-        )}
+        <span className="font-bold">Buy now</span>
         <span className="sr-only"> (opens in new tab)</span>
       </a>
       {variant !== "compact" && (
