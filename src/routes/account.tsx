@@ -18,10 +18,10 @@ import {
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Your Account — ForexEA360" },
+      { title: "Your Account — Top10EA" },
       {
         name: "description",
-        content: "Manage your ForexEA360 account, orders, and product licenses.",
+        content: "Manage your Top10EA account, orders, and product licenses.",
       },
     ],
   }),
@@ -200,7 +200,7 @@ function AccountPage() {
         </>
       ) : (
         <div className="mx-auto max-w-md rounded-2xl border bg-card p-6">
-          <p className="text-sm text-muted-foreground">ForexEA360</p>
+          <p className="text-sm text-muted-foreground">Top10EA</p>
           <h1 className="mt-1 text-3xl font-bold">
             {mode === "register" ? "Create your account" : "Sign in"}
           </h1>

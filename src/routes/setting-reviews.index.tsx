@@ -7,7 +7,7 @@ export const Route = createFileRoute("/setting-reviews/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(setReviewsQuery()),
   head: () => ({
     meta: [
-      { title: "Setting Reviews — ForexEA360" },
+      { title: "Setting Reviews — Top10EA" },
       {
         name: "description",
         content:

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
   head: ({ loaderData: sr }) => ({
     meta: sr
       ? [
-          { title: `${sr.meta_title ?? sr.h1 ?? "Setting Review"} — ForexEA360` },
+          { title: `${sr.meta_title ?? sr.h1 ?? "Setting Review"} — Top10EA` },
           { name: "description", content: sr.meta_description ?? "" },
           { property: "og:title", content: sr.h1 ?? "Setting Review" },
           { property: "og:description", content: sr.meta_description ?? "" },

@@ -35,12 +35,12 @@ export const Route = createFileRoute("/shop")({
   errorComponent: ({ error }) => <ShopError error={error as Error} />,
   head: () => ({
     meta: [
-      { title: "Expert Advisors — ForexEA360" },
+      { title: "Expert Advisors — Top10EA" },
       {
         name: "description",
         content: "Browse all Expert Advisors and indicators for MT4 and MT5.",
       },
-      { property: "og:title", content: "Expert Advisors — ForexEA360" },
+      { property: "og:title", content: "Expert Advisors — Top10EA" },
       {
         property: "og:description",
         content: "Browse all Expert Advisors and indicators for MT4 and MT5.",

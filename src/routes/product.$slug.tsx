@@ -27,8 +27,8 @@ export const Route = createFileRoute("/product/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.meta_title ?? loaderData.name + " " + loaderData.version} — ForexEA360`
-          : "Product — ForexEA360",
+          ? `${loaderData.meta_title ?? loaderData.name + " " + loaderData.version} — Top10EA`
+          : "Product — Top10EA",
       },
       {
         name: "description",
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/product/$slug")({
       },
       {
         property: "og:title",
-        content: loaderData ? `${loaderData.name} — ForexEA360` : "Product — ForexEA360",
+        content: loaderData ? `${loaderData.name} — Top10EA` : "Product — Top10EA",
       },
       {
         property: "og:description",

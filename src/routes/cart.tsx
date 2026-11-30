@@ -10,9 +10,9 @@ import { useCart } from "@/lib/cart";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Cart — ForexEA360" },
+      { title: "Your Cart — Top10EA" },
       { name: "description", content: "Review the Expert Advisors in your cart." },
-      { property: "og:title", content: "Your Cart — ForexEA360" },
+      { property: "og:title", content: "Your Cart — Top10EA" },
       { property: "og:description", content: "Review the Expert Advisors in your cart." },
     ],
   }),

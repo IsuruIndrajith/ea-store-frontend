@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart, UserRound } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { BRAND } from "@/config/brand";
 
-/** Inline SVG matching the ForexEA360 logo — partial-circle frame + ascending candlesticks */
+/** Inline SVG candlestick mark used alongside the Top10EA wordmark */
 function LogoMark({ size = 34 }: { size?: number }) {
   return (
     <svg
@@ -48,11 +49,13 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
 
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 select-none">
-          <LogoMark />
-          <span className="font-display text-[1.15rem] font-bold leading-none tracking-tight">
-            Forex<span className="text-primary">EA</span>360
-          </span>
+        <Link to="/" className="flex items-center gap-2 select-none">
+          <img
+            src="/brand/top10ea.com_logo_dark-removebg-preview.png"
+            alt={BRAND.name}
+            height={34}
+            className="h-[34px] w-auto"
+          />
         </Link>
 
         {/* Primary nav (desktop) */}
@@ -113,11 +116,13 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border/40">
       <div className="mx-auto max-w-7xl px-4 py-10">
         <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-2.5 select-none">
-            <LogoMark size={28} />
-            <span className="font-display text-base font-bold leading-none">
-              Forex<span className="text-primary">EA</span>360
-            </span>
+          <Link to="/" className="flex items-center gap-2 select-none">
+            <img
+              src="/brand/top10ea.com_logo_dark-removebg-preview.png"
+              alt={BRAND.name}
+              height={28}
+              className="h-7 w-auto"
+            />
           </Link>
           <nav className="flex flex-wrap gap-6 text-sm text-muted-foreground">
             <Link to="/shop" className="transition hover:text-primary">
@@ -142,7 +147,7 @@ export function SiteFooter() {
         </div>
         <p className="text-xs text-muted-foreground">
           Trading forex involves significant risk and may not be suitable for everyone.
-          Past performance does not guarantee future results. &nbsp;ForexEA360 - All right reserved. ©2026
+          Past performance does not guarantee future results. &nbsp;{BRAND.copyright}
         </p>
       </div>
     </footer>
