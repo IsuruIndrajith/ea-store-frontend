@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingCart, Star, TrendingUp } from "lucide-react";
+import { Star, TrendingUp } from "lucide-react";
 import type { Product } from "@/data/products";
 import { discount, money } from "@/lib/api";
-import { useCart } from "@/lib/cart";
-import { toast } from "sonner";
+import { BuyButton } from "@/components/BuyButton";
+import { trackBuyClick } from "@/lib/trackBuyClick";
 
 export function ProductArt({ p, large = false }: { p: Product; large?: boolean }) {
   if (p.thumbnail_url) {
@@ -56,7 +56,6 @@ export function ProductArt({ p, large = false }: { p: Product; large?: boolean }
 }
 
 export function ProductCard({ p }: { p: Product }) {
-  const { add } = useCart();
   return (
     <div className="group relative flex flex-col rounded-2xl border border-border/60 bg-card p-3 transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_8px_32px_-8px_rgba(0,229,160,0.2)]">
       <span className="absolute left-5 top-5 z-10 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-destructive-foreground">
@@ -83,17 +82,12 @@ export function ProductCard({ p }: { p: Product }) {
             <p className="text-xs text-muted-foreground line-through">{money(p.price)}</p>
             <p className="text-lg font-bold text-primary">{money(p.sale_price)}</p>
           </div>
-          <button
-            disabled={p.is_purchasable === false}
-            onClick={() => {
-              add(p.slug);
-              toast.success(`${p.name} added to cart`);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <ShoppingCart className="h-3.5 w-3.5" />
-            {p.is_purchasable === false ? "Unavailable" : "Add"}
-          </button>
+          <BuyButton
+            buyUrl={p.buy_url ?? null}
+            eaName={p.name}
+            variant="compact"
+            onBeforeNavigate={() => trackBuyClick(p.slug, "listing_card")}
+          />
         </div>
       </div>
     </div>
