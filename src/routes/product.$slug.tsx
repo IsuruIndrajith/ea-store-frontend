@@ -1,14 +1,15 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, ShoppingCart, Star, ExternalLink } from "lucide-react";
-import { toast } from "sonner";
+import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { productQuery, productsQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
-import { useCart } from "@/lib/cart";
+import { BuyButton } from "@/components/BuyButton";
+import { BuyButtonSticky } from "@/components/BuyButtonSticky";
+import { trackBuyClick } from "@/lib/trackBuyClick";
 
 export const Route = createFileRoute("/product/$slug")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -682,8 +683,11 @@ function InstallGuideTab({ ext }: { ext?: ProductExtended | undefined }) {
 function ProductPage() {
   const p = Route.useLoaderData();
   const { data: all } = useSuspenseQuery(productsQuery());
-  const { add } = useCart();
   const [tab, setTab] = useState<Tab>("Description");
+
+  function handleBuyClick() {
+    trackBuyClick(p.slug, "product_page");
+  }
   const related = all
     .filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c)))
     .slice(0, 4);
@@ -726,17 +730,13 @@ function ProductPage() {
               ))}
             </div>
           )}
-          <button
-            disabled={p.is_purchasable === false}
-            onClick={() => {
-              add(p.slug);
-              toast.success(`${p.name} added to cart`);
-            }}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-semibold text-primary-foreground shadow-gold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <ShoppingCart className="h-5 w-5" />{" "}
-            {p.is_purchasable === false ? "Unavailable" : "Add to Cart"}
-          </button>
+          <BuyButton
+            buyUrl={p.buy_url ?? null}
+            eaName={p.name}
+            variant="primary"
+            className="mt-8"
+            onBeforeNavigate={handleBuyClick}
+          />
           <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
             {p.features.slice(0, 3).map((f) => (
               <li key={f} className="flex gap-2">
@@ -805,6 +805,7 @@ function ProductPage() {
           </div>
         </section>
       )}
+      <BuyButtonSticky buyUrl={p.buy_url ?? null} eaName={p.name} onBeforeNavigate={handleBuyClick} />
     </div>
   );
 }
