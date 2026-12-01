@@ -10,10 +10,11 @@ interface BuyButtonStickyProps {
 export function BuyButtonSticky({ buyUrl, eaName, onBeforeNavigate }: BuyButtonStickyProps) {
   if (!buyUrl) return null;
 
+  // sticky (not fixed): stops at the end of the page content so the footer is never covered
   return (
     <div
       data-testid="buy-button-sticky"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-card border-t border-border px-4 py-3"
+      className="sticky bottom-0 z-40 -mx-4 -mb-12 mt-8 lg:hidden bg-card border-t border-border px-4 py-3"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       <div className="flex items-center gap-3 max-w-7xl mx-auto">
