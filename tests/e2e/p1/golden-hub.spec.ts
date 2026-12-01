@@ -34,7 +34,10 @@ test("G1+G2 create QA Test EA 001, tick MT5 + XAUUSD, reload", async ({ page }) 
   await page.getByText("Forex EA", { exact: true }).locator("xpath=following::label[contains(.,'Meta Trader 5')][1]").click();
   await page.locator("label", { hasText: "XAUUSD" }).first().click();
   // remove the empty default Signals row (its Type is required; pre-existing behaviour)
+  await page.waitForTimeout(1500);
   await page.locator('button[title="Delete"], button[aria-label="Delete"]').first().click();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('button[title="Delete"]')).toHaveCount(0);
   // gallery image
   await page.locator('input[type="file"]').nth(2).setInputFiles(fileURLToPath(new URL("./fixtures/qa-gallery.png", import.meta.url)));
   await page.waitForTimeout(2500);
