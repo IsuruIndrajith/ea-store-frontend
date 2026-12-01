@@ -8,7 +8,7 @@ import {
   pageOutOfRange,
 } from "@/components/ListingView";
 import { NAV_ITEMS } from "@/config/nav";
-import { fallbackIntro, listingHead } from "@/lib/seo";
+import { categoryHeading, fallbackIntro, listingHead } from "@/lib/seo";
 
 const seedPaths = new Set(
   NAV_ITEMS.flatMap((i) => [i, ...(i.children ?? [])]).map((i) => (i.href ?? "").slice(1)),
@@ -37,8 +37,8 @@ export const Route = createFileRoute("/$")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { cat, data, page } = loaderData;
-    const heading = cat.heading ?? cat.name;
+    const { cat, parent, data, page } = loaderData;
+    const heading = categoryHeading(cat, parent);
     return listingHead({
       title: cat.meta_title ?? heading,
       description: cat.meta_description ?? cat.intro ?? fallbackIntro(heading),
@@ -57,7 +57,7 @@ function CategoryListing() {
   const base = `/${cat.path}`;
   return (
     <ListingView
-      heading={cat.heading ?? cat.name}
+      heading={categoryHeading(cat, parent)}
       intro={cat.intro}
       breadcrumbs={[
         { label: "Home", href: "/" },

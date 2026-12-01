@@ -314,7 +314,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="text-xs text-muted-foreground">
-          {RISK_WARNING_TEXT} &nbsp;{BRAND.copyright}
+          <span data-testid="risk-warning">{RISK_WARNING_TEXT}</span> &nbsp;{BRAND.copyright}
         </p>
       </div>
     </footer>

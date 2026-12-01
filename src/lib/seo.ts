@@ -33,5 +33,11 @@ export function listingHead(o: {
   };
 }
 
+/** Spec P1.3: explicit heading, else "{parent} - {name}", else name. */
+export const categoryHeading = (
+  cat: { heading?: string | null; name: string },
+  parent?: { name: string },
+) => cat.heading ?? (parent ? `${parent.name} - ${cat.name}` : cat.name);
+
 export const fallbackIntro = (heading: string) =>
   `Browse the published ${heading} reviewed on ${BRAND.name}.`;

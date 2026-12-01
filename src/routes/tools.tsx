@@ -14,6 +14,7 @@ import {
   pageOutOfRange,
 } from "@/components/ListingView";
 import { listingHead } from "@/lib/seo";
+import { BRAND } from "@/config/brand";
 
 const str = z.union([z.string(), z.number()]).transform(String).optional().catch(undefined);
 // Bad values are dropped instead of failing the route.
@@ -28,8 +29,7 @@ const searchSchema = z.object({
 type ToolsSearch = z.infer<typeof searchSchema>;
 
 const HEADING = "All Tools";
-const INTRO =
-  "Browse every published Expert Advisor and trading tool reviewed on Top10EA. Filter by platform, category or currency pair.";
+const INTRO = `Browse every published Expert Advisor and trading tool reviewed on ${BRAND.name}. Filter by platform, category or currency pair.`;
 
 const hasFilter = (s: ToolsSearch) =>
   !!(s.q || s.platform || s.ea_category || s.currency_pair || (s.sort && s.sort !== "popular"));

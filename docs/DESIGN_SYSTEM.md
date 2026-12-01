@@ -14,7 +14,7 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 ### 2026-12-01 - Header, listing template, affiliate line removed
 - `SiteHeader` rebuilt: config-driven (`src/config/nav.ts`, `hidden` flag per item), desktop second-row nav (>= lg) with disclosure dropdowns, mobile Sheet with Collapsible groups (< lg). Items wrap, never overflow (checked 320-1440 with all 13 items).
 - New `ListingPage` (heading, intro, breadcrumbs, ProductCard grid, `?page=N` pagination, skeleton/error/empty states).
-- Affiliate disclosure removed site-wide by user decision; `BuyButton` primary/sticky now show "Trading involves risk. Past results do not guarantee future results." `aria-label` is now "Buy now: {name} on bestforextool.com" (label-in-name).
+- Affiliate disclosure removed site-wide by user decision; `BuyButton` primary/sticky now show the risk warning (`RISK_WARNING_TEXT`: "Trading forex involves significant risk and may not be suitable for everyone. Past performance does not guarantee future results.") `aria-label` is now "Buy now: {name} on bestforextool.com" (label-in-name).
 - Tokens: `--muted-foreground` L 0.57 -> 0.64 and `--destructive` L 0.63 -> 0.52 to reach AA on cards.
 - `ui/sheet` close button enlarged to 44px. `ui/navigation-menu` is not used for the header: Radix emits aria-hidden focusable proxies (axe aria-hidden-focus, serious) when open.
 

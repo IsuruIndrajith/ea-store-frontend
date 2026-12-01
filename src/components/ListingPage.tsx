@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Product } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
+import { fallbackIntro } from "@/lib/seo";
 import { RiskWarning } from "@/components/RiskWarning";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ export function ListingPage({
   toolbar,
   errorMessage = "We could not load these EAs. Check your connection and try again.",
 }: ListingPageProps) {
-  const text = intro?.trim() || `Browse the published ${heading} reviewed on Top10EA.`;
+  const text = intro?.trim() || fallbackIntro(heading);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12" data-testid="listing-page">
