@@ -11,6 +11,13 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 
 ---
 
+### 2026-12-01 - Header, listing template, affiliate line removed
+- `SiteHeader` rebuilt: config-driven (`src/config/nav.ts`, `hidden` flag per item), desktop second-row nav (>= lg) with disclosure dropdowns, mobile Sheet with Collapsible groups (< lg). Items wrap, never overflow (checked 320-1440 with all 13 items).
+- New `ListingPage` (heading, intro, breadcrumbs, ProductCard grid, `?page=N` pagination, skeleton/error/empty states).
+- Affiliate disclosure removed site-wide by user decision; `BuyButton` primary/sticky now show "Trading involves risk. Past results do not guarantee future results." `aria-label` is now "Buy now: {name} on bestforextool.com" (label-in-name).
+- Tokens: `--muted-foreground` L 0.57 -> 0.64 and `--destructive` L 0.63 -> 0.52 to reach AA on cards.
+- `ui/sheet` close button enlarged to 44px. `ui/navigation-menu` is not used for the header: Radix emits aria-hidden focusable proxies (axe aria-hidden-focus, serious) when open.
+
 ## BuyButton
 
 **File:** `src/components/BuyButton.tsx`  
@@ -30,7 +37,7 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 
 | Variant | Usage | Layout |
 |---|---|---|
-| `primary` | Product page hero summary box | Full-width, two-line label, affiliate disclosure below |
+| `primary` | Product page hero summary box | Full-width, label + risk line below |
 | `compact` | `ProductCard` listing | Single line "Buy now →", no disclosure |
 | `sticky` | `BuyButtonSticky` mobile bar | Full-width, two-line label, `rounded-lg` |
 
@@ -48,7 +55,7 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 
 ### Do / Don't
 - **Do** pass `onBeforeNavigate` from the parent to fire click tracking before navigation
-- **Do** show affiliate disclosure on `primary` and `sticky` variants
+- **Do** show the risk line on `primary` and `sticky` variants (affiliate disclosure removed 2026-12-01)
 - **Don't** show disclosure on `compact` (listing card, space-constrained)
 - **Don't** use a `<button>` — the action is external navigation
 
