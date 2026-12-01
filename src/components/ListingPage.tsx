@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Product } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
@@ -49,6 +49,8 @@ export interface ListingPageProps {
   state?: "ready" | "loading" | "error";
   onRetry?: () => void;
   errorMessage?: string;
+  /** Filter bar etc. Rendered between the intro and the body (risk warning + grid). */
+  toolbar?: ReactNode;
 }
 
 /** Window of page numbers with null = ellipsis. */
@@ -66,6 +68,7 @@ export function ListingPage({
   pagination,
   state = "ready",
   onRetry,
+  toolbar,
   errorMessage = "We could not load these EAs. Check your connection and try again.",
 }: ListingPageProps) {
   const text = intro?.trim() || `Browse the published ${heading} reviewed on Top10EA.`;
@@ -98,6 +101,8 @@ export function ListingPage({
 
       <h1 className="mt-4 text-3xl font-bold sm:text-4xl">{heading}</h1>
       <p className="mt-3 max-w-3xl text-muted-foreground">{text}</p>
+
+      {toolbar && <div className="mt-6">{toolbar}</div>}
 
       <div className="mt-8" data-testid="listing-body" aria-busy={state === "loading"}>
         {state === "loading" && (

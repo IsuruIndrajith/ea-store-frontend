@@ -7,7 +7,12 @@ import {
   productsPageQuery,
   type ProductListParams,
 } from "@/lib/api";
-import { ListingView, ListingPending, ListingError, pageOutOfRange } from "@/components/ListingView";
+import {
+  ListingView,
+  ListingPending,
+  ListingError,
+  pageOutOfRange,
+} from "@/components/ListingView";
 import { listingHead } from "@/lib/seo";
 
 const str = z.union([z.string(), z.number()]).transform(String).optional().catch(undefined);
@@ -55,7 +60,8 @@ export const Route = createFileRoute("/tools")({
   component: ToolsPage,
 });
 
-const field = "min-h-[44px] rounded-lg border bg-card px-3 py-2 text-sm";
+const field =
+  "min-h-[44px] w-full min-w-0 rounded-lg border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function ToolsPage() {
   const { data } = Route.useLoaderData();
@@ -81,89 +87,97 @@ function ToolsPage() {
     return s ? `/tools?${s}` : "/tools";
   };
 
-  return (
-    <>
-      <form
-        role="search"
-        aria-label="Filter tools"
-        data-testid="tools-filters"
-        className="mx-auto max-w-7xl px-4 pt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          set({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim() || undefined });
-        }}
+  const toolbar = (
+    <form
+      role="search"
+      aria-label="Filter tools"
+      data-testid="tools-filters"
+      className="rounded-2xl border border-border/60 bg-card p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        set({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim() || undefined });
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.5fr_1fr_1.2fr_auto]">
+        <input
+          key={search.q ?? ""}
+          name="q"
+          type="search"
+          aria-label="Search tools"
+          placeholder="Search EAs…"
+          defaultValue={search.q ?? ""}
+          className={`${field} sm:col-span-2 lg:col-span-1`}
+        />
+        <select
+          aria-label="Platform"
+          className={field}
+          value={search.platform ?? ""}
+          onChange={(e) =>
+            set({ platform: (e.target.value || undefined) as ToolsSearch["platform"] })
+          }
+        >
+          <option value="">All platforms</option>
+          <option value="MT4">MT4</option>
+          <option value="MT5">MT5</option>
+        </select>
+        <select
+          aria-label="Category"
+          className={field}
+          value={search.ea_category ?? ""}
+          onChange={(e) => set({ ea_category: e.target.value || undefined })}
+        >
+          <option value="">All categories</option>
+          {leaves.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {label(c)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Currency pair"
+          className={field}
+          value={search.currency_pair ?? ""}
+          onChange={(e) => set({ currency_pair: e.target.value || undefined })}
+        >
+          <option value="">All pairs</option>
+          {pairs.map((p) => (
+            <option key={p.slug} value={p.slug}>
+              {p.symbol}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Sort"
+          className={field}
+          value={search.sort ?? "popular"}
+          onChange={(e) => set({ sort: e.target.value as ToolsSearch["sort"] })}
+        >
+          <option value="popular">Most popular</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+        <button type="submit" className={`${field} font-semibold text-primary`}>
+          Search
+        </button>
+      </div>
+      <p
+        className="mt-3 text-sm text-muted-foreground"
+        data-testid="tools-count"
+        aria-live="polite"
       >
-        <div className="flex flex-wrap gap-3">
-          <input
-            key={search.q ?? ""}
-            name="q"
-            type="search"
-            aria-label="Search tools"
-            placeholder="Search EAs…"
-            defaultValue={search.q ?? ""}
-            className={`${field} min-w-[12rem] flex-1`}
-          />
-          <select
-            aria-label="Platform"
-            className={field}
-            value={search.platform ?? ""}
-            onChange={(e) => set({ platform: (e.target.value || undefined) as ToolsSearch["platform"] })}
-          >
-            <option value="">All platforms</option>
-            <option value="MT4">MT4</option>
-            <option value="MT5">MT5</option>
-          </select>
-          <select
-            aria-label="Category"
-            className={field}
-            value={search.ea_category ?? ""}
-            onChange={(e) => set({ ea_category: e.target.value || undefined })}
-          >
-            <option value="">All categories</option>
-            {leaves.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {label(c)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Currency pair"
-            className={field}
-            value={search.currency_pair ?? ""}
-            onChange={(e) => set({ currency_pair: e.target.value || undefined })}
-          >
-            <option value="">All pairs</option>
-            {pairs.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.symbol}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Sort"
-            className={field}
-            value={search.sort ?? "popular"}
-            onChange={(e) => set({ sort: e.target.value as ToolsSearch["sort"] })}
-          >
-            <option value="popular">Most popular</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </select>
-          <button type="submit" className={`${field} font-semibold text-primary`}>
-            Search
-          </button>
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground" data-testid="tools-count" aria-live="polite">
-          {data.meta.total} {data.meta.total === 1 ? "product" : "products"}
-        </p>
-      </form>
-      <ListingView
-        heading={HEADING}
-        intro={INTRO}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: HEADING }]}
-        data={data}
-        buildHref={buildHref}
-      />
-    </>
+        {data.meta.total} {data.meta.total === 1 ? "product" : "products"}
+      </p>
+    </form>
+  );
+
+  return (
+    <ListingView
+      heading={HEADING}
+      intro={INTRO}
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: HEADING }]}
+      data={data}
+      buildHref={buildHref}
+      toolbar={toolbar}
+    />
   );
 }

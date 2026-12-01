@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { ListingPage, type ListingCrumb } from "@/components/ListingPage";
 import type { ProductsPage } from "@/lib/api";
@@ -9,12 +10,14 @@ export function ListingView({
   breadcrumbs,
   data,
   buildHref,
+  toolbar,
 }: {
   heading: string;
   intro: string | null;
   breadcrumbs: ListingCrumb[];
   data: ProductsPage;
   buildHref: (page: number) => string;
+  toolbar?: ReactNode;
 }) {
   return (
     <ListingPage
@@ -22,6 +25,7 @@ export function ListingView({
       intro={intro}
       breadcrumbs={breadcrumbs}
       products={data.data}
+      toolbar={toolbar}
       pagination={{ currentPage: data.meta.current_page, lastPage: data.meta.last_page, buildHref }}
     />
   );
