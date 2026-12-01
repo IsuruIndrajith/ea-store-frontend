@@ -70,7 +70,7 @@ function ToolsPage() {
   const { data: pairs } = useSuspenseQuery(currencyPairsQuery());
   const navigate = useNavigate({ from: "/tools" });
   const set = (patch: Partial<ToolsSearch>) =>
-    navigate({ search: { ...search, ...patch, page: undefined } });
+    navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }) });
 
   const leaves = cats.filter((c) => !cats.some((o) => o.parent_slug === c.slug));
   const label = (c: (typeof cats)[number]) => {

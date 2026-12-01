@@ -21,6 +21,22 @@ export const API_URL =
   // Empty VITE_API_URL means the Vite proxy is configured; SSR needs an absolute URL.
   (typeof window === "undefined" ? "http://localhost:9000" : "");
 
+/** Shared timeout/retry policy. SSR must answer fast when the API is down; the browser can wait longer. */
+const IS_SSR = typeof window === "undefined";
+export const REQUEST_TIMEOUT_MS = IS_SSR ? 2_500 : 10_000;
+export const GET_RETRIES = IS_SSR ? 0 : 2;
+/** Max wait for non-essential data (header labels) before falling back to seed values. */
+export const OPTIONAL_DATA_CAP_MS = 800;
+
+/** Resolves to null if the promise fails or takes longer than `ms`. */
+export function withCap<T>(promise: Promise<T>, ms = OPTIONAL_DATA_CAP_MS): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout>;
+  const cap = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([promise.catch(() => null), cap]).finally(() => clearTimeout(timer));
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -43,7 +59,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const response = await fetch(`${API_URL.replace(/\/$/, "")}/api${path}`, {
     ...init,
     headers,
-    signal: init.signal ?? AbortSignal.timeout(10_000),
+    signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const responseText = await response.text();
   let body: unknown = null;
@@ -134,14 +150,14 @@ export interface ProductListParams {
 }
 export const LISTING_PER_PAGE = 24;
 
-/** GETs are retried twice with backoff on network errors and 5xx; 4xx is returned at once. */
+/** GETs are retried (GET_RETRIES, browser only) with backoff on network errors and 5xx; 4xx is returned at once. */
 async function getWithRetry<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await apiRequest<T>(path);
     } catch (error) {
       const retryable = !(error instanceof ApiError) || error.status >= 500;
-      if (!retryable || attempt >= 2) throw error;
+      if (!retryable || attempt >= GET_RETRIES) throw error;
       await new Promise((r) => setTimeout(r, 300 * 2 ** attempt));
     }
   }

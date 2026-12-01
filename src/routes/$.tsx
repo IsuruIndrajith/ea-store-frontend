@@ -7,7 +7,12 @@ import {
   parsePage,
   pageOutOfRange,
 } from "@/components/ListingView";
+import { NAV_ITEMS } from "@/config/nav";
 import { fallbackIntro, listingHead } from "@/lib/seo";
+
+const seedPaths = new Set(
+  NAV_ITEMS.flatMap((i) => [i, ...(i.children ?? [])]).map((i) => (i.href ?? "").slice(1)),
+);
 
 // Category listing pages: /forex-ea/mt5, /myfxbook-ea ... The splat has the lowest priority, so every
 // static route (/cart, /product/$slug, ...) wins; anything that is not an active leaf category is a 404.
@@ -15,7 +20,11 @@ export const Route = createFileRoute("/$")({
   validateSearch: (s: Record<string, unknown>) => ({ page: parsePage(s["page"]) }),
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ context, params, deps }) => {
-    const cats = await context.queryClient.ensureQueryData(eaCategoriesQuery());
+    // API down: only paths the header seed knows keep the error state; anything else is a plain 404.
+    const cats = await context.queryClient.ensureQueryData(eaCategoriesQuery()).catch((e) => {
+      if (seedPaths.has(params._splat ?? "")) throw e;
+      throw notFound();
+    });
     const cat = cats.find((c) => c.path === params._splat);
     // group parents (/forex-ea) are not pages
     if (!cat || cats.some((c) => c.parent_slug === cat.slug)) throw notFound();

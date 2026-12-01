@@ -17,7 +17,7 @@ import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { NAV_ITEMS } from "@/config/nav";
 import { buildNavItems } from "@/lib/nav-api";
-import { eaCategoriesQuery, currencyPairsQuery } from "@/lib/api";
+import { eaCategoriesQuery, currencyPairsQuery, withCap } from "@/lib/api";
 
 function NotFoundComponent() {
   return (
@@ -83,8 +83,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Header labels come from the API; a failure falls back to the NAV_ITEMS seed (never blocks the page).
   loader: async ({ context }) => {
     const [cats, pairs] = await Promise.all([
-      context.queryClient.ensureQueryData(eaCategoriesQuery()).catch(() => null),
-      context.queryClient.ensureQueryData(currencyPairsQuery()).catch(() => null),
+      withCap(context.queryClient.ensureQueryData(eaCategoriesQuery())),
+      withCap(context.queryClient.ensureQueryData(currencyPairsQuery())),
     ]);
     return { navItems: buildNavItems(NAV_ITEMS, cats, pairs) };
   },
