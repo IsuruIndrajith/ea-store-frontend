@@ -1,3 +1,4 @@
+import { RiskWarning } from "@/components/RiskWarning";
 import { BuyButton } from "@/components/BuyButton";
 
 interface BuyButtonStickyProps {
@@ -25,6 +26,7 @@ export function BuyButtonSticky({ buyUrl, eaName, onBeforeNavigate }: BuyButtonS
           onBeforeNavigate={onBeforeNavigate}
         />
       </div>
+      <RiskWarning className="mx-auto mt-2 max-w-7xl" />
     </div>
   );
 }

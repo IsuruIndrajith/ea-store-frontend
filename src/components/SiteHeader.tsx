@@ -9,6 +9,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { RISK_WARNING_TEXT } from "@/components/RiskWarning";
 import { NAV_ITEMS, type NavItem } from "@/config/nav";
 import { useCart } from "@/lib/cart";
 import { BRAND } from "@/config/brand";
@@ -313,8 +314,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="text-xs text-muted-foreground">
-          Trading forex involves significant risk and may not be suitable for everyone.
-          Past performance does not guarantee future results. &nbsp;{BRAND.copyright}
+          {RISK_WARNING_TEXT} &nbsp;{BRAND.copyright}
         </p>
       </div>
     </footer>

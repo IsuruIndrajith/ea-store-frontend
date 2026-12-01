@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Product } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
+import { RiskWarning } from "@/components/RiskWarning";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -149,14 +150,12 @@ export function ListingPage({
 
         {state === "ready" && products.length > 0 && (
           <>
+            <RiskWarning className="mb-4" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-testid="listing-grid">
               {products.map((p) => (
                 <ProductCard key={p.id} p={p} />
               ))}
             </div>
-            <p className="mt-6 text-xs text-muted-foreground">
-              Trading involves significant risk. Past performance does not guarantee future results.
-            </p>
           </>
         )}
       </div>

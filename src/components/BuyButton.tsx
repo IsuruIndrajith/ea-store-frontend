@@ -1,3 +1,5 @@
+import { RiskWarning } from "@/components/RiskWarning";
+
 interface BuyButtonProps {
   buyUrl: string | null;
   eaName: string;
@@ -41,8 +43,8 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
         <span className="font-bold">Buy now</span>
         <span className="sr-only"> (opens in new tab)</span>
       </a>
-      {variant !== "compact" && (
-        <p className="text-xs text-muted-foreground mt-1">Trading involves risk. Past results do not guarantee future results.</p>
+      {variant === "primary" && (
+        <RiskWarning className="mt-1" />
       )}
     </div>
   );
