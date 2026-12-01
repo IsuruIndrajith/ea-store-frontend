@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as SettingReviewsRouteImport } from './routes/setting-reviews'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
+import { Route as PairsPairRouteImport } from './routes/pairs.$pair'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as SettingReviewsIndexRouteImport } from './routes/setting-reviews.index'
 import { Route as SettingReviewsSlugRouteImport } from './routes/setting-reviews.$slug'
@@ -23,6 +27,11 @@ import { Route as SettingReviewsSlugRouteImport } from './routes/setting-reviews
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -45,6 +54,16 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
@@ -53,6 +72,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PairsPairRoute = PairsPairRouteImport.update({
+  id: '/pairs/$pair',
+  path: '/pairs/$pair',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
@@ -73,23 +97,31 @@ const SettingReviewsSlugRoute = SettingReviewsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/setting-reviews': typeof SettingReviewsRouteWithChildren
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/setting-reviews': typeof SettingReviewsIndexRoute
@@ -97,12 +129,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/setting-reviews': typeof SettingReviewsRouteWithChildren
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
@@ -111,35 +147,47 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/account'
     | '/cart'
     | '/setting-reviews'
     | '/shop'
+    | '/sitemap.xml'
+    | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/setting-reviews/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/account'
     | '/cart'
     | '/shop'
+    | '/sitemap.xml'
+    | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/setting-reviews'
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/account'
     | '/cart'
     | '/setting-reviews'
     | '/shop'
+    | '/sitemap.xml'
+    | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/setting-reviews/'
@@ -147,12 +195,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   SettingReviewsRoute: typeof SettingReviewsRouteWithChildren
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ToolsRoute: typeof ToolsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  PairsPairRoute: typeof PairsPairRoute
   ProductSlugRoute: typeof ProductSlugRoute
 }
 
@@ -163,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -193,6 +252,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/$slug': {
       id: '/blog/$slug'
       path: '/blog/$slug'
@@ -205,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/category/$slug'
       fullPath: '/category/$slug'
       preLoaderRoute: typeof CategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pairs/$pair': {
+      id: '/pairs/$pair'
+      path: '/pairs/$pair'
+      fullPath: '/pairs/$pair'
+      preLoaderRoute: typeof PairsPairRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/product/$slug': {
@@ -247,12 +327,16 @@ const SettingReviewsRouteWithChildren = SettingReviewsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   SettingReviewsRoute: SettingReviewsRouteWithChildren,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ToolsRoute: ToolsRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
+  PairsPairRoute: PairsPairRoute,
   ProductSlugRoute: ProductSlugRoute,
 }
 export const routeTree = rootRouteImport
