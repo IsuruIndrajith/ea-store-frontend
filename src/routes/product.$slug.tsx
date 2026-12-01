@@ -70,7 +70,7 @@ export const Route = createFileRoute("/product/$slug")({
   notFoundComponent: () => (
     <div className="py-24 text-center">
       Product not found.{" "}
-      <Link to="/shop" className="text-primary">
+      <Link to="/tools" className="text-primary">
         Back to shop
       </Link>
     </div>

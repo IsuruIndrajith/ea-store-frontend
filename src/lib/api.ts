@@ -96,6 +96,82 @@ export const productQuery = (slug: string, previewToken?: string) =>
 export const categoriesQuery = () =>
   queryOptions({ queryKey: ["categories"], queryFn: getCategories });
 
+// ─── Taxonomy + filtered/paginated products (API_CONTRACT sections 1-3) ──────
+
+export interface EaCategory {
+  slug: string;
+  path: string;
+  name: string;
+  parent_slug: string | null;
+  heading: string | null;
+  intro: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  sort_order: number;
+  product_count: number;
+}
+export interface CurrencyPair {
+  slug: string;
+  symbol: string;
+  heading: string | null;
+  intro: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  sort_order: number;
+  product_count: number;
+}
+export interface ProductsPage {
+  data: Product[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+export interface ProductListParams {
+  ea_category?: string | undefined;
+  currency_pair?: string | undefined;
+  platform?: string | undefined;
+  q?: string | undefined;
+  sort?: "popular" | "price-asc" | "price-desc" | undefined;
+  page?: number | undefined;
+}
+export const LISTING_PER_PAGE = 24;
+
+/** GETs are retried twice with backoff on network errors and 5xx; 4xx is returned at once. */
+async function getWithRetry<T>(path: string): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await apiRequest<T>(path);
+    } catch (error) {
+      const retryable = !(error instanceof ApiError) || error.status >= 500;
+      if (!retryable || attempt >= 2) throw error;
+      await new Promise((r) => setTimeout(r, 300 * 2 ** attempt));
+    }
+  }
+}
+
+export async function getEaCategories(): Promise<EaCategory[]> {
+  return (await getWithRetry<{ data: EaCategory[] }>("/ea-categories")).data;
+}
+export async function getCurrencyPairs(): Promise<CurrencyPair[]> {
+  return (await getWithRetry<{ data: CurrencyPair[] }>("/currency-pairs")).data;
+}
+/** Always paginated (page + per_page sent), so the response carries `meta`. */
+export async function getProductsPage(params: ProductListParams): Promise<ProductsPage> {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "" && k !== "page") qs.set(k, String(v));
+  }
+  qs.set("page", String(params.page ?? 1));
+  qs.set("per_page", String(LISTING_PER_PAGE));
+  return getWithRetry<ProductsPage>(`/products?${qs.toString()}`);
+}
+
+const FIVE_MIN = 5 * 60_000;
+export const eaCategoriesQuery = () =>
+  queryOptions({ queryKey: ["ea-categories"], queryFn: getEaCategories, staleTime: FIVE_MIN });
+export const currencyPairsQuery = () =>
+  queryOptions({ queryKey: ["currency-pairs"], queryFn: getCurrencyPairs, staleTime: FIVE_MIN });
+export const productsPageQuery = (params: ProductListParams) =>
+  queryOptions({ queryKey: ["products-page", params], queryFn: () => getProductsPage(params), staleTime: 60_000 });
+
 // ─── Set Reviews ─────────────────────────────────────────────────────────────
 
 export interface SetReview {

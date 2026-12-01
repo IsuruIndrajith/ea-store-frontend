@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { productsQuery, categoriesQuery } from "@/lib/api";
 import { ProductCard } from "@/components/ProductCard";
+import { RiskWarning } from "@/components/RiskWarning";
 import Mql5MarketWidget from "@/components/Mql5MarketWidget";
 
 function HomeError({ error }: { error: Error }) {
@@ -109,13 +110,13 @@ function Index() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/shop"
+              to="/tools"
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:opacity-90"
             >
               Browse Expert Advisors
             </Link>
             <Link
-              to="/shop"
+              to="/tools"
               className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 font-semibold transition hover:border-primary hover:text-primary"
             >
               How it works <ChevronRight className="h-4 w-4" />
@@ -164,10 +165,11 @@ function Index() {
         <section className="mx-auto max-w-7xl px-4 py-8">
           <div className="mb-8 flex items-end justify-between">
             <h2 className="text-3xl font-bold">Top Expert Advisors</h2>
-            <Link to="/shop" className="text-sm text-primary transition hover:underline">
+            <Link to="/tools" className="text-sm text-primary transition hover:underline">
               View all →
             </Link>
           </div>
+          <RiskWarning className="mb-4" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {products.slice(0, 8).map((p) => (
               <ProductCard key={p.id} p={p} />

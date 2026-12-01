@@ -293,16 +293,16 @@ export function SiteFooter() {
             />
           </Link>
           <nav className="flex flex-wrap gap-6 text-sm text-muted-foreground">
-            <Link to="/shop" className="transition hover:text-primary">
+            <Link to="/tools" className="transition hover:text-primary">
               Expert Advisors
             </Link>
             <Link to="/setting-reviews" className="transition hover:text-primary">
               Setting Reviews
             </Link>
-            <Link to="/shop" className="transition hover:text-primary">
+            <Link to="/tools" className="transition hover:text-primary">
               Guides
             </Link>
-            <Link to="/shop" className="transition hover:text-primary">
+            <Link to="/tools" className="transition hover:text-primary">
               Reviews
             </Link>
             <Link to="/cart" className="transition hover:text-primary">
