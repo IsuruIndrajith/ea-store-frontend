@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await (await b.newContext({viewport:{width:375,height:800}})).newPage();
+const bad=[]; p.on('console',m=>m.type()==='error'&&bad.push(m.text().slice(0,100))); p.on('response',r=>r.status()>=400&&bad.push(r.status()+' '+r.url().slice(-50)));
+await p.goto('http://127.0.0.1:3101/forex-ea/mt4'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(800);
+const card = p.locator('[data-testid="listing-grid"] a[href="/product/qa-deadimg"]').first();
+console.log('card visible:', await card.isVisible(), '| broken img elements in card:', await p.locator('[data-testid="listing-grid"] img').evaluateAll(l=>l.filter(i=>i.complete&&i.naturalWidth===0).length));
+await p.screenshot({path:'D:/EA_FOREX/Development/Top10EA.com/_qa_p1/shots/qa-p1-n7-deadimage-375.png'});
+console.log('overflow', await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth), 'issues', JSON.stringify(bad));
+await b.close();

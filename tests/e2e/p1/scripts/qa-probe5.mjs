@@ -1,0 +1,11 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://127.0.0.1:3101/tools'); await p.waitForLoadState('networkidle');
+await p.route('**/api/products*', async r => { await new Promise(x=>setTimeout(x,2000)); await r.continue().catch(()=>{}); });
+await p.getByLabel('Platform').selectOption('MT5');
+await p.waitForTimeout(300);
+await p.getByLabel('Currency pair').selectOption('xauusd');
+await p.waitForTimeout(4500);
+console.log('final url after two quick filter changes (API 2s slow):', p.url().replace('http://127.0.0.1:3101',''), '| platform select =', await p.getByLabel('Platform').inputValue(), '| pair select =', await p.getByLabel('Currency pair').inputValue());
+await b.close();

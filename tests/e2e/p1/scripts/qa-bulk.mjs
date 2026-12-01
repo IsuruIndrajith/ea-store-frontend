@@ -1,0 +1,21 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+await p.goto('http://127.0.0.1:8101/admin/login'); await p.waitForLoadState('networkidle');
+await p.locator('input[type=email]').fill('qa-hubeditor@example.test'); await p.locator('input[type=password]').fill('QaPass!234');
+await p.getByRole('button',{name:/sign in/i}).click(); await p.waitForURL(u=>!u.pathname.includes('login'));
+await p.goto('http://127.0.0.1:8101/admin/eas'); await p.waitForLoadState('networkidle');
+for (const n of ['QA Bulk A','QA Bulk B','QA Bulk C']) { await p.locator('tr', {hasText:n}).locator('input[type=checkbox]').check(); }
+await p.getByRole('button',{name:/Bulk actions/i}).click();
+await p.getByText('Assign categories and pairs').click();
+await p.waitForTimeout(1000);
+await p.screenshot({path:'D:/EA_FOREX/Development/Top10EA.com/_qa_p1/shots/qa-p1-ac13-bulk-modal.png'});
+const modal = p.locator('.fi-modal-window').last();
+await modal.locator('label',{hasText:'Source Code'}).click();
+await modal.locator('label',{hasText:'EURUSD'}).click();
+console.log('modal mode/labels:', (await modal.locator('label').allInnerTexts()).filter(t=>/Add|Replace|store/i.test(t)).join(' | '));
+await modal.getByRole('button',{name:/Confirm|Submit|Assign/i}).last().click();
+const h = await p.waitForFunction(()=>{const m=document.body.innerText.match(new RegExp('[0-9]+ updated[^\n]*'));return m&&m[0]}, null, {timeout:60000});
+console.log('NOTIFICATION:', await h.jsonValue());
+await p.screenshot({path:'D:/EA_FOREX/Development/Top10EA.com/_qa_p1/shots/qa-p1-ac13-bulk-notification.png'});
+await b.close();
