@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -10,6 +10,8 @@ import {
   type OfferListItem,
   type OfferType,
 } from "@/components/OfferCard";
+import { IncludedEasSection } from "@/components/IncludedEasSection";
+import { PlanSelector, type OfferPlan } from "@/components/PlanSelector";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -34,6 +36,9 @@ export interface OfferItem {
     platform: string | null;
     thumbnail_url: string | null;
     rating: number | null;
+    short_description?: string | null;
+    verdict?: string | null;
+    price?: number | null;
   };
 }
 
@@ -42,6 +47,7 @@ export interface OfferDetail extends OfferListItem {
   meta_title: string | null;
   meta_description: string | null;
   items: OfferItem[];
+  plans?: OfferPlan[];
 }
 
 function Crumbs({ items }: { items: OfferCrumb[] }) {
@@ -161,6 +167,11 @@ export function OfferDetailLayout({
   offer: OfferDetail;
   breadcrumbs: OfferCrumb[];
 }) {
+  const plans = offer.plans ?? [];
+  const [sel, setSel] = useState(0);
+  const plan = plans[sel];
+  const buyUrl = plans.length > 0 ? (plan?.buy_url ?? null) : offer.buy_url;
+  const price = plan?.price ?? offer.price;
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12" data-testid="offer-detail-page">
       <Crumbs items={breadcrumbs} />
@@ -179,15 +190,16 @@ export function OfferDetailLayout({
           {offer.short_description && (
             <p className="mt-3 text-muted-foreground">{offer.short_description}</p>
           )}
-          {offer.price !== null && (
+          {price !== null && (
             <p data-testid="offer-price" className="mt-4 text-3xl font-bold">
-              {formatOfferPrice(offer.price)}
+              {formatOfferPrice(price)}
             </p>
           )}
           <div data-testid="offer-buy-block" className="mt-4">
-            <BuyButton buyUrl={offer.buy_url} eaName={offer.name} variant="primary" />
+            <PlanSelector plans={plans} selected={sel} onChange={setSel} />
+            <BuyButton buyUrl={buyUrl} eaName={offer.name} variant="primary" className="mt-4" />
             {/* BuyButton shows the warning only with a live link; keep it visible when unavailable too. */}
-            {!offer.buy_url && <RiskWarning className="mt-1" />}
+            {!buyUrl && <RiskWarning className="mt-1" />}
           </div>
         </div>
       </div>
@@ -198,42 +210,15 @@ export function OfferDetailLayout({
         </div>
       )}
 
-      {offer.items.length > 0 && (
-        <section className="mt-10" aria-labelledby="included-h">
-          <h2 id="included-h" className="text-2xl font-bold">
-            What&apos;s included
-          </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="offer-items">
-            {offer.items.map(({ position, product: p }) => (
-              <li key={`${position}-${p.slug}`}>
-                <Link
-                  to={`/product/${p.slug}` as "/"}
-                  className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-card p-3 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {p.thumbnail_url && (
-                    <img
-                      src={p.thumbnail_url}
-                      alt=""
-                      width={56}
-                      height={56}
-                      loading="lazy"
-                      className="h-14 w-14 rounded-lg object-cover"
-                    />
-                  )}
-                  <span>
-                    <span className="block font-semibold">{p.name}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {[p.platform, p.rating !== null ? `Rating ${p.rating.toFixed(1)}` : null]
-                        .filter(Boolean)
-                        .join(" / ")}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <IncludedEasSection
+        type={offer.type}
+        eas={offer.items.map(({ product: p }) => ({
+          ...p,
+          short_description: p.short_description ?? null,
+          verdict: p.verdict ?? null,
+          price: p.price ?? null,
+        }))}
+      />
     </div>
   );
 }

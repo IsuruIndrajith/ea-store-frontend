@@ -42,6 +42,11 @@ export function OfferCard({ offer }: { offer: OfferListItem }) {
       {offer.short_description && (
         <p className="mt-1 text-sm text-muted-foreground">{offer.short_description}</p>
       )}
+      {offer.item_count > 0 && (
+        <p data-testid="offer-item-count" className="mt-2 text-sm font-medium">
+          {offer.item_count === 1 ? "Includes 1 EA" : `Includes ${offer.item_count} EAs`}
+        </p>
+      )}
       {offer.price !== null && (
         <p data-testid="offer-price" className="mt-3 text-xl font-bold">
           {formatOfferPrice(offer.price)}
