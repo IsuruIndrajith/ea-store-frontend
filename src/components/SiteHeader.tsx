@@ -14,45 +14,6 @@ import { NAV_ITEMS, type NavItem } from "@/config/nav";
 import { useCart } from "@/lib/cart";
 import { BRAND } from "@/config/brand";
 
-/** Inline SVG candlestick mark used alongside the Top10EA wordmark */
-function LogoMark({ size = 34 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      {/* ~300° arc — gap at bottom-right (~4–5 o'clock) */}
-      <circle
-        cx="18"
-        cy="18"
-        r="13.5"
-        stroke="white"
-        strokeWidth="1.9"
-        fill="none"
-        strokeDasharray="72 13"
-        strokeDashoffset="21"
-        strokeLinecap="round"
-      />
-      {/* Candle 1 — bearish, low-left */}
-      <line x1="8.5"  y1="27"   x2="8.5"  y2="22"  stroke="rgba(255,255,255,0.55)" strokeWidth="1.3" strokeLinecap="round" />
-      <rect x="7"    y="22.5"  width="3" height="3"   fill="rgba(255,255,255,0.55)" rx="0.4" />
-      {/* Candle 2 — bullish */}
-      <line x1="13"   y1="25"   x2="13"   y2="20"  stroke="rgba(255,255,255,0.75)" strokeWidth="1.3" strokeLinecap="round" />
-      <rect x="11.5" y="20.5"  width="3" height="3.5" fill="rgba(255,255,255,0.75)" rx="0.4" />
-      {/* Candle 3 — bullish */}
-      <line x1="17.5" y1="22.5" x2="17.5" y2="17"  stroke="rgba(255,255,255,0.85)" strokeWidth="1.3" strokeLinecap="round" />
-      <rect x="16"   y="17.5"  width="3" height="4"   fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.1" rx="0.4" />
-      {/* Candle 4 — teal, bullish, tallest */}
-      <line x1="22.5" y1="20"   x2="22.5" y2="13"  stroke="#00E5A0" strokeWidth="1.3" strokeLinecap="round" />
-      <rect x="21"   y="13.5"  width="3" height="5.5" fill="#00E5A0" rx="0.4" />
-    </svg>
-  );
-}
-
 export interface SiteHeaderProps {
   /** Defaults to the P1 config; dev-frontend may pass API-fed labels. */
   items?: NavItem[];
@@ -136,7 +97,7 @@ function DesktopGroup({
             <NavLink
               href={c.href}
               aria-current={current(c.href)}
-              className={`flex min-h-[36px] items-center whitespace-nowrap rounded px-3 text-sm hover:bg-accent ${focusRing} ${isActive(c.href) ? "text-primary font-semibold" : "text-popover-foreground"}`}
+              className={`flex min-h-11 items-center whitespace-nowrap rounded px-3 text-sm hover:bg-accent ${focusRing} ${isActive(c.href) ? "text-primary font-semibold" : "text-popover-foreground"}`}
             >
               {c.label}
             </NavLink>
@@ -166,10 +127,11 @@ export function SiteHeader({ items = NAV_ITEMS, currentPath }: SiteHeaderProps) 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
         <Link to="/" className={`flex items-center gap-2 select-none ${focusRing}`}>
           <img
-            src="/brand/top10ea.com_logo_dark-removebg-preview.png"
+            src={BRAND.logo.src}
             alt={BRAND.name}
-            height={34}
-            className="h-[34px] w-auto"
+            width={BRAND.logo.width}
+            height={BRAND.logo.height}
+            className="h-10 w-auto lg:h-12"
           />
         </Link>
 
@@ -286,31 +248,24 @@ export function SiteFooter() {
         <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <Link to="/" className="flex items-center gap-2 select-none">
             <img
-              src="/brand/top10ea.com_logo_dark-removebg-preview.png"
+              src={BRAND.logo.src}
               alt={BRAND.name}
-              height={28}
-              className="h-7 w-auto"
+              width={BRAND.logo.width}
+              height={BRAND.logo.height}
+              loading="lazy"
+              className="h-10 w-auto"
             />
           </Link>
-          <nav className="flex flex-wrap gap-6 text-sm text-muted-foreground">
-            <Link to="/tools" className="transition hover:text-primary">
-              Expert Advisors
-            </Link>
-            <Link to="/setting-reviews" className="transition hover:text-primary">
-              Setting Reviews
-            </Link>
-            <Link to="/tools" className="transition hover:text-primary">
-              Guides
-            </Link>
-            <Link to="/tools" className="transition hover:text-primary">
-              Reviews
-            </Link>
-            <Link to="/cart" className="transition hover:text-primary">
-              Cart
-            </Link>
-            <Link to="/account" className="transition hover:text-primary">
-              Account
-            </Link>
+          <nav className="flex flex-wrap gap-x-6 text-sm text-muted-foreground">
+            {[
+              ["/tools", "Expert Advisors"],
+              ["/cart", "Cart"],
+              ["/account", "Account"],
+            ].map(([to, label]) => (
+              <Link key={to} to={to as "/"} className="inline-flex min-h-11 items-center transition hover:text-primary">
+                {label}
+              </Link>
+            ))}
           </nav>
         </div>
         <p className="text-xs text-muted-foreground">

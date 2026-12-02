@@ -38,12 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "EA Bundle", href: "/ea-bundles", hidden: true },
   {
     label: "Blog",
-    hidden: true,
-    children: [
-      { label: "Forex knowledge", href: "/blog/forex-knowledge" },
-      { label: "EA settings", href: "/blog/ea-settings" },
-      { label: "Backtest review", href: "/blog/backtest-review" },
-    ],
+    children: [{ label: "Setting Reviews", href: "/setting-reviews" }],
   },
   { label: "Contact Us", href: "/contact-us", hidden: true },
   { label: "About Us", href: "/about-us", hidden: true },

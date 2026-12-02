@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react";
 import { productsQuery, categoriesQuery } from "@/lib/api";
 import { ProductCard } from "@/components/ProductCard";
 import { RiskWarning } from "@/components/RiskWarning";
-import Mql5MarketWidget from "@/components/Mql5MarketWidget";
 
 function HomeError({ error }: { error: Error }) {
   return (
@@ -123,7 +122,6 @@ function Index() {
             </Link>
           </div>
         </div>
-        <Mql5MarketWidget />
       </section>
 
       {/* ── Category chips ────────────────────────────────────────────────── */}
