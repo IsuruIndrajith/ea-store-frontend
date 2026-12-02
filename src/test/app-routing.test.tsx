@@ -58,4 +58,12 @@ describe("buildNavItems", () => {
     expect(by("Myfxbook EA")?.hidden).toBe(true);
     expect(by("All Tools")?.href).toBe("/tools");
   });
+
+  it("keeps static Membership and EA Bundle items visible with categories loaded", () => {
+    const items = buildNavItems(NAV_ITEMS, [cat("forex-ea", "forex-ea", "Forex EA")], null);
+    const m = items.find((i) => i.href === "/memberships");
+    const b = items.find((i) => i.href === "/ea-bundles");
+    expect(m?.hidden).toBeFalsy();
+    expect(b?.hidden).toBeFalsy();
+  });
 });

@@ -19,6 +19,10 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
+import { Route as EaBundlesIndexRouteImport } from './routes/ea-bundles.index'
+import { Route as EaBundlesSlugRouteImport } from './routes/ea-bundles.$slug'
+import { Route as MembershipsIndexRouteImport } from './routes/memberships.index'
+import { Route as MembershipsSlugRouteImport } from './routes/memberships.$slug'
 import { Route as PairsPairRouteImport } from './routes/pairs.$pair'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as SettingReviewsIndexRouteImport } from './routes/setting-reviews.index'
@@ -74,6 +78,26 @@ const CategorySlugRoute = CategorySlugRouteImport.update({
   path: '/category/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EaBundlesIndexRoute = EaBundlesIndexRouteImport.update({
+  id: '/ea-bundles/',
+  path: '/ea-bundles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EaBundlesSlugRoute = EaBundlesSlugRouteImport.update({
+  id: '/ea-bundles/$slug',
+  path: '/ea-bundles/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembershipsIndexRoute = MembershipsIndexRouteImport.update({
+  id: '/memberships/',
+  path: '/memberships/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembershipsSlugRoute = MembershipsSlugRouteImport.update({
+  id: '/memberships/$slug',
+  path: '/memberships/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PairsPairRoute = PairsPairRouteImport.update({
   id: '/pairs/$pair',
   path: '/pairs/$pair',
@@ -106,9 +130,13 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
+  '/ea-bundles/': typeof EaBundlesIndexRoute
+  '/memberships/': typeof MembershipsIndexRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -121,9 +149,13 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
+  '/ea-bundles': typeof EaBundlesIndexRoute
+  '/memberships': typeof MembershipsIndexRoute
   '/setting-reviews': typeof SettingReviewsIndexRoute
 }
 export interface FileRoutesById {
@@ -138,9 +170,13 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
+  '/ea-bundles/': typeof EaBundlesIndexRoute
+  '/memberships/': typeof MembershipsIndexRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
 }
 export interface FileRouteTypes {
@@ -156,9 +192,13 @@ export interface FileRouteTypes {
     | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/ea-bundles/$slug'
+    | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
+    | '/ea-bundles/'
+    | '/memberships/'
     | '/setting-reviews/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -171,9 +211,13 @@ export interface FileRouteTypes {
     | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/ea-bundles/$slug'
+    | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
+    | '/ea-bundles'
+    | '/memberships'
     | '/setting-reviews'
   id:
     | '__root__'
@@ -187,9 +231,13 @@ export interface FileRouteTypes {
     | '/tools'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/ea-bundles/$slug'
+    | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
+    | '/ea-bundles/'
+    | '/memberships/'
     | '/setting-reviews/'
   fileRoutesById: FileRoutesById
 }
@@ -204,8 +252,12 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  EaBundlesSlugRoute: typeof EaBundlesSlugRoute
+  MembershipsSlugRoute: typeof MembershipsSlugRoute
   PairsPairRoute: typeof PairsPairRoute
   ProductSlugRoute: typeof ProductSlugRoute
+  EaBundlesIndexRoute: typeof EaBundlesIndexRoute
+  MembershipsIndexRoute: typeof MembershipsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -280,6 +332,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ea-bundles/': {
+      id: '/ea-bundles/'
+      path: '/ea-bundles'
+      fullPath: '/ea-bundles/'
+      preLoaderRoute: typeof EaBundlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ea-bundles/$slug': {
+      id: '/ea-bundles/$slug'
+      path: '/ea-bundles/$slug'
+      fullPath: '/ea-bundles/$slug'
+      preLoaderRoute: typeof EaBundlesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memberships/': {
+      id: '/memberships/'
+      path: '/memberships'
+      fullPath: '/memberships/'
+      preLoaderRoute: typeof MembershipsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memberships/$slug': {
+      id: '/memberships/$slug'
+      path: '/memberships/$slug'
+      fullPath: '/memberships/$slug'
+      preLoaderRoute: typeof MembershipsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pairs/$pair': {
       id: '/pairs/$pair'
       path: '/pairs/$pair'
@@ -336,8 +416,12 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
+  EaBundlesSlugRoute: EaBundlesSlugRoute,
+  MembershipsSlugRoute: MembershipsSlugRoute,
   PairsPairRoute: PairsPairRoute,
   ProductSlugRoute: ProductSlugRoute,
+  EaBundlesIndexRoute: EaBundlesIndexRoute,
+  MembershipsIndexRoute: MembershipsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

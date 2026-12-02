@@ -92,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Top10EA — Find & Compare the Best Forex Expert Advisors" },
+      { title: "Top10EA.com | Top Forex EAs, Ranked and Reviewed" },
       { name: "description", content: "Browse, test and run Forex Expert Advisors for MT4 and MT5. Professional EAs, indicators and trading tools." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

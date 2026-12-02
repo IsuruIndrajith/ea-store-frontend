@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE_ORIGIN } from "@/lib/seo";
+import { getOffers, offerSitemapPaths } from "@/lib/offers";
 import { getCurrencyPairs, getEaCategories, getProducts, getSetReviews } from "@/lib/api";
 
 const esc = (s: string) =>
@@ -12,11 +13,13 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         try {
-          const [cats, pairs, products, reviews] = await Promise.all([
+          const [cats, pairs, products, reviews, memberships, bundles] = await Promise.all([
             getEaCategories(),
             getCurrencyPairs(),
             getProducts(),
             getSetReviews(),
+            getOffers("membership"),
+            getOffers("bundle"),
           ]);
           const paths = [
             "/",
@@ -29,6 +32,8 @@ export const Route = createFileRoute("/sitemap.xml")({
             ...reviews
               .filter((r) => r.is_published !== false)
               .map((r) => `/setting-reviews/${encodeURIComponent(r.slug)}`),
+            ...offerSitemapPaths("membership", memberships),
+            ...offerSitemapPaths("bundle", bundles),
           ];
           const xml =
             `<?xml version="1.0" encoding="UTF-8"?>\n` +
