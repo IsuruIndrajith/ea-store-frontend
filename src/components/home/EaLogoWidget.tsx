@@ -72,7 +72,6 @@ export function EaLogoWidget({ items, loading }: Props) {
                   to="/product/$slug"
                   params={{ slug: it.slug }}
                   search={{ preview_token: undefined }}
-                  aria-label={it.name}
                   data-testid="ea-widget-item"
                   className={`flex min-h-11 min-w-11 flex-col gap-1 rounded-xl transition-colors hover:text-primary ${focusRing}`}
                 >

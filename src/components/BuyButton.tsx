@@ -13,7 +13,7 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
     return (
       <div
         data-testid="buy-unavailable"
-        className={`inline-flex items-center justify-center min-h-[44px] opacity-50 cursor-not-allowed text-sm text-muted-foreground ${className ?? ""}`}
+        className={`inline-flex items-center justify-center min-h-[44px] cursor-not-allowed text-sm text-muted-foreground ${className ?? ""}`}
       >
         Not available yet
       </div>

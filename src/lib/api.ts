@@ -243,7 +243,10 @@ export const setReviewQuery = (slug: string, previewToken?: string) =>
 export const setReviewsQuery = () =>
   queryOptions({ queryKey: ["set-reviews"], queryFn: getSetReviews });
 
-export const discount = (p: Product) => Math.round((1 - p.sale_price / p.price) * 100);
+export const discount = (p: Product) => {
+  const d = p.price > 0 ? Math.round((1 - p.sale_price / p.price) * 100) : 0;
+  return Number.isFinite(d) ? d : 0;
+};
 export const money = (n: number) => `$${n.toFixed(2)}`;
 
 /** Converts a root-relative image path ( /images/eas/... ) to an absolute URL

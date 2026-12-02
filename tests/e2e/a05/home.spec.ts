@@ -41,3 +41,18 @@ test("homepage @375 no horizontal scroll", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.screenshot({ path: `${EVID}/a05-home-375.png`, fullPage: true });
 });
+
+// axe is NOT a repo dependency: set AXE_PATH to an installed @axe-core/playwright (scratchpad).
+for (const w of [375, 1280]) {
+  test(`axe + no NaN @${w}`, async ({ page }) => {
+    test.skip(!process.env.AXE_PATH, "AXE_PATH not set");
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const AxeBuilder = (await import(process.env.AXE_PATH!)).default;
+    const r = await new AxeBuilder({ page }).analyze();
+    const bad = r.violations.filter((v: { impact?: string }) => v.impact === "serious" || v.impact === "critical");
+    expect(bad.map((v: { id: string }) => v.id)).toEqual([]);
+    expect(await page.locator("body").innerText()).not.toContain("NaN");
+  });
+}

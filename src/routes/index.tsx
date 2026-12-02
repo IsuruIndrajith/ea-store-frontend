@@ -72,10 +72,10 @@ const OFFER_PAGES_ENABLED = false;
 
 function Index() {
   const { data: top } = useSuspenseQuery(topEasQuery);
-  const cats = useQuery(eaCategoriesQuery());
-  const widget = useQuery(widgetQuery);
-  const bundles = useQuery({ ...offersQuery("bundle"), enabled: OFFER_PAGES_ENABLED });
-  const memberships = useQuery({ ...offersQuery("membership"), enabled: OFFER_PAGES_ENABLED });
+  const cats = useQuery({ ...eaCategoriesQuery(), retry: false });
+  const widget = useQuery({ ...widgetQuery, retry: false });
+  const bundles = useQuery({ ...offersQuery("bundle"), retry: false, enabled: OFFER_PAGES_ENABLED });
+  const memberships = useQuery({ ...offersQuery("membership"), retry: false, enabled: OFFER_PAGES_ENABLED });
   const products = top.data;
   const offers = [...(bundles.data ?? []), ...(memberships.data ?? [])].slice(0, 3);
 

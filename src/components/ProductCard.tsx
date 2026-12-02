@@ -58,9 +58,11 @@ export function ProductArt({ p, large = false }: { p: Product; large?: boolean }
 export function ProductCard({ p }: { p: Product }) {
   return (
     <div className="group relative flex flex-col rounded-2xl border border-border/60 bg-card p-3 transition duration-200 motion-safe:hover:-translate-y-1 hover:border-primary/40 motion-safe:hover:shadow-[0_8px_32px_-8px_rgba(0,229,160,0.2)]">
-      <span className="absolute left-5 top-5 z-10 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-destructive-foreground">
-        -{discount(p)}%
-      </span>
+      {discount(p) > 0 && (
+        <span className="absolute left-5 top-5 z-10 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-destructive-foreground">
+          -{discount(p)}%
+        </span>
+      )}
       <Link to="/product/$slug" params={{ slug: p.slug }} search={{ preview_token: undefined }}>
         <ProductArt p={p} />
       </Link>
