@@ -28,13 +28,13 @@ function HomeError({ error }: { error: Error }) {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Top10EA — Find & Compare the Best Forex Expert Advisors" },
+      { title: "Top10EA.com | Top Forex EAs, Ranked and Reviewed" },
       {
         name: "description",
         content:
           "Discover, test and run Expert Advisors for MT4 and MT5 with professional guides and tools.",
       },
-      { property: "og:title", content: "Top10EA — Find & Compare the Best Forex Expert Advisors" },
+      { property: "og:title", content: "Top10EA.com | Top Forex EAs, Ranked and Reviewed" },
       {
         property: "og:description",
         content: "Professional Forex EAs, indicators and trading tools.",
