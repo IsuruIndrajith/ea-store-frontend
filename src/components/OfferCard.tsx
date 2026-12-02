@@ -48,7 +48,8 @@ export function OfferCard({ offer }: { offer: OfferListItem }) {
         </p>
       )}
       <Link
-        to={`${OFFER_BASE[offer.type]}/${offer.slug}` as "/"}
+        to={offer.type === "bundle" ? "/ea-bundles/$slug" : "/memberships/$slug"}
+        params={{ slug: offer.slug }}
         className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full border border-primary px-5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         View details

@@ -39,6 +39,8 @@ export interface OfferItem {
 
 export interface OfferDetail extends OfferListItem {
   long_description: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
   items: OfferItem[];
 }
 

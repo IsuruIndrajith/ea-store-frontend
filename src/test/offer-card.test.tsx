@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, ...r }: { to: string; children: unknown }) => (
-    <a href={to} {...r}>
+  Link: ({ to, params, children, ...r }: { to: string; params?: { slug: string }; children: unknown }) => (
+    <a href={params ? to.replace("$slug", params.slug) : to} {...r}>
       {children as never}
     </a>
   ),

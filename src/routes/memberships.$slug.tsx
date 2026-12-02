@@ -1,0 +1,14 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { OfferDetailPage, OfferListError, offerDetailLoader } from "@/components/OfferPages";
+import { offerDetailHead } from "@/lib/offers";
+
+export const Route = createFileRoute("/memberships/$slug")({
+  loader: offerDetailLoader("membership"),
+  head: ({ loaderData }) => (loaderData ? offerDetailHead("membership", loaderData) : {}),
+  errorComponent: ({ error }) => <OfferListError type="membership" error={error as Error} />,
+  component: Page,
+});
+
+function Page() {
+  return <OfferDetailPage type="membership" offer={Route.useLoaderData()} />;
+}
