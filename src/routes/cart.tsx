@@ -56,7 +56,7 @@ function CartPage() {
       {lines.length === 0 ? (
         <p className="mt-8 text-muted-foreground">
           Your cart is empty.{" "}
-          <Link to="/shop" className="text-primary">
+          <Link to="/tools" className="text-primary">
             Browse EAs
           </Link>
         </p>

@@ -15,6 +15,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
+import { NAV_ITEMS } from "@/config/nav";
+import { buildNavItems } from "@/lib/nav-api";
+import { eaCategoriesQuery, currencyPairsQuery, withCap } from "@/lib/api";
 
 function NotFoundComponent() {
   return (
@@ -77,6 +80,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Header labels come from the API; a failure falls back to the NAV_ITEMS seed (never blocks the page).
+  loader: async ({ context }) => {
+    const [cats, pairs] = await Promise.all([
+      withCap(context.queryClient.ensureQueryData(eaCategoriesQuery())),
+      withCap(context.queryClient.ensureQueryData(currencyPairsQuery())),
+    ]);
+    return { navItems: buildNavItems(NAV_ITEMS, cats, pairs) };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -119,11 +130,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { navItems } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <SiteHeader />
+        <SiteHeader items={navItems} />
         <main>
           <Outlet />
         </main>

@@ -2,6 +2,7 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { productsQuery, categoriesQuery } from "@/lib/api";
 import { ProductCard } from "@/components/ProductCard";
+import { RiskWarning } from "@/components/RiskWarning";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: async ({ context, params }) => {
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/category/$slug")({
   }),
   component: CategoryPage,
   notFoundComponent: () => (
-    <div className="py-24 text-center">Category not found. <Link to="/shop" className="text-primary">Go to shop</Link></div>
+    <div className="py-24 text-center">Category not found. <Link to="/tools" className="text-primary">Go to shop</Link></div>
   ),
   errorComponent: ({ error }) => <div className="py-24 text-center">{error instanceof Error ? error.message : String(error)}</div>,
 });
@@ -34,7 +35,8 @@ function CategoryPage() {
     <div className="mx-auto max-w-7xl px-4 py-12">
       <p className="text-sm text-muted-foreground">Category</p>
       <h1 className="text-4xl font-bold">{cat.name}</h1>
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <RiskWarning className="mt-8" />
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {list.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
     </div>

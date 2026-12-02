@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { productQuery, productsQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
+import { RiskWarning } from "@/components/RiskWarning";
 import { BuyButton } from "@/components/BuyButton";
 import { BuyButtonSticky } from "@/components/BuyButtonSticky";
 import { trackBuyClick } from "@/lib/trackBuyClick";
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/product/$slug")({
   notFoundComponent: () => (
     <div className="py-24 text-center">
       Product not found.{" "}
-      <Link to="/shop" className="text-primary">
+      <Link to="/tools" className="text-primary">
         Back to shop
       </Link>
     </div>
@@ -818,6 +819,7 @@ function ProductPage() {
       {related.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-6 text-2xl font-bold">Related products</h2>
+          <RiskWarning className="mb-4" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((r) => (
               <ProductCard key={r.id} p={r} />

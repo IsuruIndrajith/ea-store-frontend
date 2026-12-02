@@ -31,7 +31,7 @@ export const Route = createFileRoute("/blog/$slug")({
   notFoundComponent: () => (
     <div className="py-24 text-center">
       Set review not found.{" "}
-      <Link to="/shop" className="text-primary">Back to shop</Link>
+      <Link to="/tools" className="text-primary">Back to shop</Link>
     </div>
   ),
 });

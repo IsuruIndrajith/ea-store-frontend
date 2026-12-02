@@ -21,6 +21,22 @@ export const API_URL =
   // Empty VITE_API_URL means the Vite proxy is configured; SSR needs an absolute URL.
   (typeof window === "undefined" ? "http://localhost:9000" : "");
 
+/** Shared timeout/retry policy. SSR must answer fast when the API is down; the browser can wait longer. */
+const IS_SSR = typeof window === "undefined";
+export const REQUEST_TIMEOUT_MS = IS_SSR ? 2_500 : 10_000;
+export const GET_RETRIES = IS_SSR ? 0 : 2;
+/** Max wait for non-essential data (header labels) before falling back to seed values. */
+export const OPTIONAL_DATA_CAP_MS = 800;
+
+/** Resolves to null if the promise fails or takes longer than `ms`. */
+export function withCap<T>(promise: Promise<T>, ms = OPTIONAL_DATA_CAP_MS): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout>;
+  const cap = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([promise.catch(() => null), cap]).finally(() => clearTimeout(timer));
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -43,7 +59,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const response = await fetch(`${API_URL.replace(/\/$/, "")}/api${path}`, {
     ...init,
     headers,
-    signal: init.signal ?? AbortSignal.timeout(10_000),
+    signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const responseText = await response.text();
   let body: unknown = null;
@@ -95,6 +111,82 @@ export const productQuery = (slug: string, previewToken?: string) =>
   queryOptions({ queryKey: ["products", slug, previewToken], queryFn: () => getProduct(slug, previewToken) });
 export const categoriesQuery = () =>
   queryOptions({ queryKey: ["categories"], queryFn: getCategories });
+
+// ─── Taxonomy + filtered/paginated products (API_CONTRACT sections 1-3) ──────
+
+export interface EaCategory {
+  slug: string;
+  path: string;
+  name: string;
+  parent_slug: string | null;
+  heading: string | null;
+  intro: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  sort_order: number;
+  product_count: number;
+}
+export interface CurrencyPair {
+  slug: string;
+  symbol: string;
+  heading: string | null;
+  intro: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  sort_order: number;
+  product_count: number;
+}
+export interface ProductsPage {
+  data: Product[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+export interface ProductListParams {
+  ea_category?: string | undefined;
+  currency_pair?: string | undefined;
+  platform?: string | undefined;
+  q?: string | undefined;
+  sort?: "popular" | "price-asc" | "price-desc" | undefined;
+  page?: number | undefined;
+}
+export const LISTING_PER_PAGE = 24;
+
+/** GETs are retried (GET_RETRIES, browser only) with backoff on network errors and 5xx; 4xx is returned at once. */
+async function getWithRetry<T>(path: string): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await apiRequest<T>(path);
+    } catch (error) {
+      const retryable = !(error instanceof ApiError) || error.status >= 500;
+      if (!retryable || attempt >= GET_RETRIES) throw error;
+      await new Promise((r) => setTimeout(r, 300 * 2 ** attempt));
+    }
+  }
+}
+
+export async function getEaCategories(): Promise<EaCategory[]> {
+  return (await getWithRetry<{ data: EaCategory[] }>("/ea-categories")).data;
+}
+export async function getCurrencyPairs(): Promise<CurrencyPair[]> {
+  return (await getWithRetry<{ data: CurrencyPair[] }>("/currency-pairs")).data;
+}
+/** Always paginated (page + per_page sent), so the response carries `meta`. */
+export async function getProductsPage(params: ProductListParams): Promise<ProductsPage> {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "" && k !== "page") qs.set(k, String(v));
+  }
+  qs.set("page", String(params.page ?? 1));
+  qs.set("per_page", String(LISTING_PER_PAGE));
+  return getWithRetry<ProductsPage>(`/products?${qs.toString()}`);
+}
+
+const FIVE_MIN = 5 * 60_000;
+export const eaCategoriesQuery = () =>
+  queryOptions({ queryKey: ["ea-categories"], queryFn: getEaCategories, staleTime: FIVE_MIN });
+export const currencyPairsQuery = () =>
+  queryOptions({ queryKey: ["currency-pairs"], queryFn: getCurrencyPairs, staleTime: FIVE_MIN });
+export const productsPageQuery = (params: ProductListParams) =>
+  queryOptions({ queryKey: ["products-page", params], queryFn: () => getProductsPage(params), staleTime: 60_000 });
 
 // ─── Set Reviews ─────────────────────────────────────────────────────────────
 

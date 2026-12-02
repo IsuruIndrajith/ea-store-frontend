@@ -1,3 +1,5 @@
+import { RiskWarning } from "@/components/RiskWarning";
+
 interface BuyButtonProps {
   buyUrl: string | null;
   eaName: string;
@@ -34,15 +36,15 @@ export function BuyButton({ buyUrl, eaName, variant = "primary", className, onBe
         href={buyUrl}
         target="_blank"
         rel="sponsored noopener noreferrer"
-        aria-label={`Buy ${eaName} on bestforextool.com`}
+        aria-label={`Buy now: ${eaName} on bestforextool.com`}
         className={`${baseClasses} ${variantClasses[variant]}`}
         onClick={() => onBeforeNavigate?.()}
       >
         <span className="font-bold">Buy now</span>
         <span className="sr-only"> (opens in new tab)</span>
       </a>
-      {variant !== "compact" && (
-        <p className="text-xs text-muted-foreground mt-1">We may earn a commission on purchases.</p>
+      {variant === "primary" && (
+        <RiskWarning className="mt-1" />
       )}
     </div>
   );

@@ -152,7 +152,7 @@ function AccountPage() {
           {orders.length === 0 ? (
             <p className="mt-4 text-muted-foreground">
               No orders yet.{" "}
-              <a href="/shop" className="text-primary">
+              <a href="/tools" className="text-primary">
                 Browse the store.
               </a>
             </p>
