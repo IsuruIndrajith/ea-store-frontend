@@ -33,9 +33,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Myfxbook EA", href: "/myfxbook-ea" },
   { label: "Live Signal EA", href: "/live-signal-ea" },
   { label: "Source Code", href: "/source-code" },
-  // P2 / P3: flip `hidden` when the pages ship.
-  { label: "Membership", href: "/memberships" },
-  { label: "EA Bundle", href: "/ea-bundles" },
+  // P2: remove `hidden` when memberships and bundles are ready to launch.
+  { label: "Membership", href: "/memberships", hidden: true },
+  { label: "EA Bundle", href: "/ea-bundles", hidden: true },
   {
     label: "Blog",
     hidden: true,

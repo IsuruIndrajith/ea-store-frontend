@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   OfferListPage,
   OfferListPending,
@@ -8,6 +8,7 @@ import {
 import { offerListHead } from "@/lib/offers";
 
 export const Route = createFileRoute("/ea-bundles/")({
+  beforeLoad: () => { throw notFound(); },
   loader: offerListLoader("bundle"),
   head: () => offerListHead("bundle"),
   pendingComponent: () => <OfferListPending type="bundle" />,

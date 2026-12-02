@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   OfferListPage,
   OfferListPending,
@@ -8,6 +8,7 @@ import {
 import { offerListHead } from "@/lib/offers";
 
 export const Route = createFileRoute("/memberships/")({
+  beforeLoad: () => { throw notFound(); },
   loader: offerListLoader("membership"),
   head: () => offerListHead("membership"),
   pendingComponent: () => <OfferListPending type="membership" />,
