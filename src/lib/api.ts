@@ -145,7 +145,8 @@ export interface ProductListParams {
   currency_pair?: string | undefined;
   platform?: string | undefined;
   q?: string | undefined;
-  sort?: "popular" | "price-asc" | "price-desc" | undefined;
+  sort?: "popular" | "price-asc" | "price-desc" | "newest" | undefined;
+  per_page?: number | undefined;
   page?: number | undefined;
 }
 export const LISTING_PER_PAGE = 24;
@@ -173,10 +174,10 @@ export async function getCurrencyPairs(): Promise<CurrencyPair[]> {
 export async function getProductsPage(params: ProductListParams): Promise<ProductsPage> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== "" && k !== "page") qs.set(k, String(v));
+    if (v !== undefined && v !== "" && k !== "page" && k !== "per_page") qs.set(k, String(v));
   }
   qs.set("page", String(params.page ?? 1));
-  qs.set("per_page", String(LISTING_PER_PAGE));
+  qs.set("per_page", String(params.per_page ?? LISTING_PER_PAGE));
   return getWithRetry<ProductsPage>(`/products?${qs.toString()}`);
 }
 
@@ -242,7 +243,10 @@ export const setReviewQuery = (slug: string, previewToken?: string) =>
 export const setReviewsQuery = () =>
   queryOptions({ queryKey: ["set-reviews"], queryFn: getSetReviews });
 
-export const discount = (p: Product) => Math.round((1 - p.sale_price / p.price) * 100);
+export const discount = (p: Product) => {
+  const d = p.price > 0 ? Math.round((1 - p.sale_price / p.price) * 100) : 0;
+  return Number.isFinite(d) ? d : 0;
+};
 export const money = (n: number) => `$${n.toFixed(2)}`;
 
 /** Converts a root-relative image path ( /images/eas/... ) to an absolute URL

@@ -409,3 +409,21 @@ The following components exist in shadcn/ui but are not yet wired into product-f
 | Risk/disclosure callout | — | New `Callout` component needed |
 | Affiliate disclosure banner | — | New `AffiliateDisclosure` component needed |
 | Sticky mobile CTA bar | — | New `StickyCtaBar` component needed |
+
+---
+
+## 6. Homepage redesign additions (2026-12-03, A-05)
+
+**Logo sizes** (dark PNG only, `BRAND.logo` 930x268; 2x-safe max CSS height 134 px): header 40 px (mobile) / 48 px (lg); hero `h-20` (80 px) at 375 / `lg:h-28` (112 px); footer 40 px. Hero logo is eager + `fetchPriority="high"`, alt = brand name.
+
+**Hero** (`src/components/home/HomeHero.tsx`): logo, H1 = `BRAND.tagline`, sub, search (`GET /tools?q=`, label "Search Expert Advisors"), single filled primary CTA "Browse Expert Advisors", `categories` slot, `widget` slot (right column at lg, stacked below on mobile). Section padding standard `py-10 lg:py-14`. No "How it works".
+
+**CategoryButtons** (`CategoryButtons.tsx`): pill `min-h-11 rounded-full border-border bg-card text-sm`, hover/focus `border-primary text-primary`; "More categories" pill with `ChevronRight`, `text-primary`; `nav aria-label="Browse by category"`; loading = 4 skeleton pills; empty = renders nothing. Labels `{parent} - {leaf}` are built by the caller.
+
+**EaLogoWidget** (`EaLogoWidget.tsx`): "Top 10 Expert Advisors" panel, 10 tiles in `grid-cols-5`, logo + name only (no price, rating, rank). Missing/broken image swaps to a `bg-secondary` initial tile. Loading = 10 skeletons; empty = renders nothing. Testids `ea-widget`, `ea-widget-item`.
+
+**Badge rules:** label "Myfxbook gain" for growth; red `-X%` badge stays static.
+
+**Motion rules:** colour/border transitions only; lifts and glows wrapped in `motion-safe:`; no pulsing, auto-scroll or counters; global `prefers-reduced-motion` rule in `styles.css`.
+
+**Changelog 2026-12-03:** added `components/home/*` (HomeHero, CategoryButtons, EaLogoWidget), global reduced-motion rule, section 6 docs.

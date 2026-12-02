@@ -21,7 +21,7 @@ export function buildNavItems(
       const children = pairs.map((p) => ({ label: p.symbol, href: `/pairs/${p.slug}` }));
       return { ...item, children, hidden: children.length === 0 };
     }
-    if (!cats || ["/tools", "/memberships", "/ea-bundles"].includes(first)) return item;
+    if (!cats || ["/tools", "/memberships", "/ea-bundles", "/setting-reviews"].includes(first)) return item;
     if (item.children) {
       const group = cats.find((c) => c.path === seg(first) && !c.parent_slug);
       if (!group) return { ...item, hidden: true };
