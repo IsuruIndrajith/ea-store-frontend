@@ -20,7 +20,11 @@ const pill = `inline-flex min-h-11 items-center gap-1 rounded-full border border
 export function CategoryButtons({ items, moreHref, loading }: Props) {
   if (loading) {
     return (
-      <div className="flex flex-wrap gap-2" data-testid="category-buttons-loading" aria-hidden="true">
+      <div
+        className="flex flex-wrap gap-2"
+        data-testid="category-buttons-loading"
+        aria-hidden="true"
+      >
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-11 w-32 rounded-full" />
         ))}
