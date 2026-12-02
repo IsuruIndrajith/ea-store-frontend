@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -128,6 +129,14 @@ describe("P2-FU-03", () => {
     );
     const html = renderToStaticMarkup(<OfferDetailLayout offer={detail} breadcrumbs={[]} />);
     expect(html).not.toMatch(/commission|guarantee(?!d? future)|save |line-through|<del|<s>/i);
+  });
+  it("plan switch updates buy href and price", () => {
+    render(<OfferDetailLayout offer={detail} breadcrumbs={[]} />);
+    const buy = () => document.querySelector('[data-testid="offer-buy-block"] a[href*="bestforextool"]');
+    expect(buy()?.getAttribute("href")).toContain("2001");
+    fireEvent.click(screen.getByLabelText(/1 year/));
+    expect(buy()?.getAttribute("href")).toContain("2002");
+    expect(screen.queryByTestId("offer-price")).toBeNull();
   });
   it("skeleton", () => {
     expect(renderToStaticMarkup(<OfferDetailSkeleton />)).toContain("offer-detail-skeleton");
