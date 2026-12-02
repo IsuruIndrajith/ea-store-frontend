@@ -145,7 +145,8 @@ export interface ProductListParams {
   currency_pair?: string | undefined;
   platform?: string | undefined;
   q?: string | undefined;
-  sort?: "popular" | "price-asc" | "price-desc" | undefined;
+  sort?: "popular" | "price-asc" | "price-desc" | "newest" | undefined;
+  per_page?: number | undefined;
   page?: number | undefined;
 }
 export const LISTING_PER_PAGE = 24;
@@ -173,10 +174,10 @@ export async function getCurrencyPairs(): Promise<CurrencyPair[]> {
 export async function getProductsPage(params: ProductListParams): Promise<ProductsPage> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== "" && k !== "page") qs.set(k, String(v));
+    if (v !== undefined && v !== "" && k !== "page" && k !== "per_page") qs.set(k, String(v));
   }
   qs.set("page", String(params.page ?? 1));
-  qs.set("per_page", String(LISTING_PER_PAGE));
+  qs.set("per_page", String(params.per_page ?? LISTING_PER_PAGE));
   return getWithRetry<ProductsPage>(`/products?${qs.toString()}`);
 }
 

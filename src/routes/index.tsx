@@ -1,9 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
-import { productsQuery, categoriesQuery } from "@/lib/api";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { eaCategoriesQuery, productsPageQuery } from "@/lib/api";
+import { offersQuery } from "@/lib/offers";
+import { OfferCard } from "@/components/OfferCard";
+import { BRAND } from "@/config/brand";
 import { ProductCard } from "@/components/ProductCard";
 import { RiskWarning } from "@/components/RiskWarning";
+import { HomeHero } from "@/components/home/HomeHero";
+import { CategoryButtons } from "@/components/home/CategoryButtons";
+import { EaLogoWidget } from "@/components/home/EaLogoWidget";
 
 function HomeError({ error }: { error: Error }) {
   return (
@@ -41,34 +46,11 @@ export const Route = createFileRoute("/")({
     ],
   }),
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(productsQuery()),
-      context.queryClient.ensureQueryData(categoriesQuery()),
-    ]);
+    await context.queryClient.ensureQueryData(topEasQuery);
   },
   errorComponent: ({ error }) => <HomeError error={error as Error} />,
   component: Index,
 });
-
-// ─── How it works steps ───────────────────────────────────────────────────────
-
-const steps = [
-  {
-    num: "01",
-    title: "Browse Expert Advisors",
-    desc: "Explore EAs for MetaTrader by strategy, pair and timeframe, with clear descriptions.",
-  },
-  {
-    num: "02",
-    title: "Test before you trade",
-    desc: "Compare backtests and run any EA on a demo account first.",
-  },
-  {
-    num: "03",
-    title: "Set up with confidence",
-    desc: "Step-by-step guides for installing, configuring and monitoring your EA.",
-  },
-];
 
 const faqs = [
   [
@@ -82,102 +64,74 @@ const faqs = [
   ["Do updates cost extra?", "No. Every purchase includes free lifetime updates and support."],
 ];
 
-// ─── Page component ───────────────────────────────────────────────────────────
+// Separate orderings (user decision 2026-12-03): Top EAs = newest; widget = default ranking (no sort param).
+const topEasQuery = productsPageQuery({ sort: "newest", per_page: 8 });
+const widgetQuery = productsPageQuery({ per_page: 10 });
+// shortcut: offer detail/list routes currently throw notFound(); flip when they are re-enabled.
+const OFFER_PAGES_ENABLED = false;
 
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQuery());
-  const { data: cats } = useSuspenseQuery(categoriesQuery());
+  const { data: top } = useSuspenseQuery(topEasQuery);
+  const cats = useQuery(eaCategoriesQuery());
+  const widget = useQuery(widgetQuery);
+  const bundles = useQuery({ ...offersQuery("bundle"), enabled: OFFER_PAGES_ENABLED });
+  const memberships = useQuery({ ...offersQuery("membership"), enabled: OFFER_PAGES_ENABLED });
+  const products = top.data;
+  const offers = [...(bundles.data ?? []), ...(memberships.data ?? [])].slice(0, 3);
+
+  const all = cats.data ?? [];
+  const bySlug = new Map(all.map((c) => [c.slug, c]));
+  const parents = new Set(all.map((c) => c.parent_slug).filter(Boolean));
+  const leaves = all
+    .filter((c) => !parents.has(c.slug) && c.product_count >= 1)
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const items = leaves.slice(0, 6).map((c) => {
+    const parent = c.parent_slug ? bySlug.get(c.parent_slug) : undefined;
+    return { label: parent ? `${parent.name} - ${c.name}` : c.name, to: `/${c.path.replace(/^\//, "")}` };
+  });
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:py-24">
-        <div>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            <span className="text-xs font-semibold tracking-wide text-primary">
-              Smart Forex Trading Solutions
-            </span>
-          </div>
-          <h1 className="text-5xl font-bold leading-[1.08] sm:text-[3.5rem]">
-            Automate your<br />
-            forex strategy,<br />
-            <span className="text-primary">around the clock.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Discover, test and run Expert Advisors with the guides and tools to use them well.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/tools"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:opacity-90"
-            >
-              Browse Expert Advisors
-            </Link>
-            <Link
-              to="/tools"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 font-semibold transition hover:border-primary hover:text-primary"
-            >
-              How it works <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HomeHero
+        logo={{ ...BRAND.logo, alt: BRAND.name }}
+        title={BRAND.tagline}
+        categories={
+          <CategoryButtons
+            items={items}
+            loading={cats.isPending}
+            {...(leaves.length > 6 ? { moreHref: "/tools" } : {})}
+          />
+        }
+        widget={
+          <EaLogoWidget
+            items={(widget.data?.data ?? []).map((p) => ({
+              name: p.name,
+              slug: p.slug,
+              thumbnail_url: p.thumbnail_url ?? null,
+            }))}
+            loading={widget.isPending}
+          />
+        }
+      />
 
-      {/* ── Category chips ────────────────────────────────────────────────── */}
-      {cats.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-4">
-          <div className="flex flex-wrap gap-2">
-            {cats.map((c) => (
-              <Link
-                key={c.slug}
-                to="/category/$slug"
-                params={{ slug: c.slug }}
-                className="rounded-full border border-border/60 bg-card/50 px-4 py-1.5 text-sm text-muted-foreground transition hover:border-primary hover:text-primary"
-              >
-                {c.name}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── How it works ──────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {steps.map((s) => (
-            <div
-              key={s.num}
-              className="rounded-2xl border border-border/60 bg-card p-6 transition hover:border-primary/40"
-            >
-              <p className="font-display text-sm font-semibold text-primary/60">{s.num}</p>
-              <h3 className="mt-3 font-display text-lg font-bold text-foreground">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Products ──────────────────────────────────────────────────────── */}
       {products.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-8">
-          <div className="mb-8 flex items-end justify-between">
-            <h2 className="text-3xl font-bold">Top Expert Advisors</h2>
+        <section className="mx-auto max-w-7xl px-4 py-10 lg:py-14">
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="font-display text-2xl font-bold lg:text-3xl">Top Expert Advisors</h2>
             <Link to="/tools" className="text-sm text-primary transition hover:underline">
               View all →
             </Link>
           </div>
           <RiskWarning className="mb-4" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.slice(0, 8).map((p) => (
+            {products.map((p) => (
               <ProductCard key={p.id} p={p} />
             ))}
           </div>
         </section>
       )}
 
-      {/* ── Trust bar ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 py-10">
+      <section className="mx-auto max-w-7xl px-4 py-10 lg:py-14">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["⚡", "Instant delivery", "Download right after payment."],
@@ -188,7 +142,7 @@ function Index() {
             <div key={t} className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5">
               <span className="text-2xl leading-none">{icon}</span>
               <div>
-                <p className="font-display font-semibold text-sm">{t}</p>
+                <p className="font-display text-sm font-semibold">{t}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{d}</p>
               </div>
             </div>
@@ -196,9 +150,23 @@ function Index() {
         </div>
       </section>
 
-      {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-4 py-16">
-        <h2 className="mb-8 text-center text-3xl font-bold">Frequently Asked Questions</h2>
+      {offers.length > 0 && (
+        <section data-testid="home-offers" className="mx-auto max-w-7xl px-4 py-10 lg:py-14">
+          <h2 className="mb-6 font-display text-2xl font-bold lg:text-3xl">Bundles and Memberships</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {offers.map((o) => (
+              <OfferCard key={`${o.type}-${o.slug}`} offer={o} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Part B slot (Reviews + Guides teasers): intentionally empty in Part A. */}
+
+      <section className="mx-auto max-w-3xl px-4 py-10 lg:py-14">
+        <h2 className="mb-8 text-center font-display text-2xl font-bold lg:text-3xl">
+          Frequently Asked Questions
+        </h2>
         {faqs.map(([q, a]) => (
           <details
             key={q}
@@ -208,6 +176,10 @@ function Index() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
           </details>
         ))}
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-10 lg:pb-14">
+        <RiskWarning />
       </section>
     </>
   );

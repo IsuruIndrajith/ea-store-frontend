@@ -59,7 +59,7 @@ export function EaLogoWidget({ items, loading }: Props) {
           View all
         </a>
       </div>
-      <ul className="grid grid-cols-5 gap-2 lg:gap-3">
+      <ul className="grid grid-cols-3 sm:grid-cols-5 gap-2 lg:gap-3">
         {loading
           ? Array.from({ length: 10 }, (_, i) => (
               <li key={i} aria-hidden="true">
