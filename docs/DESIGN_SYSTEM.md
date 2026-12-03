@@ -18,6 +18,9 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 - Tokens: `--muted-foreground` L 0.57 -> 0.64 and `--destructive` L 0.63 -> 0.52 to reach AA on cards.
 - `ui/sheet` close button enlarged to 44px. `ui/navigation-menu` is not used for the header: Radix emits aria-hidden focusable proxies (axe aria-hidden-focus, serious) when open.
 
+## Default Open Graph image
+`public/brand/og-default.png` (1200x630, PNG): the dark logo (`top10ea.com_logo_dark-removebg-preview.png`, includes "Expert Advisor Rankings") centred at 1116px wide on `--background` `#0A1628`. No claims, no urgency. Regenerate if the logo or background token changes.
+
 ## BuyButton
 
 **File:** `src/components/BuyButton.tsx`  
