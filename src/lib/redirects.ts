@@ -26,5 +26,13 @@ export async function applyRedirect(request: Request, now = Date.now()): Promise
   const row = (await load(now)).get(pathname.replace(/\/+$/, "") || "/");
   if (!row || row.to === row.from) return null;
   const status = row.status === 302 ? 302 : 301;
-  return new Response(null, { status, headers: { Location: row.to + (search && !row.to.includes("?") ? search : search ? `&${search.slice(1)}` : "") } });
+  // Fail open: only same-site paths of printable ASCII (no "//", backslash, CR/LF, non-Latin-1).
+  if (!/^\/(?![/\\])[!-~]*$/.test(row.to)) return null;
+  const [p = "", q] = row.to.split(/\?(.*)/s);
+  const to = (p.length > 1 ? p.replace(/\/+$/, "") : p) + (q !== undefined ? `?${q}` : "");
+  try {
+    return new Response(null, { status, headers: { Location: to + (search && !to.includes("?") ? search : search ? `&${search.slice(1)}` : "") } });
+  } catch {
+    return null;
+  }
 }

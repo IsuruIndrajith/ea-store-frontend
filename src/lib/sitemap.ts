@@ -22,7 +22,7 @@ export function buildSitemap(data: SitemapEntry[], offersEnabled = OFFER_PAGES_E
   });
   const urls: SitemapEntry[] = [
     stat("/", rows.map((e) => e.type)),
-    stat("/tools", ["product"]),
+    ...(ofType("product").length ? [stat("/tools", ["product"])] : []),
     ...(ofType("set_review").length ? [stat("/setting-reviews", ["set_review"])] : []),
     ...rows,
   ];

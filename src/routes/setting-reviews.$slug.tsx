@@ -6,6 +6,9 @@ import { ExternalLink, ArrowLeft, BookOpen } from "lucide-react";
 import { articleLd, breadcrumbLd, pageHead } from "@/lib/seo";
 import { setReviewQuery, productQuery, imgUrl, type SetReview } from "@/lib/api";
 
+const plain = (md?: string | null) =>
+  md?.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>~|-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) || undefined;
+
 export const Route = createFileRoute("/setting-reviews/$slug")({
   validateSearch: (s: Record<string, unknown>) => ({
     preview_token: typeof s["preview_token"] === "string" ? s["preview_token"] : undefined,
@@ -23,7 +26,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
     if (!sr) return {};
     const path = `/setting-reviews/${sr.slug}`;
     const title = sr.meta_title ?? sr.h1 ?? "Setting Review";
-    const description = sr.meta_description ?? sr.content?.seo_introduction?.slice(0, 160) ?? title;
+    const description = sr.meta_description ?? plain(sr.content?.seo_introduction) ?? title;
     return pageHead({
       title,
       description,
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
       type: "article",
       image: sr.og_image ?? sr.thumbnail_url,
       robots: sr.robots,
-      noindex: !!match.search.preview_token,
+      noindex: match.search.preview_token ? "nofollow" : false,
       ld: [
         breadcrumbLd([{ name: "Setting Reviews", path: "/setting-reviews" }, { name: sr.h1 ?? title, path }]),
         articleLd({ headline: sr.h1 ?? title, path, description, image: sr.og_image ?? sr.thumbnail_url, dateModified: sr.updated_at }),

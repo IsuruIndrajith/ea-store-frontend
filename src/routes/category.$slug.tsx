@@ -18,6 +18,7 @@ export const Route = createFileRoute("/category/$slug")({
       title: loaderData?.name ?? "Category",
       description: `Browse ${loaderData?.name ?? ""} products for MT4 and MT5.`,
       path: `/category/${loaderData?.slug ?? ""}`,
+      noindex: true,
     }),
   component: CategoryPage,
   notFoundComponent: () => (

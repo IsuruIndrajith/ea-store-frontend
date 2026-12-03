@@ -96,3 +96,58 @@ describe("JSON-LD", () => {
     expect(s).not.toMatch(/aggregateRating|"review"/);
   });
 });
+
+import { ldScript } from "@/lib/seo";
+import { applyRedirect, resetRedirectCache } from "@/lib/redirects";
+
+describe("trailing-slash redirect never leaves the site", () => {
+  it.each(["//evil.com/", "///evil.com/", "/" + String.fromCharCode(92) + "evil.com/", "/%2F%2Fevil.com/", "//", "///"])("%s", (p) => {
+    const loc = trailingSlashRedirect(new Request(`https://top10ea.com${p}`))?.headers.get("location") ?? "/";
+    expect(loc.startsWith("/")).toBe(true);
+    expect(loc.startsWith("//")).toBe(false);
+    expect(new URL(loc, "https://top10ea.com").origin).toBe("https://top10ea.com");
+  });
+  it("plain slash still 301s", () => {
+    expect(trailingSlashRedirect(new Request("https://top10ea.com/tools/?a=1"))?.headers.get("location")).toBe("/tools?a=1");
+  });
+});
+
+describe("ldScript escaping", () => {
+  it("escapes </script> and still parses back", () => {
+    const o = { name: "A</script><script>alert(1)</script> & " + String.fromCharCode(0x2028) + "" };
+    const c = ldScript(o).children;
+    expect(c).not.toMatch(/[<>&]/);expect(c).not.toContain(String.fromCharCode(0x2028));
+    expect(JSON.parse(c)).toEqual(o);
+  });
+});
+
+describe("pageHead title and robots", () => {
+  const t = (title: string) => pageHead({ title, description: "d", path: "/x" }).meta[0];
+  it("suffix rules", () => {
+    expect(t("Top10EA Picks")).toEqual({ title: "Top10EA Picks | Top10EA" });
+    expect(t("X | Top10EA")).toEqual({ title: "X | Top10EA" });
+    expect(t("X Review - Top10EA")).toEqual({ title: "X Review - Top10EA" });
+  });
+  it("nofollow noindex", () => {
+    vi.stubEnv("VITE_SITE_ENV", "production");
+    const r = (n: boolean | "nofollow") =>
+      pageHead({ title: "a", description: "d", path: "/x", noindex: n }).meta.find((m) => "name" in m && m.name === "robots");
+    expect(r("nofollow")).toEqual({ name: "robots", content: "noindex, nofollow" });
+    expect(r(true)).toEqual({ name: "robots", content: "noindex, follow" });
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("redirect targets fail open", () => {
+  afterEach(() => { resetRedirectCache(); vi.unstubAllGlobals(); });
+  const run = async (to: string) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [{ from: "/old", to, status: 301 }] }), { headers: { "content-type": "application/json" } })));
+    return applyRedirect(new Request("https://top10ea.com/old"));
+  };
+  it.each(["//evil.com", "/" + String.fromCharCode(92) + "evil.com", "/a" + String.fromCharCode(13, 10) + "Set-Cookie: x=1", "/caf" + String.fromCharCode(0x4e2d)])("skips %j", async (to) => {
+    expect(await run(to)).toBeNull();
+  });
+  it("strips trailing slash target", async () => {
+    expect((await run("/x/?a=1"))?.headers.get("location")).toBe("/x?a=1");
+  });
+});

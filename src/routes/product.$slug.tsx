@@ -33,12 +33,12 @@ export const Route = createFileRoute("/product/$slug")({
     const image = p.og_image ?? p.thumbnail_url;
     return pageHead({
       title,
-      description: p.meta_description ?? p.description?.slice(0, 160) ?? title,
+      description: p.meta_description ?? p.short_description ?? p.description?.slice(0, 160) ?? title,
       path,
       type: "product",
       image,
       robots: p.robots,
-      noindex: !!match.search.preview_token,
+      noindex: match.search.preview_token ? "nofollow" : false,
       ld: [
         breadcrumbLd([{ name: "Tools", path: "/tools" }, { name: p.name, path }]),
         productLd({ name: p.name, description: p.short_description ?? p.meta_description, image, buy_url: p.buy_url, sale_price: p.sale_price }),

@@ -18,7 +18,11 @@ export const orgSameAs = () =>
 
 const abs = (u: string) => (/^https?:\/\//.test(u) ? u : `${SITE_ORIGIN}${u.startsWith("/") ? "" : "/"}${u}`);
 
-export const ldScript = (o: object) => ({ type: "application/ld+json", children: JSON.stringify(o) });
+const LD_ESC = new RegExp("[<>&" + String.fromCharCode(0x2028, 0x2029) + "]", "g"); // keeps "</script>" in content from closing the tag
+export const ldScript = (o: object) => ({
+  type: "application/ld+json",
+  children: JSON.stringify(o).replace(LD_ESC, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`),
+});
 
 /**
  * Head tags for any page. Title gets " | Top10EA" (unless `rawTitle`), canonical drops the query
@@ -29,7 +33,7 @@ export function pageHead(o: {
   description: string;
   path: string;
   page?: number | undefined;
-  noindex?: boolean | undefined;
+  noindex?: boolean | "nofollow" | undefined;
   /** Record's robots value, e.g. "noindex,follow". Missing = index. */
   robots?: string | null | undefined;
   /** Canonical ignores `page` (filtered /tools). */
@@ -42,11 +46,11 @@ export function pageHead(o: {
 }) {
   const page = o.page && o.page > 1 ? o.page : 1;
   const base = page > 1 ? `${o.title} - Page ${page}` : o.title;
-  const title = o.rawTitle || base.endsWith(`| ${BRAND.name}`) ? base : `${base} | ${BRAND.name}`;
+  const title = o.rawTitle || base.toLowerCase().endsWith(BRAND.name.toLowerCase()) ? base : `${base} | ${BRAND.name}`;
   const url = `${SITE_ORIGIN}${o.path}${page > 1 && !o.canonicalIgnoresPage ? `?page=${page}` : ""}`;
   const description = clip(o.description);
   const image = abs(o.image || DEFAULT_OG_IMAGE);
-  const robots = !isProdSite() ? NOINDEX_ALL : o.noindex ? "noindex, follow" : o.robots && o.robots !== "index" ? o.robots : null;
+  const robots = !isProdSite() ? NOINDEX_ALL : o.noindex === "nofollow" ? NOINDEX_ALL : o.noindex ? "noindex, follow" : o.robots && o.robots !== "index" ? o.robots : null;
   return {
     meta: [
       { title },
@@ -94,7 +98,8 @@ export function trailingSlashRedirect(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const { pathname, search } = new URL(request.url);
   if (pathname === "/" || !pathname.endsWith("/")) return null;
-  const to = pathname.replace(/\/+$/, "") || "/";
+  // collapse leading slashes: "//evil.com" in Location would be a protocol-relative URL
+  const to = `/${pathname.replace(/^\/+|\/+$/g, "")}`;
   return new Response(null, { status: 301, headers: { Location: `${to}${search}` } });
 }
 
