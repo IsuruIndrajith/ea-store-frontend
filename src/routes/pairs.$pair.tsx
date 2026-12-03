@@ -7,7 +7,7 @@ import {
   parsePage,
   pageOutOfRange,
 } from "@/components/ListingView";
-import { fallbackIntro, listingHead } from "@/lib/seo";
+import { breadcrumbLd, fallbackIntro, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pairs/$pair")({
   validateSearch: (s: Record<string, unknown>) => ({ page: parsePage(s["page"]) }),
@@ -26,12 +26,12 @@ export const Route = createFileRoute("/pairs/$pair")({
     if (!loaderData) return {};
     const { pair, data, page } = loaderData;
     const heading = pair.heading ?? pair.symbol;
-    return listingHead({
+    return pageHead({
       title: pair.meta_title ?? heading,
       description: pair.meta_description ?? pair.intro ?? fallbackIntro(heading),
       path: `/pairs/${params.pair}`,
       ...(page ? { page } : {}),
-      noindex: data.meta.total === 0,
+      ld: [breadcrumbLd([{ name: heading, path: `/pairs/${params.pair}` }])],
     });
   },
   pendingComponent: () => <ListingPending heading="Currency pair" />,

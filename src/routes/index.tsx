@@ -1,3 +1,5 @@
+import { pageHead, organizationLd, websiteLd } from "@/lib/seo";
+import { OFFER_PAGES_ENABLED } from "@/lib/offers";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { eaCategoriesQuery, productsPageQuery } from "@/lib/api";
@@ -30,21 +32,15 @@ function HomeError({ error }: { error: Error }) {
 }
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Top10EA.com | Top Forex EAs, Ranked and Reviewed" },
-      {
-        name: "description",
-        content:
-          "Discover, test and run Expert Advisors for MT4 and MT5 with professional guides and tools.",
-      },
-      { property: "og:title", content: "Top10EA.com | Top Forex EAs, Ranked and Reviewed" },
-      {
-        property: "og:description",
-        content: "Professional Forex EAs, indicators and trading tools.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Top10EA.com | Top Forex EAs, Ranked and Reviewed",
+      rawTitle: true,
+      description:
+        "Discover, test and run Expert Advisors for MT4 and MT5 with professional guides and tools.",
+      path: "/",
+      ld: [organizationLd(), websiteLd()],
+    }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(topEasQuery);
   },
@@ -67,8 +63,6 @@ const faqs = [
 // Separate orderings (user decision 2026-12-03): Top EAs = newest; widget = default ranking (no sort param).
 const topEasQuery = productsPageQuery({ sort: "newest", per_page: 8 });
 const widgetQuery = productsPageQuery({ per_page: 10 });
-// shortcut: offer detail/list routes currently throw notFound(); flip when they are re-enabled.
-const OFFER_PAGES_ENABLED = false;
 
 function Index() {
   const { data: top } = useSuspenseQuery(topEasQuery);

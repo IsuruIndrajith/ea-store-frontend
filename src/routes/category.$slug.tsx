@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { productsQuery, categoriesQuery } from "@/lib/api";
@@ -12,14 +13,12 @@ export const Route = createFileRoute("/category/$slug")({
     await context.queryClient.ensureQueryData(productsQuery());
     return cat;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.name ?? "Category"} — Top10EA` },
-      { name: "description", content: `Browse ${loaderData?.name ?? ""} products for MT4 and MT5.` },
-      { property: "og:title", content: `${loaderData?.name ?? "Category"} — Top10EA` },
-      { property: "og:description", content: `Browse ${loaderData?.name ?? ""} products for MT4 and MT5.` },
-    ],
-  }),
+  head: ({ loaderData }) =>
+    pageHead({
+      title: loaderData?.name ?? "Category",
+      description: `Browse ${loaderData?.name ?? ""} products for MT4 and MT5.`,
+      path: `/category/${loaderData?.slug ?? ""}`,
+    }),
   component: CategoryPage,
   notFoundComponent: () => (
     <div className="py-24 text-center">Category not found. <Link to="/tools" className="text-primary">Go to shop</Link></div>

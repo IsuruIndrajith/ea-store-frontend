@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { isProdSite, NOINDEX_ALL } from "@/lib/seo";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
@@ -96,6 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Browse, test and run Forex Expert Advisors for MT4 and MT5. Professional EAs, indicators and trading tools." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(isProdSite() ? [] : [{ name: "robots", content: NOINDEX_ALL }]),
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
