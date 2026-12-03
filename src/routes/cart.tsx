@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,14 +9,13 @@ import { createCheckout, getToken } from "@/lib/account";
 import { useCart } from "@/lib/cart";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({
-    meta: [
-      { title: "Your Cart — Top10EA" },
-      { name: "description", content: "Review the Expert Advisors in your cart." },
-      { property: "og:title", content: "Your Cart — Top10EA" },
-      { property: "og:description", content: "Review the Expert Advisors in your cart." },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Your Cart",
+      description: "Review the Expert Advisors in your cart.",
+      path: "/cart",
+      noindex: true,
+    }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(productsQuery());
   },

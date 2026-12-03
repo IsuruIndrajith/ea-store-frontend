@@ -4,7 +4,7 @@ vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
   return { ...actual, GET_RETRIES: 0 };
 });
-import { getOffer, getOffers, offerDetailHead, offerSitemapPaths } from "@/lib/offers";
+import { getOffer, getOffers, offerDetailHead, offerSitemapPaths, OFFER_PAGES_ENABLED } from "@/lib/offers";
 
 const stub = (status: number, body: unknown) =>
   vi.stubGlobal(
@@ -34,11 +34,9 @@ describe("offers api", () => {
       "https://x/?add-to-cart=1261&utm_medium=bundle_page",
     );
   });
-  it("sitemap paths list index plus published details", () => {
-    expect(offerSitemapPaths("bundle", [{ slug: "gold-pack" }] as never)).toEqual([
-      "/ea-bundles",
-      "/ea-bundles/gold-pack",
-    ]);
+  it("sitemap omits offer pages while OFFER_PAGES_ENABLED is false", () => {
+    expect(OFFER_PAGES_ENABLED).toBe(false);
+    expect(offerSitemapPaths("bundle", [{ slug: "gold-pack" }] as never)).toEqual([]);
   });
   it("canonical uses the detail path", () => {
     const h = offerDetailHead("membership", {

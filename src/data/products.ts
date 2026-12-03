@@ -120,5 +120,8 @@ export interface Product {
   set_review_slug?: string;
   is_purchasable?: boolean;
   buy_url?: string | null;
+  /** Optional until the backend ships them; missing = index / default image. */
+  robots?: string | null;
+  og_image?: string | null;
 }
 

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -16,15 +17,13 @@ import {
 } from "@/lib/account";
 
 export const Route = createFileRoute("/account")({
-  head: () => ({
-    meta: [
-      { title: "Your Account — Top10EA" },
-      {
-        name: "description",
-        content: "Manage your Top10EA account, orders, and product licenses.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Your Account",
+      description: "Manage your Top10EA account, orders, and product licenses.",
+      path: "/account",
+      noindex: true,
+    }),
   component: AccountPage,
 });
 

@@ -1,3 +1,4 @@
+import { breadcrumbLd, pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, ArrowRight, ExternalLink } from "lucide-react";
@@ -5,16 +6,15 @@ import { setReviewsQuery, type SetReview } from "@/lib/api";
 
 export const Route = createFileRoute("/setting-reviews/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(setReviewsQuery()),
-  head: () => ({
-    meta: [
-      { title: "Setting Reviews — Top10EA" },
-      {
-        name: "description",
-        content:
-          "In-depth configuration guides and setting reviews for Forex Expert Advisors. Learn exactly how to set up and optimise every EA parameter.",
-      },
-    ],
-  }),
+  head: ({ loaderData }) =>
+    pageHead({
+      title: "Setting Reviews",
+      description:
+        "In-depth configuration guides and setting reviews for Forex Expert Advisors. Learn exactly how to set up and optimise every EA parameter.",
+      path: "/setting-reviews",
+      noindex: loaderData?.length === 0,
+      ld: [breadcrumbLd([{ name: "Setting Reviews", path: "/setting-reviews" }])],
+    }),
   component: SettingReviewsPage,
 });
 

@@ -2,6 +2,8 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { applyRedirect } from "./lib/redirects";
+import { isProdSite, NOINDEX_ALL, trailingSlashRedirect } from "./lib/seo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -47,9 +49,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const moved = trailingSlashRedirect(request);
+      if (moved) return moved;
+      const redirected = await applyRedirect(request);
+      if (redirected) return redirected;
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const response = await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx));
+      if (!isProdSite()) {
+        const out = new Response(response.body, response);
+        out.headers.set("X-Robots-Tag", NOINDEX_ALL);
+        return out;
+      }
+      return response;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
