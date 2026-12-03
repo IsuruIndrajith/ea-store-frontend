@@ -201,6 +201,9 @@ export interface SetReview {
   focus_keyword?: string;
   thumbnail_url?: string;
   is_published: boolean;
+  robots?: string | null;
+  og_image?: string | null;
+  updated_at?: string | null;
   content?: {
     seo_introduction?: string;
     specs_table?: string | Record<string, unknown>[];

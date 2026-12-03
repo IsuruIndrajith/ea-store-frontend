@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { breadcrumbLd, pageHead, productLd } from "@/lib/seo";
 import { productQuery, productsQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
@@ -25,48 +26,25 @@ export const Route = createFileRoute("/product/$slug")({
     await context.queryClient.ensureQueryData(productsQuery());
     return p;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.meta_title ?? loaderData.name + " " + loaderData.version} — Top10EA`
-          : "Product — Top10EA",
-      },
-      {
-        name: "description",
-        content: loaderData?.meta_description ?? loaderData?.description?.slice(0, 155) ?? "",
-      },
-      {
-        property: "og:title",
-        content: loaderData ? `${loaderData.name} — Top10EA` : "Product — Top10EA",
-      },
-      {
-        property: "og:description",
-        content: loaderData?.meta_description ?? loaderData?.description?.slice(0, 155) ?? "",
-      },
-      { property: "og:type", content: "product" },
-    ],
-    scripts:
-      loaderData?.buy_url && loaderData.sale_price > 0
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "SoftwareApplication",
-                name: loaderData.name,
-                offers: {
-                  "@type": "Offer",
-                  url: loaderData.buy_url,
-                  price: loaderData.sale_price.toFixed(2),
-                  priceCurrency: "USD",
-                  availability: "https://schema.org/InStock",
-                },
-              }),
-            },
-          ]
-        : [],
-  }),
+  head: ({ loaderData: p, match }) => {
+    if (!p) return {};
+    const path = `/product/${p.slug}`;
+    const title = p.meta_title ?? `${p.name} ${p.version}`;
+    const image = p.og_image ?? p.thumbnail_url;
+    return pageHead({
+      title,
+      description: p.meta_description ?? p.short_description ?? p.description?.slice(0, 160) ?? title,
+      path,
+      type: "product",
+      image,
+      robots: p.robots,
+      noindex: match.search.preview_token ? "nofollow" : false,
+      ld: [
+        breadcrumbLd([{ name: "Tools", path: "/tools" }, { name: p.name, path }]),
+        productLd({ name: p.name, description: p.short_description ?? p.meta_description, image, buy_url: p.buy_url, sale_price: p.sale_price }),
+      ],
+    });
+  },
   component: ProductPage,
   notFoundComponent: () => (
     <div className="py-24 text-center">

@@ -8,7 +8,7 @@ import {
   pageOutOfRange,
 } from "@/components/ListingView";
 import { NAV_ITEMS } from "@/config/nav";
-import { categoryHeading, fallbackIntro, listingHead } from "@/lib/seo";
+import { categoryHeading, fallbackIntro, breadcrumbLd, pageHead } from "@/lib/seo";
 
 const seedPaths = new Set(
   NAV_ITEMS.flatMap((i) => [i, ...(i.children ?? [])]).map((i) => (i.href ?? "").slice(1)),
@@ -39,12 +39,12 @@ export const Route = createFileRoute("/$")({
     if (!loaderData) return {};
     const { cat, parent, data, page } = loaderData;
     const heading = categoryHeading(cat, parent);
-    return listingHead({
+    return pageHead({
       title: cat.meta_title ?? heading,
       description: cat.meta_description ?? cat.intro ?? fallbackIntro(heading),
       path: `/${cat.path}`,
       ...(page ? { page } : {}),
-      noindex: data.meta.total === 0,
+      ld: [breadcrumbLd([...(parent ? [{ name: parent.name, path: `/${parent.path}` }] : []), { name: heading, path: `/${cat.path}` }])],
     });
   },
   pendingComponent: () => <ListingPending heading="Expert Advisors" />,

@@ -5,10 +5,12 @@ import {
   OfferListError,
   offerListLoader,
 } from "@/components/OfferPages";
-import { offerListHead } from "@/lib/offers";
+import { offerListHead, OFFER_PAGES_ENABLED } from "@/lib/offers";
 
 export const Route = createFileRoute("/memberships/")({
-  beforeLoad: () => { throw notFound(); },
+  beforeLoad: () => {
+    if (!OFFER_PAGES_ENABLED) throw notFound();
+  },
   loader: offerListLoader("membership"),
   head: () => offerListHead("membership"),
   pendingComponent: () => <OfferListPending type="membership" />,
