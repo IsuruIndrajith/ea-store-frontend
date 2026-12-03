@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SettingReviewsRouteImport } from './routes/setting-reviews'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -46,6 +47,11 @@ const AccountRoute = AccountRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingReviewsRoute = SettingReviewsRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/setting-reviews': typeof SettingReviewsRouteWithChildren
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tools': typeof ToolsRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/setting-reviews': typeof SettingReviewsRouteWithChildren
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/account'
     | '/cart'
+    | '/robots.txt'
     | '/setting-reviews'
     | '/shop'
     | '/sitemap.xml'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/account'
     | '/cart'
+    | '/robots.txt'
     | '/shop'
     | '/sitemap.xml'
     | '/tools'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/account'
     | '/cart'
+    | '/robots.txt'
     | '/setting-reviews'
     | '/shop'
     | '/sitemap.xml'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SettingReviewsRoute: typeof SettingReviewsRouteWithChildren
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -288,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setting-reviews': {
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   AccountRoute: AccountRoute,
   CartRoute: CartRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SettingReviewsRoute: SettingReviewsRouteWithChildren,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

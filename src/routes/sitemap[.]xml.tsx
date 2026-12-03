@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE_ORIGIN } from "@/lib/seo";
-import { getOffers, offerSitemapPaths } from "@/lib/offers";
+import { getOffers, offerSitemapPaths, OFFER_PAGES_ENABLED } from "@/lib/offers";
 import { getCurrencyPairs, getEaCategories, getProducts, getSetReviews } from "@/lib/api";
 
 const esc = (s: string) =>
@@ -18,8 +18,8 @@ export const Route = createFileRoute("/sitemap.xml")({
             getCurrencyPairs(),
             getProducts(),
             getSetReviews(),
-            getOffers("membership"),
-            getOffers("bundle"),
+            OFFER_PAGES_ENABLED ? getOffers("membership") : [],
+            OFFER_PAGES_ENABLED ? getOffers("bundle") : [],
           ]);
           const paths = [
             "/",

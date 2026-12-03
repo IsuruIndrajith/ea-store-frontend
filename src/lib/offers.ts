@@ -4,6 +4,9 @@ import { OFFER_BASE, type OfferListItem, type OfferType } from "@/components/Off
 import type { OfferDetail } from "@/components/OfferLayouts";
 import { listingHead } from "@/lib/seo";
 
+/** Single switch: offer routes 404, home hides offers, sitemap omits them while false. */
+export const OFFER_PAGES_ENABLED = false;
+
 const API_BASE: Record<OfferType, string> = { membership: "/memberships", bundle: "/bundles" };
 
 async function get<T>(path: string): Promise<T> {
@@ -68,7 +71,7 @@ export const offerDetailHead = (type: OfferType, o: OfferDetail) =>
     path: `${OFFER_BASE[type]}/${o.slug}`,
   });
 
-export const offerSitemapPaths = (type: OfferType, offers: OfferListItem[]) => [
-  OFFER_BASE[type],
-  ...offers.map((o) => `${OFFER_BASE[type]}/${encodeURIComponent(o.slug)}`),
-];
+export const offerSitemapPaths = (type: OfferType, offers: OfferListItem[]) =>
+  OFFER_PAGES_ENABLED
+    ? [OFFER_BASE[type], ...offers.map((o) => `${OFFER_BASE[type]}/${encodeURIComponent(o.slug)}`)]
+    : [];
