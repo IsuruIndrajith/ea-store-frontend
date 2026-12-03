@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { applyRedirect } from "./lib/redirects";
 import { isProdSite, NOINDEX_ALL, trailingSlashRedirect } from "./lib/seo";
 
 type ServerEntry = {
@@ -50,6 +51,8 @@ export default {
     try {
       const moved = trailingSlashRedirect(request);
       if (moved) return moved;
+      const redirected = await applyRedirect(request);
+      if (redirected) return redirected;
       const handler = await getServerEntry();
       const response = await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx));
       if (!isProdSite()) {

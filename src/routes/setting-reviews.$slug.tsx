@@ -34,7 +34,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
       noindex: !!match.search.preview_token,
       ld: [
         breadcrumbLd([{ name: "Setting Reviews", path: "/setting-reviews" }, { name: sr.h1 ?? title, path }]),
-        articleLd({ headline: sr.h1 ?? title, path, description, image: sr.og_image ?? sr.thumbnail_url, datePublished: sr.published_at, dateModified: sr.updated_at }),
+        articleLd({ headline: sr.h1 ?? title, path, description, image: sr.og_image ?? sr.thumbnail_url, dateModified: sr.updated_at }),
       ],
     });
   },

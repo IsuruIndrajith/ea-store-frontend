@@ -46,7 +46,7 @@ export function pageHead(o: {
   const url = `${SITE_ORIGIN}${o.path}${page > 1 && !o.canonicalIgnoresPage ? `?page=${page}` : ""}`;
   const description = clip(o.description);
   const image = abs(o.image || DEFAULT_OG_IMAGE);
-  const robots = !isProdSite() ? NOINDEX_ALL : o.noindex ? "noindex, follow" : o.robots || null;
+  const robots = !isProdSite() ? NOINDEX_ALL : o.noindex ? "noindex, follow" : o.robots && o.robots !== "index" ? o.robots : null;
   return {
     meta: [
       { title },
@@ -57,6 +57,9 @@ export function pageHead(o: {
       { property: "og:type", content: o.type ?? "website" },
       { property: "og:site_name", content: BRAND.name },
       { property: "og:image", content: image },
+      ...(image === DEFAULT_OG_IMAGE
+        ? [{ property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }]
+        : []),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },

@@ -203,7 +203,6 @@ export interface SetReview {
   is_published: boolean;
   robots?: string | null;
   og_image?: string | null;
-  published_at?: string | null;
   updated_at?: string | null;
   content?: {
     seo_introduction?: string;
