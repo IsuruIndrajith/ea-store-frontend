@@ -160,6 +160,7 @@ export const productLd = (p: {
   image?: string | null | undefined;
   buy_url?: string | null | undefined;
   sale_price: number;
+  sku?: string | null | undefined;
 }) => ({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -175,6 +176,7 @@ export const productLd = (p: {
           price: p.sale_price.toFixed(2),
           priceCurrency: "USD",
           availability: "https://schema.org/InStock",
+          ...(p.sku ? { sku: p.sku } : {}),
         },
       }
     : {}),
