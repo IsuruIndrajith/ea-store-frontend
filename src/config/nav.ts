@@ -40,6 +40,6 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Blog",
     children: [{ label: "Setting Reviews", href: "/setting-reviews" }],
   },
-  { label: "Contact Us", href: "/contact-us", hidden: true },
-  { label: "About Us", href: "/about-us", hidden: true },
+  { label: "About Us", href: "/about-us" },
+  { label: "Contact Us", href: "/contact-us" },
 ];

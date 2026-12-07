@@ -29,7 +29,12 @@ const iconBtn = `grid h-11 w-11 place-items-center rounded-lg border border-bord
 function NavLink({ href, className, ...rest }: React.ComponentProps<"a"> & { href: string }) {
   // Link `to` is typed to registered routes; nav hrefs come from config/API data.
   return (
-    <Link to={href as "/"} activeOptions={{ exact: true }} className={className} {...(rest as object)} />
+    <Link
+      to={href as "/"}
+      activeOptions={{ exact: true }}
+      className={className}
+      {...(rest as object)}
+    />
   );
 }
 
@@ -222,7 +227,12 @@ export function SiteHeader({ items = NAV_ITEMS, currentPath }: SiteHeaderProps) 
             {visible.map((item) => (
               <li key={item.label} className="relative">
                 {item.children ? (
-                  <DesktopGroup item={item} active={groupActive(item)} isActive={isActive} current={current} />
+                  <DesktopGroup
+                    item={item}
+                    active={groupActive(item)}
+                    isActive={isActive}
+                    current={current}
+                  />
                 ) : (
                   <NavLink
                     href={item.href!}
@@ -241,32 +251,82 @@ export function SiteHeader({ items = NAV_ITEMS, currentPath }: SiteHeaderProps) 
   );
 }
 
+const FOOTER_COLUMNS: [string, [string, string][]][] = [
+  [
+    "Shop",
+    [
+      ["/tools", "Expert Advisors"],
+      ["/setting-reviews", "Setting Reviews"],
+      ["/cart", "Cart"],
+      ["/account", "Account"],
+    ],
+  ],
+  [
+    "Company",
+    [
+      ["/about-us", "About Us"],
+      ["/contact-us", "Contact Us"],
+    ],
+  ],
+  [
+    "Legal",
+    [
+      ["/privacy-policy", "Privacy Policy"],
+      ["/terms-and-conditions", "Terms and Conditions"],
+      ["/refund-and-returns-policy", "Refund and Returns Policy"],
+    ],
+  ],
+];
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border/40">
       <div className="mx-auto max-w-7xl px-4 py-10">
-        <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-2 select-none">
-            <img
-              src={BRAND.logo.src}
-              alt={BRAND.name}
-              width={BRAND.logo.width}
-              height={BRAND.logo.height}
-              loading="lazy"
-              className="h-10 w-auto"
-            />
-          </Link>
-          <nav className="flex flex-wrap gap-x-6 text-sm text-muted-foreground">
-            {[
-              ["/tools", "Expert Advisors"],
-              ["/cart", "Cart"],
-              ["/account", "Account"],
-            ].map(([to, label]) => (
-              <Link key={to} to={to as "/"} className="inline-flex min-h-11 items-center transition hover:text-primary">
-                {label}
-              </Link>
-            ))}
-          </nav>
+        <div className="mb-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Link to="/" className="inline-flex items-center gap-2 select-none">
+              <img
+                src={BRAND.logo.src}
+                alt={BRAND.name}
+                width={BRAND.logo.width}
+                height={BRAND.logo.height}
+                loading="lazy"
+                className="h-10 w-auto"
+              />
+            </Link>
+            <p className="mt-3 text-sm text-muted-foreground">{BRAND.tagline}</p>
+            <a
+              href={`mailto:${BRAND.contact.email}`}
+              className="mt-2 inline-flex min-h-11 items-center text-sm text-muted-foreground transition hover:text-primary"
+            >
+              {BRAND.contact.email}
+            </a>
+            <a
+              href={BRAND.contact.telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center text-sm text-muted-foreground transition hover:text-primary"
+            >
+              Telegram: {BRAND.contact.telegram} (24/7 support)
+            </a>
+          </div>
+          {FOOTER_COLUMNS.map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <p className="text-sm font-semibold text-foreground">{title}</p>
+              <ul className="mt-2 text-sm text-muted-foreground">
+                {links.map(([to, label]) => (
+                  <li key={to}>
+                    <Link
+                      to={to as "/"}
+                      className="inline-flex min-h-11 items-center transition hover:text-primary"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
         <p className="text-xs text-muted-foreground">
           <span data-testid="risk-warning">{RISK_WARNING_TEXT}</span> &nbsp;{BRAND.copyright}

@@ -28,6 +28,11 @@ describe("App routing", () => {
     ["/setting-reviews", "/setting-reviews/"],
     ["/blog/some-review", "/blog/$slug"],
     ["/category/some-cat", "/category/$slug"],
+    ["/about-us", "/about-us"],
+    ["/contact-us", "/contact-us"],
+    ["/privacy-policy", "/privacy-policy"],
+    ["/terms-and-conditions", "/terms-and-conditions"],
+    ["/refund-and-returns-policy", "/refund-and-returns-policy"],
     ["/forex-ea/mt5", "/$"],
     ["/myfxbook-ea", "/$"],
   ])("resolves %s to %s", (path, routeId) => {
@@ -57,6 +62,8 @@ describe("buildNavItems", () => {
     expect(by("Currency Pairs")?.children).toEqual([{ label: "USDJPY", href: "/pairs/usdjpy" }]);
     expect(by("Myfxbook EA")?.hidden).toBe(true);
     expect(by("All Tools")?.href).toBe("/tools");
+    expect(by("About Us")?.hidden).toBeFalsy();
+    expect(by("Contact Us")?.hidden).toBeFalsy();
   });
 
   it("keeps static Membership and EA Bundle items visible with categories loaded", () => {

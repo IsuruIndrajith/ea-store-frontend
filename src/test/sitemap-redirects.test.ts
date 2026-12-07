@@ -22,6 +22,7 @@ describe("sitemap", () => {
     expect(xml).toContain("<lastmod>2026-12-03T05:44:00.000Z</lastmod>");
     expect(xml).not.toMatch(/ea-bundles|memberships|setting-reviews/);
     expect(buildSitemap(data, true)).toContain("/memberships/y");
+    expect(xml).toContain("<loc>https://top10ea.com/refund-and-returns-policy</loc>");
     expect(buildSitemap([...data, { type: "set_review", path: "/setting-reviews/s", updated_at: T }], false)).toContain("/setting-reviews</loc>");
   });
   it("200 xml with cache header; 503 on API failure", async () => {
