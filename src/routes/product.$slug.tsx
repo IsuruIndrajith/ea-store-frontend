@@ -1,11 +1,11 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { breadcrumbLd, pageHead, productLd } from "@/lib/seo";
-import { productQuery, productsQuery, discount, money, imgUrl } from "@/lib/api";
+import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
 import { RiskWarning } from "@/components/RiskWarning";
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/product/$slug")({
   ),
 });
 
-const tabs = ["Description", "Features", "Set Review", "Install Guide"] as const;
+const tabs = ["Description", "Features", "Set Review"] as const;
 type Tab = (typeof tabs)[number];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -635,54 +635,24 @@ function SetReviewTab({ sr, vendorUrl, productSlug, setReviewSlug }: { sr?: SetR
   );
 }
 
-function InstallGuideTab({ ext }: { ext?: ProductExtended | undefined }) {
-  if (!ext?.install_steps?.length) {
-    return (
-      <p className="text-muted-foreground">
-        Installation guide will appear here once the product page is published.
-      </p>
-    );
-  }
-  return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {!!ext.install_steps?.length && (
-        <section>
-          <h3 className="font-semibold text-foreground mb-3">Installation Steps</h3>
-          <ol className="space-y-3">
-            {ext.install_steps.map((step, i) => {
-              const text =
-                typeof step === "string"
-                  ? step
-                  : ((step as Record<string, unknown>)?.["step"] ??
-                    (step as Record<string, unknown>)?.["text"] ??
-                    "") as string;
-              return (
-                <li key={i} className="flex gap-3 text-base">
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                  <span className="pt-0.5 text-foreground/90 leading-7">{text}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
-      {ext.telegram_support_line && (
-        <section className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-          {ext.telegram_support_line}
-        </section>
-      )}
-    </div>
-  );
-}
-
 // ─── Main page component ──────────────────────────────────────────────────────
 
 function ProductPage() {
   const p = Route.useLoaderData();
   const { data: all } = useSuspenseQuery(productsQuery());
   const [tab, setTab] = useState<Tab>("Description");
+  // Root preloads this list for the nav, so it is normally already cached.
+  const { data: eaCats } = useQuery(eaCategoriesQuery());
+  const catName = (slug: string | null) => eaCats?.find((c) => c.slug === slug)?.name;
+  // Child categories are platform splits ("Meta Trader 5" under "Forex EA"), so show the parent's name, once.
+  const catNames = [
+    ...new Set(
+      (p.ea_categories ?? []).flatMap((slug) => {
+        const c = eaCats?.find((x) => x.slug === slug);
+        return (c?.parent_slug ? catName(c.parent_slug) : c?.name) ?? [];
+      }),
+    ),
+  ];
 
   function handleBuyClick() {
     trackBuyClick(p.slug, "product_page");
@@ -700,15 +670,20 @@ function ProductPage() {
             <span className="rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">
               -{discount(p)}%
             </span>
-            <span className="rounded-full border px-3 py-1 text-xs">{p.platform}</span>
-            <span className="rounded-full border px-3 py-1 text-xs">{p.market}</span>
+            {catNames.map((name) => (
+              <span key={name} className="rounded-full border px-3 py-1 text-xs">
+                {name}
+              </span>
+            ))}
           </div>
           <h1 className="mt-4 text-4xl font-bold">
             {p.name} {p.version}
           </h1>
-          <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-            <Star className="h-4 w-4 fill-primary text-primary" /> {p.rating} · {p.reviews} reviews
-          </div>
+          {p.rating > 0 && (
+            <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+              <Star className="h-4 w-4 fill-primary text-primary" /> {p.rating}
+            </div>
+          )}
           <div className="mt-6 flex items-end gap-3">
             <span className="text-4xl font-bold text-primary">{money(p.sale_price)}</span>
             <span className="pb-1 text-lg text-muted-foreground line-through">
@@ -790,7 +765,6 @@ function ProductPage() {
           {tab === "Set Review" && (
             <SetReviewTab sr={p.set_review_data} vendorUrl={p.vendor_url} productSlug={p.slug} setReviewSlug={p.set_review_slug} />
           )}
-          {tab === "Install Guide" && <InstallGuideTab ext={p.extended} />}
         </div>
       </div>
 

@@ -5,7 +5,31 @@ import { discount, money } from "@/lib/api";
 import { BuyButton } from "@/components/BuyButton";
 import { trackBuyClick } from "@/lib/trackBuyClick";
 
-export function ProductArt({ p, large = false }: { p: Product; large?: boolean }) {
+export function ProductArt({
+  p,
+  large = false,
+  showDiscount = false,
+}: {
+  p: Product;
+  large?: boolean;
+  showDiscount?: boolean;
+}) {
+  // Platform and discount share one column so they never overlap.
+  const badges = (pill: string) => (
+    <div className="flex flex-col items-start gap-1.5">
+      <span
+        className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold backdrop-blur ${pill}`}
+      >
+        {p.platform}
+      </span>
+      {showDiscount && discount(p) > 0 && (
+        <span className="w-fit rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-destructive-foreground">
+          -{discount(p)}%
+        </span>
+      )}
+    </div>
+  );
+
   if (p.thumbnail_url) {
     return (
       <div className="relative aspect-square overflow-hidden rounded-xl">
@@ -14,9 +38,7 @@ export function ProductArt({ p, large = false }: { p: Product; large?: boolean }
           alt={p.name}
           className="h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 w-fit rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-          {p.platform}
-        </span>
+        <div className="absolute left-3 top-3">{badges("bg-background/70")}</div>
         {p.growth > 0 && (
           <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur">
             <TrendingUp className="h-3 w-3" />
@@ -34,9 +56,7 @@ export function ProductArt({ p, large = false }: { p: Product; large?: boolean }
         background: `radial-gradient(circle at 30% 20%, oklch(0.45 0.14 ${p.hue}), oklch(0.14 0.05 ${p.hue}) 70%)`,
       }}
     >
-      <span className="w-fit rounded-full bg-background/40 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-        {p.platform}
-      </span>
+      {badges("bg-background/40")}
       <div>
         <p className={`font-display font-bold leading-tight ${large ? "text-4xl" : "text-xl"}`}>
           {p.name}
@@ -58,13 +78,8 @@ export function ProductArt({ p, large = false }: { p: Product; large?: boolean }
 export function ProductCard({ p }: { p: Product }) {
   return (
     <div className="group relative flex flex-col rounded-2xl border border-border/60 bg-card p-3 transition duration-200 motion-safe:hover:-translate-y-1 hover:border-primary/40 motion-safe:hover:shadow-[0_8px_32px_-8px_rgba(0,229,160,0.2)]">
-      {discount(p) > 0 && (
-        <span className="absolute left-5 top-5 z-10 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-destructive-foreground">
-          -{discount(p)}%
-        </span>
-      )}
       <Link to="/product/$slug" params={{ slug: p.slug }} search={{ preview_token: undefined }}>
-        <ProductArt p={p} />
+        <ProductArt p={p} showDiscount />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-2 pt-4">
         <Link
@@ -75,10 +90,12 @@ export function ProductCard({ p }: { p: Product }) {
         >
           {p.name} {p.version}
         </Link>
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-          {p.rating} ({p.reviews} reviews)
-        </div>
+        {p.rating > 0 && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+            {p.rating}
+          </div>
+        )}
         <div className="mt-auto flex items-end justify-between pt-2">
           <div>
             <p className="text-xs text-muted-foreground line-through">{money(p.price)}</p>
