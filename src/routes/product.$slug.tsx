@@ -1,3 +1,4 @@
+import { EaSku } from "@/components/EaSku";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/product/$slug")({
       noindex: match.search.preview_token ? "nofollow" : false,
       ld: [
         breadcrumbLd([{ name: "Tools", path: "/tools" }, { name: p.name, path }]),
-        productLd({ name: p.name, description: p.short_description ?? p.meta_description, image, buy_url: p.buy_url, sale_price: p.sale_price }),
+        productLd({ name: p.name, description: p.short_description ?? p.meta_description, image, buy_url: p.buy_url, sale_price: p.sale_price, sku: p.sku }),
       ],
     });
   },
@@ -709,6 +710,7 @@ function ProductPage() {
           <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
             <Star className="h-4 w-4 fill-primary text-primary" /> {p.rating} · {p.reviews} reviews
           </div>
+          <EaSku sku={p.sku} />
           <div className="mt-6 flex items-end gap-3">
             <span className="text-4xl font-bold text-primary">{money(p.sale_price)}</span>
             <span className="pb-1 text-lg text-muted-foreground line-through">

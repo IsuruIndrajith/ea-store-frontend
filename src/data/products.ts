@@ -120,6 +120,8 @@ export interface Product {
   set_review_slug?: string;
   is_purchasable?: boolean;
   buy_url?: string | null;
+  /** Public EA ID (e.g. T10EA-0008); null until an admin assigns one. */
+  sku?: string | null;
   /** Optional until the backend ships them; missing = index / default image. */
   robots?: string | null;
   og_image?: string | null;
