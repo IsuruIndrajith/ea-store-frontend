@@ -102,6 +102,7 @@ export interface Product {
   platform: Platform;
   market: string;
   categories: string[];
+  ea_categories?: string[] | undefined;
   price: number;
   sale_price: number;
   growth: number;
