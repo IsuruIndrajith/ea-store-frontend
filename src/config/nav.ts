@@ -22,7 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "All Tools", href: "/tools" },
   {
     label: "Currency Pairs",
-    children: ["XAUUSD", "BTCUSD", "EURUSD", "GBPUSD", "AUDCAD", "XAGUSD"].map((p) => ({
+    children: ["XAUUSD", "BTCUSD", "EURUSD", "GBPUSD", "AUDCAD", "USDJPY"].map((p) => ({
       label: p,
       href: `/pairs/${p.toLowerCase()}`,
     })),
