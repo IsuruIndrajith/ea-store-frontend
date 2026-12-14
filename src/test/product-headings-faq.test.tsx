@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { DescriptionTab, FaqList, MarkdownBlock, stripFaqSection } from "@/routes/product.$slug";
 import { faqLd, ldScript } from "@/lib/seo";
+import { Route } from "@/routes/product.$slug";
+import { MD } from "@/routes/setting-reviews.$slug";
 
 const faqs = [
   { question: "Is it safe?", answer: "Use </script><b>x</b> carefully." },
@@ -77,5 +79,34 @@ describe("faqLd", () => {
     const out = ldScript(ld).children;
     expect(out).not.toContain("<");
     expect(out).toContain("\\u003c/script\\u003e");
+  });
+});
+
+describe("product route head", () => {
+  const head = (extended: unknown) =>
+    (Route.options.head as (a: unknown) => { scripts: { children: string }[] })({
+      loaderData: { slug: "x", name: "X", version: "1", extended },
+      match: { search: {} },
+    });
+  const faqScripts = (h: ReturnType<typeof head>) => h.scripts.filter((s) => s.children.includes('"FAQPage"')).length;
+  it("emits FAQPage JSON-LD once when faqs non-empty", () => {
+    expect(faqScripts(head({ faqs }))).toBe(1);
+  });
+  it("emits none when faqs empty or absent", () => {
+    expect(faqScripts(head({ faqs: [] }))).toBe(0);
+    expect(faqScripts(head(undefined))).toBe(0);
+  });
+});
+
+describe("setting-review MD under an h2 wrapper", () => {
+  it("## and ### render as h3, #### as h4, never h4 right after h2", () => {
+    const html = renderToStaticMarkup(
+      <section><h2>Wrapper</h2><MD md={"### Purpose\nx\n## Other\ny\n#### Deep\nz"} /></section>,
+    );
+    expect(html).toMatch(/<h3[^>]*>Purpose<\/h3>/);
+    expect(html).toMatch(/<h3[^>]*>Other<\/h3>/);
+    expect(html).toMatch(/<h4[^>]*>Deep<\/h4>/);
+    expect(html).not.toMatch(/<\/h2>\s*<h4/);
+    expect(html.indexOf("<h4")).toBeGreaterThan(html.indexOf("<h3"));
   });
 });

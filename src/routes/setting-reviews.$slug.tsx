@@ -52,7 +52,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
 
 // ─── Markdown renderer ────────────────────────────────────────────────────────
 
-function MD({ md, className, keepLevels }: { md: string; className?: string; keepLevels?: boolean }) {
+export function MD({ md, className, keepLevels }: { md: string; className?: string; keepLevels?: boolean }) {
   if (!md?.trim()) return null;
   return (
     <div className={className}>
@@ -60,8 +60,8 @@ function MD({ md, className, keepLevels }: { md: string; className?: string; kee
         remarkPlugins={[remarkGfm]}
         components={{
           h2: ({ children }) => { const H = keepLevels ? "h2" : "h3"; return <H className="text-xl font-bold text-foreground mt-8 mb-3">{children}</H>; },
-          h3: ({ children }) => { const H = keepLevels ? "h3" : "h4"; return <H className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</H>; },
-          h4: ({ children }) => { const H = keepLevels ? "h4" : "h5"; return <H className="text-base font-semibold text-foreground mt-4 mb-1">{children}</H>; },
+          h3: ({ children }) => <h3 className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</h3>, // ### sits under an h2 wrapper: never h4
+          h4: ({ children }) => <h4 className="text-base font-semibold text-foreground mt-4 mb-1">{children}</h4>,
           p: ({ children }) => <p className="text-base leading-7 text-foreground/90">{children}</p>,
           ul: ({ children }) => <ul className="list-disc list-outside ml-5 space-y-2">{children}</ul>,
           ol: ({ children }) => <ol className="list-decimal list-outside ml-5 space-y-2">{children}</ol>,
