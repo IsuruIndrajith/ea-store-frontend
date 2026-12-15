@@ -192,6 +192,10 @@ export const faqLd = (faqs: { question: string; answer: string }[]) => ({
   })),
 });
 
+/** Visible H1: trimmed SEO title when non-empty, else the fallback. */
+export const pickH1 = (metaTitle: string | null | undefined, fallback: string | null | undefined) =>
+  metaTitle?.trim() || fallback;
+
 /** Spec P1.3: explicit heading, else "{parent} - {name}", else name. */
 export const categoryHeading = (
   cat: { heading?: string | null | undefined; name: string },

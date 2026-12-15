@@ -3,7 +3,7 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ExternalLink, ArrowLeft, BookOpen } from "lucide-react";
-import { articleLd, breadcrumbLd, pageHead } from "@/lib/seo";
+import { articleLd, breadcrumbLd, faqLd, pageHead, pickH1 } from "@/lib/seo";
 import { setReviewQuery, productQuery, imgUrl, type SetReview } from "@/lib/api";
 
 const plain = (md?: string | null) =>
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
       ld: [
         breadcrumbLd([{ name: "Setting Reviews", path: "/setting-reviews" }, { name: sr.h1 ?? title, path }]),
         articleLd({ headline: sr.h1 ?? title, path, description, image: sr.og_image ?? sr.thumbnail_url, dateModified: sr.updated_at }),
+        ...(sr.content?.faqs?.length ? [faqLd(sr.content.faqs)] : []),
       ],
     });
   },
@@ -157,6 +158,33 @@ function SetFiles({ files }: { files: Array<{ name: string; body_md?: string }> 
   );
 }
 
+// ─── Set-file screenshot gallery ──────────────────────────────────────────────
+
+/** Editor uploads first, then hub images with section "set_file" only; deduped by url. */
+export function mergeSetImages(ct: { editor_images?: { url: string; alt_text?: string }[]; images?: { url: string; alt_text?: string; section?: string }[] }) {
+  const seen = new Set<string>();
+  const hub = (ct.images ?? []).filter((i) => i?.section === "set_file");
+  return [...(ct.editor_images ?? []), ...hub].filter((i) => {
+    if (!i?.url || seen.has(i.url)) return false;
+    seen.add(i.url);
+    return true;
+  });
+}
+
+export function SetImageGallery({ images, title }: { images: { url: string; alt_text?: string }[]; title: string }) {
+  if (!images.length) return null;
+  return (
+    <div className="space-y-4" data-testid="set-image-gallery">
+      <h2 className="text-xl font-bold text-foreground">Set File Screenshots</h2>
+      {images.map((im) => (
+        <a key={im.url} href={im.url} target="_blank" rel="noopener noreferrer" className="block">
+          <img src={im.url} alt={im.alt_text || `${title} set file screenshot`} loading="lazy" className="w-full h-auto object-contain rounded-xl border" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 // ─── Load steps ───────────────────────────────────────────────────────────────
 
 function LoadSteps({ steps }: { steps: Array<{ platform: string; steps: string }> }) {
@@ -211,7 +239,7 @@ function SettingReviewPage() {
         </div>
       )}
 
-      <h1 className="text-4xl font-bold leading-tight mb-4">{sr.h1}</h1>
+      <h1 className="text-4xl font-bold leading-tight mb-4">{pickH1(sr.meta_title, sr.h1)}</h1>
 
       {sr.focus_keyword && (
         <span className="inline-block rounded-full bg-primary/10 text-primary text-xs font-semibold px-3 py-1 mb-6">
@@ -233,6 +261,8 @@ function SettingReviewPage() {
             <SetFiles files={ct.set_files} />
           </section>
         )}
+
+        <SetImageGallery images={mergeSetImages(ct)} title={sr.h1 ?? "Set review"} />
 
         {ct.customization_guidance && (
           <section>
