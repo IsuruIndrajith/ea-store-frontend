@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, faqLd, pageHead, productLd } from "@/lib/seo";
+import { breadcrumbLd, faqLd, pageHead, pickH1, productLd } from "@/lib/seo";
 import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
@@ -688,7 +688,7 @@ function ProductPage() {
             ))}
           </div>
           <h1 className="mt-4 text-4xl font-bold">
-            {p.name} {p.version}
+            {pickH1(p.meta_title, `${p.name} ${p.version}`)}
           </h1>
           {p.rating > 0 && (
             <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
