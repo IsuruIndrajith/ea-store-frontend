@@ -10,12 +10,29 @@ describe("pickH1", () => {
 });
 
 describe("set image gallery", () => {
-  it("editor first, then hub, deduped by url", () => {
+  it("editor first, then set_file hub images, deduped by url", () => {
     const out = mergeSetImages({
       editor_images: [{ url: "/e1" }, { url: "/dup" }],
-      images: [{ url: "/dup" }, { url: "/h1" }],
+      images: [{ url: "/dup", section: "set_file" }, { url: "/h1", section: "set_file" }],
     });
     expect(out.map((i) => i.url)).toEqual(["/e1", "/dup", "/h1"]);
+  });
+  it("excludes non-set_file and section-less hub images", () => {
+    const out = mergeSetImages({
+      editor_images: [{ url: "/e1" }],
+      images: [
+        { url: "/ov", section: "overview" },
+        { url: "/in", section: "input" },
+        { url: "/none" },
+        { url: "/sf", section: "set_file" },
+      ],
+    });
+    expect(out.map((i) => i.url)).toEqual(["/e1", "/sf"]);
+  });
+  it("is empty when only excluded images exist", () => {
+    const out = mergeSetImages({ images: [{ url: "/ov", section: "overview" }, { url: "/none" }] });
+    expect(out).toEqual([]);
+    expect(renderToStaticMarkup(<SetImageGallery images={out} title="t" />)).toBe("");
   });
   it("renders nothing when empty", () => expect(renderToStaticMarkup(<SetImageGallery images={[]} title="t" />)).toBe(""));
   it("uncropped, linked, lazy, alt kept with fallback", () => {

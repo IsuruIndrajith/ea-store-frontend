@@ -160,10 +160,11 @@ function SetFiles({ files }: { files: Array<{ name: string; body_md?: string }> 
 
 // ─── Set-file screenshot gallery ──────────────────────────────────────────────
 
-/** Editor uploads first, then hub images; deduped by url. */
-export function mergeSetImages(ct: { editor_images?: { url: string; alt_text?: string }[]; images?: { url: string; alt_text?: string }[] }) {
+/** Editor uploads first, then hub images with section "set_file" only; deduped by url. */
+export function mergeSetImages(ct: { editor_images?: { url: string; alt_text?: string }[]; images?: { url: string; alt_text?: string; section?: string }[] }) {
   const seen = new Set<string>();
-  return [...(ct.editor_images ?? []), ...(ct.images ?? [])].filter((i) => {
+  const hub = (ct.images ?? []).filter((i) => i?.section === "set_file");
+  return [...(ct.editor_images ?? []), ...hub].filter((i) => {
     if (!i?.url || seen.has(i.url)) return false;
     seen.add(i.url);
     return true;
