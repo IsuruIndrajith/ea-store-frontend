@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, pageHead, productLd } from "@/lib/seo";
+import { breadcrumbLd, faqLd, pageHead, productLd } from "@/lib/seo";
 import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
@@ -43,6 +43,7 @@ export const Route = createFileRoute("/product/$slug")({
       ld: [
         breadcrumbLd([{ name: "Tools", path: "/tools" }, { name: p.name, path }]),
         productLd({ name: p.name, description: p.short_description ?? p.meta_description, image, buy_url: p.buy_url, sale_price: p.sale_price, sku: p.sku }),
+        ...(p.extended?.faqs?.length ? [faqLd(p.extended.faqs)] : []),
       ],
     });
   },
@@ -67,26 +68,32 @@ type Tab = (typeof tabs)[number];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function FaqList({ faqs }: { faqs: ProductFaq[] }) {
+/** Drops a `## FAQ`-style section (to the next `##` or the end) so the structured FaqList is the only FAQ. */
+export function stripFaqSection(md: string): string {
+  return md.replace(/^##[ \t]+(?:frequently asked questions|faqs?)[ \t]*:?[ \t]*\r?\n[\s\S]*?(?=^##[ \t]|(?![\s\S]))/gim, "");
+}
+
+export function FaqList({ faqs, level = 3 }: { faqs: ProductFaq[]; level?: 2 | 3 }) {
   const [open, setOpen] = useState<number | null>(null);
   if (!faqs.length) return null;
+  const Heading = level === 2 ? "h2" : "h3";
   return (
     <div className="mt-6 space-y-2">
-      <h3 className="font-semibold text-foreground mb-3">Frequently Asked Questions</h3>
+      <Heading className="font-semibold text-foreground mb-3">Frequently Asked Questions</Heading>
       {faqs.map((faq, i) => (
         <div key={i} className="border rounded-lg overflow-hidden">
           <button
+            type="button"
+            aria-expanded={open === i}
             className="w-full text-left px-4 py-3 font-medium text-sm flex justify-between items-center hover:bg-muted/50"
             onClick={() => setOpen(open === i ? null : i)}
           >
             {faq.question}
             <span className="ml-2 text-muted-foreground">{open === i ? "−" : "+"}</span>
           </button>
-          {open === i && (
-            <div className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3">
-              {faq.answer}
-            </div>
-          )}
+          <div hidden={open !== i} className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3">
+            {faq.answer}
+          </div>
         </div>
       ))}
     </div>
@@ -207,22 +214,25 @@ function ImageGallery({ images }: { images: ProductImage[] }) {
 
 // ─── Markdown renderer ───────────────────────────────────────────────────────
 
-function MarkdownBlock({ md, className }: { md: string; className?: string }) {
+export function MarkdownBlock({ md, className, keepLevels }: { md: string; className?: string; keepLevels?: boolean }) {
   if (!md?.trim()) return null;
   return (
     <div className={`prose-ea space-y-3 ${className ?? ""}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h2: ({ children }) => (
-            <h3 className="text-xl font-bold text-foreground mt-8 mb-3">{children}</h3>
-          ),
-          h3: ({ children }) => (
-            <h4 className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</h4>
-          ),
-          h4: ({ children }) => (
-            <h5 className="text-base font-semibold text-foreground mt-4 mb-1">{children}</h5>
-          ),
+          h2: ({ children }) => {
+            const H = keepLevels ? "h2" : "h3";
+            return <H className="text-xl font-bold text-foreground mt-8 mb-3">{children}</H>;
+          },
+          h3: ({ children }) => {
+            const H = keepLevels ? "h3" : "h4";
+            return <H className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</H>;
+          },
+          h4: ({ children }) => {
+            const H = keepLevels ? "h4" : "h5";
+            return <H className="text-base font-semibold text-foreground mt-4 mb-1">{children}</H>;
+          },
           p: ({ children }) => (
             <p className="text-base leading-7 text-foreground/90">{children}</p>
           ),
@@ -291,15 +301,15 @@ function MarkdownBlock({ md, className }: { md: string; className?: string }) {
 
 // ─── Tab contents ─────────────────────────────────────────────────────────────
 
-function DescriptionTab({ ext, description }: { ext?: ProductExtended | undefined; description: string }) {
+export function DescriptionTab({ ext, description }: { ext?: ProductExtended | undefined; description: string }) {
   // AI-generated markdown description takes priority
   if (ext?.description_md) {
     return (
       <div className="max-w-4xl mx-auto space-y-8">
         <section>
-          <MarkdownBlock md={ext.description_md} />
+          <MarkdownBlock md={ext.faqs?.length ? stripFaqSection(ext.description_md) : ext.description_md} keepLevels />
         </section>
-        {!!ext.faqs?.length && <FaqList faqs={ext.faqs} />}
+        {!!ext.faqs?.length && <FaqList faqs={ext.faqs} level={2} />}
         {ext.telegram_support_line && (
           <section className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
             {ext.telegram_support_line}
@@ -322,56 +332,56 @@ function DescriptionTab({ ext, description }: { ext?: ProductExtended | undefine
       )}
       {ext.first_hand_test_results && (
         <section>
-          <h3 className="text-xl font-bold text-foreground mb-3">First-Hand Test Results</h3>
+          <h2 className="text-xl font-bold text-foreground mb-3">First-Hand Test Results</h2>
           <p className="text-base leading-7 text-foreground/90">{ext.first_hand_test_results}</p>
         </section>
       )}
       {!!ext.key_features?.length && (
         <section>
-          <h3 className="font-semibold text-foreground mb-3">Key Features</h3>
+          <h2 className="font-semibold text-foreground mb-3">Key Features</h2>
           <BulletList items={ext.key_features} />
         </section>
       )}
       {!!ext.why_buy_this?.length && (
         <section>
-          <h3 className="font-semibold text-foreground mb-3">Why Buy This EA?</h3>
+          <h2 className="font-semibold text-foreground mb-3">Why Buy This EA?</h2>
           <BulletList items={ext.why_buy_this} />
         </section>
       )}
       {ext.honest_limitation && (
         <section>
-          <h3 className="font-semibold text-foreground mb-2">Honest Limitations</h3>
+          <h2 className="font-semibold text-foreground mb-2">Honest Limitations</h2>
           <p className="leading-relaxed text-muted-foreground">{ext.honest_limitation}</p>
         </section>
       )}
       {ext.why_different && (
         <section>
-          <h3 className="font-semibold text-foreground mb-2">What Makes It Different</h3>
+          <h2 className="font-semibold text-foreground mb-2">What Makes It Different</h2>
           <p className="leading-relaxed text-muted-foreground">{ext.why_different}</p>
         </section>
       )}
       {!!ext.strategy_logic?.length && (
         <section>
-          <h3 className="font-semibold text-foreground mb-3">Strategy Logic</h3>
+          <h2 className="font-semibold text-foreground mb-3">Strategy Logic</h2>
           <BulletList items={ext.strategy_logic} />
         </section>
       )}
       {!!ext.risk_controls?.length && (
         <section>
-          <h3 className="font-semibold text-foreground mb-3">Risk Controls</h3>
+          <h2 className="font-semibold text-foreground mb-3">Risk Controls</h2>
           <BulletList items={ext.risk_controls} />
         </section>
       )}
       {ext.is_it_worth_it && (
         <section className="rounded-xl border bg-card p-5">
-          <h3 className="font-semibold text-foreground mb-2">Is It Worth It?</h3>
+          <h2 className="font-semibold text-foreground mb-2">Is It Worth It?</h2>
           <p className="leading-relaxed text-muted-foreground">{ext.is_it_worth_it}</p>
         </section>
       )}
       {ext.risk_disclaimer_line && (
         <p className="text-xs text-muted-foreground border-t pt-4">{ext.risk_disclaimer_line}</p>
       )}
-      {!!ext.faqs?.length && <FaqList faqs={ext.faqs} />}
+      {!!ext.faqs?.length && <FaqList faqs={ext.faqs} level={2} />}
     </div>
   );
 }

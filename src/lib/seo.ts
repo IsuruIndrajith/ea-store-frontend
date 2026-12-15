@@ -182,6 +182,16 @@ export const productLd = (p: {
     : {}),
 });
 
+export const faqLd = (faqs: { question: string; answer: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.question,
+    acceptedAnswer: { "@type": "Answer", text: f.answer },
+  })),
+});
+
 /** Spec P1.3: explicit heading, else "{parent} - {name}", else name. */
 export const categoryHeading = (
   cat: { heading?: string | null | undefined; name: string },

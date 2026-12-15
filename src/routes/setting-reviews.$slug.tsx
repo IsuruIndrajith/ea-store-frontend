@@ -52,16 +52,16 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
 
 // ─── Markdown renderer ────────────────────────────────────────────────────────
 
-function MD({ md, className }: { md: string; className?: string }) {
+export function MD({ md, className, keepLevels }: { md: string; className?: string; keepLevels?: boolean }) {
   if (!md?.trim()) return null;
   return (
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h2: ({ children }) => <h3 className="text-xl font-bold text-foreground mt-8 mb-3">{children}</h3>,
-          h3: ({ children }) => <h4 className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</h4>,
-          h4: ({ children }) => <h5 className="text-base font-semibold text-foreground mt-4 mb-1">{children}</h5>,
+          h2: ({ children }) => { const H = keepLevels ? "h2" : "h3"; return <H className="text-xl font-bold text-foreground mt-8 mb-3">{children}</H>; },
+          h3: ({ children }) => <h3 className="text-lg font-semibold text-foreground mt-6 mb-2">{children}</h3>, // ### sits under an h2 wrapper: never h4
+          h4: ({ children }) => <h4 className="text-base font-semibold text-foreground mt-4 mb-1">{children}</h4>,
           p: ({ children }) => <p className="text-base leading-7 text-foreground/90">{children}</p>,
           ul: ({ children }) => <ul className="list-disc list-outside ml-5 space-y-2">{children}</ul>,
           ol: ({ children }) => <ol className="list-decimal list-outside ml-5 space-y-2">{children}</ol>,
@@ -105,7 +105,7 @@ function FaqList({ faqs }: { faqs: Array<{ question: string; answer: string }> }
   if (!faqs.length) return null;
   return (
     <div className="mt-6 space-y-2">
-      <h3 className="text-xl font-bold text-foreground mb-4">Frequently Asked Questions</h3>
+      <h2 className="text-xl font-bold text-foreground mb-4">Frequently Asked Questions</h2>
       {faqs.map((faq, i) => (
         <div key={i} className="border rounded-lg overflow-hidden">
           <button
@@ -133,7 +133,7 @@ function SetFiles({ files }: { files: Array<{ name: string; body_md?: string }> 
   if (!files.length) return null;
   return (
     <div className="space-y-3">
-      <h3 className="text-xl font-bold text-foreground mb-4">Set Files</h3>
+      <h2 className="text-xl font-bold text-foreground mb-4">Set Files</h2>
       {files.map((f, i) => (
         <div key={i} className="border rounded-xl overflow-hidden">
           <button
@@ -163,7 +163,7 @@ function LoadSteps({ steps }: { steps: Array<{ platform: string; steps: string }
   if (!steps.length) return null;
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-bold text-foreground">How to Load the Set File</h3>
+      <h2 className="text-xl font-bold text-foreground">How to Load the Set File</h2>
       {steps.map((s, i) => (
         <div key={i}>
           <p className="font-semibold text-sm text-primary mb-3">{s.platform}</p>
@@ -224,7 +224,7 @@ function SettingReviewPage() {
 
         {ct.seo_introduction && (
           <section>
-            <MD md={ct.seo_introduction} className="space-y-4" />
+            <MD md={ct.seo_introduction} className="space-y-4" keepLevels />
           </section>
         )}
 
