@@ -73,7 +73,7 @@ export function MD({ md, className, keepLevels }: { md: string; className?: stri
           ),
           img: ({ src, alt }) => (
             <figure className="my-4">
-              <img src={imgUrl(src)} alt={alt ?? ""} className="w-full rounded-xl border object-cover max-h-[480px]" />
+              <a href={imgUrl(src)} target="_blank" rel="noopener noreferrer" className="block"><img src={imgUrl(src)} alt={alt ?? ""} loading="lazy" className="w-full h-auto object-contain rounded-xl border" /></a>
               {alt && <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">{alt}</figcaption>}
             </figure>
           ),

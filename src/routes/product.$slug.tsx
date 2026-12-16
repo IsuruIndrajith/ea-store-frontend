@@ -172,7 +172,7 @@ function SimpleTable({ rows }: { rows: Record<string, unknown>[] }) {
 
 // ─── Image gallery ────────────────────────────────────────────────────────────
 
-function ImageGallery({ images }: { images: ProductImage[] }) {
+export function ImageGallery({ images }: { images: ProductImage[] }) {
   const [active, setActive] = useState(0);
   if (!images.length) return null;
   const main = images[active];
@@ -180,11 +180,14 @@ function ImageGallery({ images }: { images: ProductImage[] }) {
   return (
     <div className="mt-10 space-y-3">
       <div className="overflow-hidden rounded-xl border bg-card">
-        <img
-          src={imgUrl(main.url)}
-          alt={main.alt_text ?? main.caption ?? "Product image"}
-          className="w-full object-cover max-h-[480px]"
-        />
+        <a href={imgUrl(main.url)} target="_blank" rel="noopener noreferrer" className="block">
+          <img
+            src={imgUrl(main.url)}
+            alt={main.alt_text ?? main.caption ?? "Product image"}
+            loading="lazy"
+            className="w-full h-auto object-contain"
+          />
+        </a>
         {main.caption && (
           <p className="px-4 py-2 text-xs text-muted-foreground border-t">{main.caption}</p>
         )}
@@ -255,11 +258,14 @@ export function MarkdownBlock({ md, className, keepLevels }: { md: string; class
           ),
           img: ({ src, alt }) => (
             <figure className="my-4">
-              <img
-                src={imgUrl(src)}
-                alt={alt ?? ""}
-                className="w-full rounded-xl border object-cover max-h-[480px]"
-              />
+              <a href={imgUrl(src)} target="_blank" rel="noopener noreferrer" className="block">
+                <img
+                  src={imgUrl(src)}
+                  alt={alt ?? ""}
+                  loading="lazy"
+                  className="w-full h-auto object-contain rounded-xl border"
+                />
+              </a>
               {alt && (
                 <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">
                   {alt}
