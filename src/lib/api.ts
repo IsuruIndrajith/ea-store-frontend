@@ -222,6 +222,7 @@ export interface SetReview {
     set_files?: Array<{ name: string; body_md?: string }>;
     faqs?: Array<{ question: string; answer: string }>;
     images?: Array<{ url: string; alt_text?: string; caption?: string; section?: string }>;
+    editor_images?: Array<{ url: string; alt_text?: string }>;
   };
 }
 

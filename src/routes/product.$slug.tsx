@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, Star, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, faqLd, pageHead, productLd } from "@/lib/seo";
+import { breadcrumbLd, faqLd, pageHead, pickH1, productLd } from "@/lib/seo";
 import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl } from "@/lib/api";
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
@@ -172,7 +172,7 @@ function SimpleTable({ rows }: { rows: Record<string, unknown>[] }) {
 
 // ─── Image gallery ────────────────────────────────────────────────────────────
 
-function ImageGallery({ images }: { images: ProductImage[] }) {
+export function ImageGallery({ images }: { images: ProductImage[] }) {
   const [active, setActive] = useState(0);
   if (!images.length) return null;
   const main = images[active];
@@ -180,11 +180,14 @@ function ImageGallery({ images }: { images: ProductImage[] }) {
   return (
     <div className="mt-10 space-y-3">
       <div className="overflow-hidden rounded-xl border bg-card">
-        <img
-          src={imgUrl(main.url)}
-          alt={main.alt_text ?? main.caption ?? "Product image"}
-          className="w-full object-cover max-h-[480px]"
-        />
+        <a href={imgUrl(main.url)} target="_blank" rel="noopener noreferrer" className="block">
+          <img
+            src={imgUrl(main.url)}
+            alt={main.alt_text ?? main.caption ?? "Product image"}
+            loading="lazy"
+            className="w-full h-auto object-contain"
+          />
+        </a>
         {main.caption && (
           <p className="px-4 py-2 text-xs text-muted-foreground border-t">{main.caption}</p>
         )}
@@ -255,11 +258,14 @@ export function MarkdownBlock({ md, className, keepLevels }: { md: string; class
           ),
           img: ({ src, alt }) => (
             <figure className="my-4">
-              <img
-                src={imgUrl(src)}
-                alt={alt ?? ""}
-                className="w-full rounded-xl border object-cover max-h-[480px]"
-              />
+              <a href={imgUrl(src)} target="_blank" rel="noopener noreferrer" className="block">
+                <img
+                  src={imgUrl(src)}
+                  alt={alt ?? ""}
+                  loading="lazy"
+                  className="w-full h-auto object-contain rounded-xl border"
+                />
+              </a>
               {alt && (
                 <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">
                   {alt}
@@ -688,7 +694,7 @@ function ProductPage() {
             ))}
           </div>
           <h1 className="mt-4 text-4xl font-bold">
-            {p.name} {p.version}
+            {pickH1(p.meta_title, `${p.name} ${p.version}`)}
           </h1>
           {p.rating > 0 && (
             <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
