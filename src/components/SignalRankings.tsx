@@ -62,10 +62,12 @@ export function Sparkline({
   curve,
   w = 120,
   h = 36,
+  fluid = false,
 }: {
   curve: number[] | null;
   w?: number;
   h?: number;
+  fluid?: boolean;
 }) {
   const pts = (curve ?? []).filter((n) => Number.isFinite(n));
   if (pts.length < 2) return <span className="text-muted-foreground">{DASH}</span>;
@@ -78,8 +80,8 @@ export function Sparkline({
   return (
     <svg
       data-testid="sparkline"
-      width={w}
-      height={h}
+      width={fluid ? "100%" : w}
+      height={fluid ? undefined : h}
       viewBox={`0 0 ${w} ${h}`}
       role="img"
       aria-label="Equity curve"
@@ -116,10 +118,10 @@ const ID = "how-the-top10ea-score-works";
 
 function Table({ rows }: { rows: SignalRow[] }) {
   const th =
-    "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap";
+    "px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap";
   return (
     <div className="overflow-x-auto rounded-2xl border bg-card">
-      <table className="w-full min-w-[960px] text-sm">
+      <table className="w-full min-w-[880px] text-sm">
         <thead>
           <tr className="border-b">
             {[
@@ -127,12 +129,11 @@ function Table({ rows }: { rows: SignalRow[] }) {
               "Tool",
               "Score",
               "Gain / month",
-              "Total growth",
+              "Growth / weeks",
               "Max drawdown",
               "Profit factor",
               "Recovery",
               "Win rate",
-              "Weeks live",
               "Equity curve",
               "",
             ].map((h) => (
@@ -145,8 +146,8 @@ function Table({ rows }: { rows: SignalRow[] }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.product.slug} data-testid="ranking-row" className="border-b last:border-0">
-              <td className="px-3 py-3 font-semibold">{r.rank}</td>
-              <td className="px-3 py-3">
+              <td className="px-2 py-3 font-semibold">{r.rank}</td>
+              <td className="px-2 py-3">
                 <div className="flex items-center gap-3">
                   <Thumb src={r.product.thumbnail_url} alt={r.product.name} size={44} />
                   <div>
@@ -159,14 +160,17 @@ function Table({ rows }: { rows: SignalRow[] }) {
                   </div>
                 </div>
               </td>
-              <td className="px-3 py-3">
+              <td className="px-2 py-3">
                 <ScoreRing score={r.score} />
               </td>
-              <td className={`px-3 py-3 font-medium ${tone(r.monthly_gain_pct)}`}>
+              <td className={`px-2 py-3 font-medium ${tone(r.monthly_gain_pct)}`}>
                 {pct(r.monthly_gain_pct, true)}
               </td>
-              <td className={`px-3 py-3 ${tone(r.growth_pct)}`}>{pct(r.growth_pct, true)}</td>
-              <td className="px-3 py-3">
+              <td className="px-2 py-3">
+                <div className={tone(r.growth_pct)}>{pct(r.growth_pct, true)}</div>
+                <div className="text-xs text-muted-foreground">{num(r.weeks, 0)} wks</div>
+              </td>
+              <td className="px-2 py-3">
                 <div className="flex items-center gap-2">
                   <div className="h-1.5 w-16 rounded-full bg-muted">
                     <div
@@ -179,14 +183,13 @@ function Table({ rows }: { rows: SignalRow[] }) {
                   {pct(r.max_drawdown_pct)}
                 </div>
               </td>
-              <td className="px-3 py-3">{num(r.profit_factor)}</td>
-              <td className="px-3 py-3">{num(r.recovery_factor)}</td>
-              <td className="px-3 py-3">{pct(r.win_rate_pct)}</td>
-              <td className="px-3 py-3">{num(r.weeks, 0)}</td>
-              <td className="px-3 py-3">
-                <Sparkline curve={r.curve} />
+              <td className="px-2 py-3">{num(r.profit_factor)}</td>
+              <td className="px-2 py-3">{num(r.recovery_factor)}</td>
+              <td className="px-2 py-3">{pct(r.win_rate_pct)}</td>
+              <td className="px-2 py-3">
+                <Sparkline curve={r.curve} w={96} />
               </td>
-              <td className="px-3 py-3">
+              <td className="px-2 py-3">
                 <div className="flex flex-col gap-1 whitespace-nowrap text-xs font-semibold">
                   <Link
                     to="/product/$slug"
@@ -313,7 +316,7 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
     <div className="mx-auto max-w-5xl px-4 py-12">
       <Link
         to="/live-signal-ea"
-        search={{ sort: "score" }}
+        search={{ sort: undefined }}
         className="text-sm text-primary hover:underline"
       >
         ← All live-signal EAs
@@ -359,7 +362,7 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
       <section className="mt-8">
         <h2 className="mb-2 text-xl font-bold">Growth</h2>
         <div className="rounded-xl border bg-card p-4">
-          <Sparkline curve={d.curve} w={640} h={200} />
+          <Sparkline curve={d.curve} w={640} h={200} fluid />
         </div>
       </section>
 

@@ -5,12 +5,16 @@ import { RankingsView } from "@/components/SignalRankings";
 import { ListingError, ListingPending } from "@/components/ListingView";
 import { breadcrumbLd, pageHead } from "@/lib/seo";
 
-const parseSort = (v: unknown): SignalSort => SIGNAL_SORTS.find(([k]) => k === v)?.[0] ?? "score";
+// undefined = score, so the bare URL (the canonical) never redirects.
+const parseSort = (v: unknown): SignalSort | undefined => {
+  const k = SIGNAL_SORTS.find(([k]) => k === v)?.[0];
+  return k === "score" ? undefined : k;
+};
 
 // Static route: wins over the `/$` category splat for /live-signal-ea.
 export const Route = createFileRoute("/live-signal-ea/")({
   validateSearch: (s: Record<string, unknown>) => ({ sort: parseSort(s["sort"]) }),
-  loaderDeps: ({ search }) => ({ sort: search.sort }),
+  loaderDeps: ({ search }) => ({ sort: search.sort ?? "score" }),
   loader: ({ context, deps }) =>
     context.queryClient.ensureQueryData(signalRankingsQuery(deps.sort)),
   head: () =>
@@ -29,8 +33,12 @@ export const Route = createFileRoute("/live-signal-ea/")({
 function Page() {
   const { sort } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { data } = useSuspenseQuery(signalRankingsQuery(sort));
+  const { data } = useSuspenseQuery(signalRankingsQuery(sort ?? "score"));
   return (
-    <RankingsView rows={data} sort={sort} onSort={(s) => void navigate({ search: { sort: s } })} />
+    <RankingsView
+      rows={data}
+      sort={sort ?? "score"}
+      onSort={(s) => void navigate({ search: { sort: s === "score" ? undefined : s } })}
+    />
   );
 }

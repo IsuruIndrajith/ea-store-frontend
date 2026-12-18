@@ -82,6 +82,13 @@ describe("signal rankings", () => {
     expect(router.matchRoutes("/live-signal-ea").at(-1)?.routeId).toBe("/live-signal-ea/");
     expect(router.matchRoutes("/live-signal-ea/x").at(-1)?.routeId).toBe("/live-signal-ea/$slug");
   });
+  it("bare /live-signal-ea and ?sort=score validate to no sort (no redirect)", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const search = (q: object) => router.matchRoutes("/live-signal-ea", q).at(-1)?.search;
+    expect(search({})).toStrictEqual({ sort: undefined });
+    expect(search({ sort: "score" })).toStrictEqual({ sort: undefined });
+    expect(search({ sort: "weeks" })).toStrictEqual({ sort: "weeks" });
+  });
   it("splits top 10 from the rest and keeps API rank", () => {
     const rows = Array.from({ length: 12 }, (_, i) => row(i + 1));
     const html = renderToStaticMarkup(<RankingsView rows={rows} sort="score" onSort={() => {}} />);
