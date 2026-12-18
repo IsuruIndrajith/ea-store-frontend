@@ -40,6 +40,7 @@ export function buildSitemap(data: SitemapEntry[], offersEnabled = OFFER_PAGES_E
     ),
     ...(ofType("product").length ? [stat("/tools", ["product"])] : []),
     ...(ofType("set_review").length ? [stat("/setting-reviews", ["set_review"])] : []),
+    ...(ofType("signal_ranking").length ? [stat("/live-signal-ea", ["signal_ranking"])] : []),
     ...LEGAL_PATHS.map((path) => ({ type: "static", path, updated_at: null })),
     ...rows,
   ];
