@@ -216,12 +216,23 @@ function Table({ rows }: { rows: SignalRow[] }) {
   );
 }
 
+/** Product-page link to the live-signal detail page; renders nothing without a url. */
+export function LiveSignalLink({ url }: { url?: string | null | undefined }) {
+  return url ? (
+    <a href={url} data-testid="live-signal-link" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">
+      See live signal results →
+    </a>
+  ) : null;
+}
+
 export function RankingsView({
   rows,
+  intro,
   sort,
   onSort,
 }: {
   rows: SignalRow[];
+  intro?: string | null;
   sort: SignalSort;
   onSort: (s: SignalSort) => void;
 }) {
@@ -230,6 +241,7 @@ export function RankingsView({
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
       <h1 className="text-4xl font-bold tracking-tight">Live-signal Expert Advisors</h1>
+      {intro && <p className="mt-3 max-w-3xl text-muted-foreground">{intro}</p>}
       <p className="mt-3 max-w-3xl text-muted-foreground">
         Expert Advisors ranked by the results of their public live trading signals. The Top10EA
         Score (0–100) combines return against drawdown, profit factor, recovery factor, track record
