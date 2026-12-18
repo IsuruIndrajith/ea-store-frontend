@@ -28,7 +28,10 @@ vi.mock("@tanstack/react-router", async (orig) => ({
 
 import { routeTree } from "@/routeTree.gen";
 import { ApiError, signalDetailQuery, type SignalDetail, type SignalRow } from "@/lib/api";
-import { DetailView, RankingsView } from "@/components/SignalRankings";
+import { DetailView, LiveSignalLink, RankingsView } from "@/components/SignalRankings";
+import { Route as IndexRoute } from "@/routes/live-signal-ea.index";
+import { Route as SlugRoute } from "@/routes/live-signal-ea.$slug";
+import { ListingView } from "@/components/ListingView";
 
 const row = (i: number, o: Partial<SignalRow> = {}): SignalRow => ({
   rank: i,
@@ -74,7 +77,10 @@ const detail: SignalDetail = {
   },
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("signal rankings", () => {
   it("/live-signal-ea resolves to its own route, not the splat", () => {
@@ -141,5 +147,75 @@ describe("signal rankings", () => {
     const q = signalDetailQuery("missing");
     await expect((q.queryFn as () => Promise<unknown>)()).resolves.toBeNull();
     expect(ApiError).toBeDefined();
+  });
+});
+
+const metaOf = (h: { meta?: Array<Record<string, string>> }, k: string) => {
+  const m = h.meta?.find((x) => x["name"] === k || x["property"] === k || (k === "title" && x["title"]));
+  return k === "title" ? m?.["title"] : m?.["content"];
+};
+const loaderCtx = (cats: () => Promise<unknown>) => {
+  const queryClient = new QueryClient();
+  queryClient.ensureQueryData = (async (o: { queryKey: unknown[] }) =>
+    o.queryKey[0] === "ea-categories" ? cats() : [row(1)]) as never;
+  return { context: { queryClient }, deps: { sort: "score" } } as never;
+};
+const cat = {
+  path: "live-signal-ea",
+  meta_title: "Custom T",
+  meta_description: null,
+  intro: "Editor intro",
+};
+
+describe("signal SEO", () => {
+  it("rankings: category copy wins, intro is the description fallback and shows under the H1", async () => {
+    const d = await (IndexRoute.options.loader as (c: never) => Promise<{ rows: SignalRow[]; cat: { intro: string | null } | null }>)(loaderCtx(async () => [cat]));
+    const h = IndexRoute.options.head!({ loaderData: d } as never) as never;
+    expect(metaOf(h, "title")).toBe("Custom T | Top10EA");
+    expect(metaOf(h, "description")).toBe("Editor intro");
+    expect(
+      renderToStaticMarkup(
+        <RankingsView rows={d.rows} intro={d.cat?.intro ?? null} sort="score" onSort={() => {}} />,
+      ),
+    ).toContain("Editor intro");
+  });
+  it("rankings: missing or failed categories fall back to the defaults", async () => {
+    for (const cats of [
+      async () => [],
+      async () => {
+        throw new Error("down");
+      },
+    ]) {
+      const d = await (IndexRoute.options.loader as (c: never) => Promise<{ rows: SignalRow[]; cat: { intro: string | null } | null }>)(loaderCtx(cats));
+      expect(d.cat).toBeNull();
+      const h = IndexRoute.options.head!({ loaderData: d } as never) as never;
+      expect(metaOf(h, "title")).toBe("Top 10 Live Signal EAs Ranked by Real Results | Top10EA");
+    }
+  });
+  it("detail: title and robots passthrough", () => {
+    vi.stubEnv("VITE_SITE_ENV", "production");
+    const d = { ...detail, product: { ...detail.product, robots: "noindex,follow" } };
+    const h = SlugRoute.options.head!({ loaderData: d } as never) as never;
+    expect(metaOf(h, "title")).toBe(
+      "EA 1 v1.0 Live Results: Gain & Drawdown | Top10EA",
+    );
+    expect(metaOf(h, "robots")).toBe("noindex,follow");
+  });
+  it("product page link is shown only with live_signal_url", () => {
+    expect(renderToStaticMarkup(<LiveSignalLink url="/live-signal-ea/x" />)).toContain('href="/live-signal-ea/x"');
+    expect(renderToStaticMarkup(<LiveSignalLink url={null} />)).toBe("");
+  });
+  it("category listings link to the rankings", () => {
+    const data = { data: [], meta: { current_page: 1, last_page: 1, per_page: 24, total: 0 } };
+    const html = renderToStaticMarkup(
+      <ListingView
+        heading="H"
+        intro={null}
+        breadcrumbs={[{ label: "H" }]}
+        data={data}
+        buildHref={() => "/"}
+      />,
+    );
+    expect(html).toContain('href="/live-signal-ea"');
   });
 });

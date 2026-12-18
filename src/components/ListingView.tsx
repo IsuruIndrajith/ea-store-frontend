@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { ListingPage, type ListingCrumb } from "@/components/ListingPage";
 import type { ProductsPage } from "@/lib/api";
 
@@ -25,7 +25,14 @@ export function ListingView({
       intro={intro}
       breadcrumbs={breadcrumbs}
       products={data.data}
-      toolbar={toolbar}
+      toolbar={
+        <>
+          {toolbar}
+          <Link to="/live-signal-ea" search={{ sort: undefined }} className="text-sm text-primary hover:underline">
+            Live signal rankings
+          </Link>
+        </>
+      }
       pagination={{ currentPage: data.meta.current_page, lastPage: data.meta.last_page, buildHref }}
     />
   );

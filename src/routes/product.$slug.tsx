@@ -10,6 +10,7 @@ import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl
 import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
 import { ProductArt, ProductCard } from "@/components/ProductCard";
 import { RiskWarning } from "@/components/RiskWarning";
+import { LiveSignalLink } from "@/components/SignalRankings";
 import { BuyButton } from "@/components/BuyButton";
 import { BuyButtonSticky } from "@/components/BuyButtonSticky";
 import { trackBuyClick } from "@/lib/trackBuyClick";
@@ -722,6 +723,7 @@ function ProductPage() {
               ))}
             </div>
           )}
+          <LiveSignalLink url={p.live_signal_url} />
           <BuyButton
             buyUrl={p.buy_url ?? null}
             eaName={p.name}

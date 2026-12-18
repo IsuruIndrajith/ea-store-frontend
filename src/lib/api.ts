@@ -312,6 +312,7 @@ export interface SignalRow {
     thumbnail_url: string | null;
     url: string;
     buy_url?: string | null;
+    robots?: string | null;
   };
   score: N;
   growth_pct: N;

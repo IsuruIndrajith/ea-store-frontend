@@ -16,9 +16,10 @@ export const Route = createFileRoute("/live-signal-ea/$slug")({
     const path = `/live-signal-ea/${d.product.slug}`;
     const name = `${d.product.name}${d.product.version ? ` v${d.product.version.replace(/^v/i, "")}` : ""}`;
     return pageHead({
-      title: `${name} live-signal results`,
+      title: `${name} Live Results: Gain & Drawdown`,
       description: `Live-signal statistics for ${name}: gain, drawdown, profit factor, recovery factor and its Top10EA Score breakdown.`,
       path,
+      robots: d.product.robots,
       image: d.product.thumbnail_url,
       ld: [
         breadcrumbLd([
