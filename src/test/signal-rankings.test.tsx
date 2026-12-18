@@ -197,7 +197,7 @@ describe("signal SEO", () => {
     const d = { ...detail, product: { ...detail.product, robots: "noindex,follow" } };
     const h = SlugRoute.options.head!({ loaderData: d } as never) as never;
     expect(metaOf(h, "title")).toBe(
-      "EA 1 v1.0 Live Signal Results: Gain, Drawdown & Profit Factor | Top10EA",
+      "EA 1 v1.0 Live Results: Gain & Drawdown | Top10EA",
     );
     expect(metaOf(h, "robots")).toBe("noindex,follow");
   });
