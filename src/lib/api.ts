@@ -11,7 +11,17 @@ import {
   type LoadSetStep,
 } from "@/data/products";
 
-export type { Product, Category, ProductExtended, ProductImage, SetReviewData, SetFile, ProductFaq, DetailedParameterGroup, LoadSetStep };
+export type {
+  Product,
+  Category,
+  ProductExtended,
+  ProductImage,
+  SetReviewData,
+  SetFile,
+  ProductFaq,
+  DetailedParameterGroup,
+  LoadSetStep,
+};
 
 // import.meta.env is only available in the client bundle (Vite replaces it at build time).
 // On the SSR server, fall back to process.env so server-side loaders can reach the backend.
@@ -89,7 +99,9 @@ export async function getProducts(): Promise<Product[]> {
 export async function getProduct(slug: string, previewToken?: string): Promise<Product | null> {
   const qs = previewToken ? `?preview_token=${encodeURIComponent(previewToken)}` : "";
   try {
-    const response = await apiRequest<{ data: Product }>(`/products/${encodeURIComponent(slug)}${qs}`);
+    const response = await apiRequest<{ data: Product }>(
+      `/products/${encodeURIComponent(slug)}${qs}`,
+    );
     return response.data;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
@@ -108,7 +120,10 @@ export async function getCategories(): Promise<Category[]> {
 
 export const productsQuery = () => queryOptions({ queryKey: ["products"], queryFn: getProducts });
 export const productQuery = (slug: string, previewToken?: string) =>
-  queryOptions({ queryKey: ["products", slug, previewToken], queryFn: () => getProduct(slug, previewToken) });
+  queryOptions({
+    queryKey: ["products", slug, previewToken],
+    queryFn: () => getProduct(slug, previewToken),
+  });
 export const categoriesQuery = () =>
   queryOptions({ queryKey: ["categories"], queryFn: getCategories });
 
@@ -187,7 +202,11 @@ export const eaCategoriesQuery = () =>
 export const currencyPairsQuery = () =>
   queryOptions({ queryKey: ["currency-pairs"], queryFn: getCurrencyPairs, staleTime: FIVE_MIN });
 export const productsPageQuery = (params: ProductListParams) =>
-  queryOptions({ queryKey: ["products-page", params], queryFn: () => getProductsPage(params), staleTime: 60_000 });
+  queryOptions({
+    queryKey: ["products-page", params],
+    queryFn: () => getProductsPage(params),
+    staleTime: 60_000,
+  });
 
 // ─── Set Reviews ─────────────────────────────────────────────────────────────
 
@@ -229,7 +248,9 @@ export interface SetReview {
 export async function getSetReview(slug: string, previewToken?: string): Promise<SetReview | null> {
   const qs = previewToken ? `?preview_token=${encodeURIComponent(previewToken)}` : "";
   try {
-    const response = await apiRequest<{ data: SetReview }>(`/set-reviews/${encodeURIComponent(slug)}${qs}`);
+    const response = await apiRequest<{ data: SetReview }>(
+      `/set-reviews/${encodeURIComponent(slug)}${qs}`,
+    );
     return response.data;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
@@ -243,7 +264,10 @@ export async function getSetReviews(): Promise<SetReview[]> {
 }
 
 export const setReviewQuery = (slug: string, previewToken?: string) =>
-  queryOptions({ queryKey: ["set-reviews", slug, previewToken], queryFn: () => getSetReview(slug, previewToken) });
+  queryOptions({
+    queryKey: ["set-reviews", slug, previewToken],
+    queryFn: () => getSetReview(slug, previewToken),
+  });
 export const setReviewsQuery = () =>
   queryOptions({ queryKey: ["set-reviews"], queryFn: getSetReviews });
 
@@ -263,3 +287,82 @@ export function imgUrl(path: string | null | undefined): string | undefined {
   }
   return path;
 }
+
+// ─── MQL5 live-signal rankings (GET /api/signal-rankings) ────────────────────
+
+export const SIGNAL_SORTS = [
+  ["score", "Top10EA Score"],
+  ["monthly_gain", "Monthly gain"],
+  ["growth", "Total growth"],
+  ["drawdown", "Lowest drawdown"],
+  ["profit_factor", "Profit factor"],
+  ["recovery_factor", "Recovery factor"],
+  ["win_rate", "Win rate"],
+  ["weeks", "Longest track record"],
+] as const;
+export type SignalSort = (typeof SIGNAL_SORTS)[number][0];
+
+type N = number | null;
+export interface SignalRow {
+  rank: number;
+  product: {
+    slug: string;
+    name: string;
+    version: string | null;
+    thumbnail_url: string | null;
+    url: string;
+    buy_url?: string | null;
+  };
+  score: N;
+  growth_pct: N;
+  monthly_gain_pct: N;
+  max_drawdown_pct: N;
+  profit_factor: N;
+  recovery_factor: N;
+  win_rate_pct: N;
+  weeks: N;
+  trades: N;
+  curve: number[] | null;
+  updated_at: string | null;
+  stats_updated_at: string | null;
+}
+export interface SignalDetail extends SignalRow {
+  sharpe: N;
+  trades_per_week: N;
+  avg_holding_hours: N;
+  long_pct: N;
+  symbols: string[] | null;
+  monthly_returns: Record<string, Record<string, number>> | null;
+  equity: N;
+  currency: string | null;
+  score_breakdown: Record<
+    | "return_vs_drawdown"
+    | "drawdown"
+    | "profit_factor"
+    | "recovery_factor"
+    | "track_record"
+    | "consistency",
+    N
+  > | null;
+}
+
+export const signalRankingsQuery = (sort: SignalSort = "score") =>
+  queryOptions({
+    queryKey: ["signal-rankings", sort],
+    queryFn: () =>
+      apiRequest<{ data: SignalRow[] }>(`/signal-rankings?sort=${sort}`).then((r) => r.data),
+  });
+export const signalDetailQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["signal-rankings", "detail", slug],
+    queryFn: async () => {
+      try {
+        return (
+          await apiRequest<{ data: SignalDetail }>(`/signal-rankings/${encodeURIComponent(slug)}`)
+        ).data;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+  });
