@@ -27,6 +27,8 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as EaBundlesIndexRouteImport } from './routes/ea-bundles.index'
 import { Route as EaBundlesSlugRouteImport } from './routes/ea-bundles.$slug'
+import { Route as LiveSignalEaIndexRouteImport } from './routes/live-signal-ea.index'
+import { Route as LiveSignalEaSlugRouteImport } from './routes/live-signal-ea.$slug'
 import { Route as MembershipsIndexRouteImport } from './routes/memberships.index'
 import { Route as MembershipsSlugRouteImport } from './routes/memberships.$slug'
 import { Route as PairsPairRouteImport } from './routes/pairs.$pair'
@@ -124,6 +126,16 @@ const EaBundlesSlugRoute = EaBundlesSlugRouteImport.update({
   path: '/ea-bundles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveSignalEaIndexRoute = LiveSignalEaIndexRouteImport.update({
+  id: '/live-signal-ea/',
+  path: '/live-signal-ea/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveSignalEaSlugRoute = LiveSignalEaSlugRouteImport.update({
+  id: '/live-signal-ea/$slug',
+  path: '/live-signal-ea/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MembershipsIndexRoute = MembershipsIndexRouteImport.update({
   id: '/memberships/',
   path: '/memberships/',
@@ -173,11 +185,13 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/live-signal-ea/$slug': typeof LiveSignalEaSlugRoute
   '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/ea-bundles/': typeof EaBundlesIndexRoute
+  '/live-signal-ea/': typeof LiveSignalEaIndexRoute
   '/memberships/': typeof MembershipsIndexRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
 }
@@ -198,11 +212,13 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/live-signal-ea/$slug': typeof LiveSignalEaSlugRoute
   '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/ea-bundles': typeof EaBundlesIndexRoute
+  '/live-signal-ea': typeof LiveSignalEaIndexRoute
   '/memberships': typeof MembershipsIndexRoute
   '/setting-reviews': typeof SettingReviewsIndexRoute
 }
@@ -225,11 +241,13 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/ea-bundles/$slug': typeof EaBundlesSlugRoute
+  '/live-signal-ea/$slug': typeof LiveSignalEaSlugRoute
   '/memberships/$slug': typeof MembershipsSlugRoute
   '/pairs/$pair': typeof PairsPairRoute
   '/product/$slug': typeof ProductSlugRoute
   '/setting-reviews/$slug': typeof SettingReviewsSlugRoute
   '/ea-bundles/': typeof EaBundlesIndexRoute
+  '/live-signal-ea/': typeof LiveSignalEaIndexRoute
   '/memberships/': typeof MembershipsIndexRoute
   '/setting-reviews/': typeof SettingReviewsIndexRoute
 }
@@ -253,11 +271,13 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/category/$slug'
     | '/ea-bundles/$slug'
+    | '/live-signal-ea/$slug'
     | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/ea-bundles/'
+    | '/live-signal-ea/'
     | '/memberships/'
     | '/setting-reviews/'
   fileRoutesByTo: FileRoutesByTo
@@ -278,11 +298,13 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/category/$slug'
     | '/ea-bundles/$slug'
+    | '/live-signal-ea/$slug'
     | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/ea-bundles'
+    | '/live-signal-ea'
     | '/memberships'
     | '/setting-reviews'
   id:
@@ -304,11 +326,13 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/category/$slug'
     | '/ea-bundles/$slug'
+    | '/live-signal-ea/$slug'
     | '/memberships/$slug'
     | '/pairs/$pair'
     | '/product/$slug'
     | '/setting-reviews/$slug'
     | '/ea-bundles/'
+    | '/live-signal-ea/'
     | '/memberships/'
     | '/setting-reviews/'
   fileRoutesById: FileRoutesById
@@ -331,10 +355,12 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
   EaBundlesSlugRoute: typeof EaBundlesSlugRoute
+  LiveSignalEaSlugRoute: typeof LiveSignalEaSlugRoute
   MembershipsSlugRoute: typeof MembershipsSlugRoute
   PairsPairRoute: typeof PairsPairRoute
   ProductSlugRoute: typeof ProductSlugRoute
   EaBundlesIndexRoute: typeof EaBundlesIndexRoute
+  LiveSignalEaIndexRoute: typeof LiveSignalEaIndexRoute
   MembershipsIndexRoute: typeof MembershipsIndexRoute
 }
 
@@ -466,6 +492,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EaBundlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live-signal-ea/': {
+      id: '/live-signal-ea/'
+      path: '/live-signal-ea'
+      fullPath: '/live-signal-ea/'
+      preLoaderRoute: typeof LiveSignalEaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-signal-ea/$slug': {
+      id: '/live-signal-ea/$slug'
+      path: '/live-signal-ea/$slug'
+      fullPath: '/live-signal-ea/$slug'
+      preLoaderRoute: typeof LiveSignalEaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/memberships/': {
       id: '/memberships/'
       path: '/memberships'
@@ -543,10 +583,12 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
   EaBundlesSlugRoute: EaBundlesSlugRoute,
+  LiveSignalEaSlugRoute: LiveSignalEaSlugRoute,
   MembershipsSlugRoute: MembershipsSlugRoute,
   PairsPairRoute: PairsPairRoute,
   ProductSlugRoute: ProductSlugRoute,
   EaBundlesIndexRoute: EaBundlesIndexRoute,
+  LiveSignalEaIndexRoute: LiveSignalEaIndexRoute,
   MembershipsIndexRoute: MembershipsIndexRoute,
 }
 export const routeTree = rootRouteImport

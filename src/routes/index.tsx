@@ -112,9 +112,14 @@ function Index() {
         <section className="mx-auto max-w-7xl px-4 py-10 lg:py-14">
           <div className="mb-6 flex items-end justify-between">
             <h2 className="font-display text-2xl font-bold lg:text-3xl">Top Expert Advisors</h2>
-            <Link to="/tools" className="text-sm text-primary transition hover:underline">
-              View all →
-            </Link>
+            <div className="flex gap-4 text-sm">
+              <Link to="/live-signal-ea" search={{ sort: undefined }} className="text-primary transition hover:underline">
+                Live signal rankings
+              </Link>
+              <Link to="/tools" className="text-primary transition hover:underline">
+                View all →
+              </Link>
+            </div>
           </div>
           <RiskWarning className="mb-4" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
