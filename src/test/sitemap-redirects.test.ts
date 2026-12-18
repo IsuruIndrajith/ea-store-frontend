@@ -25,6 +25,12 @@ describe("sitemap", () => {
     expect(xml).toContain("<loc>https://top10ea.com/refund-and-returns-policy</loc>");
     expect(buildSitemap([...data, { type: "set_review", path: "/setting-reviews/s", updated_at: T }], false)).toContain("/setting-reviews</loc>");
   });
+  it("lists learn-more pages and the /live-signal-ea index only when there are rankings", () => {
+    expect(buildSitemap(data, false)).not.toContain("/live-signal-ea");
+    const xml = buildSitemap([...data, { type: "signal_ranking", path: "/live-signal-ea/a", updated_at: T }], false);
+    expect(xml).toContain("<loc>https://top10ea.com/live-signal-ea</loc>");
+    expect(xml).toContain("<loc>https://top10ea.com/live-signal-ea/a</loc>");
+  });
   it("200 xml with cache header; 503 on API failure", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ data })));
     const ok = await sitemapResponse();
