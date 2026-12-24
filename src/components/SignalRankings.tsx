@@ -2,14 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { SIGNAL_SORTS, type SignalDetail, type SignalRow, type SignalSort } from "@/lib/api";
 import { BuyButton } from "@/components/BuyButton";
 import { RiskWarning } from "@/components/RiskWarning";
+import { AccountPanel, GrowthChart, SignalRadar } from "@/components/SignalGrowth";
+import { DASH, pct, tone } from "@/lib/format";
 
-const DASH = "—";
 const num = (v: number | null | undefined, d = 2, suffix = "") =>
   v == null || !Number.isFinite(v) ? DASH : `${v.toFixed(d)}${suffix}`;
-const pct = (v: number | null | undefined, signed = false) =>
-  v == null || !Number.isFinite(v) ? DASH : `${signed && v > 0 ? "+" : ""}${v.toFixed(1)}%`;
-const tone = (v: number | null | undefined) =>
-  v == null ? "" : v < 0 ? "text-red-600" : "text-emerald-600";
 
 export function relTime(iso: string | null | undefined, now = Date.now()): string {
   const t = iso ? Date.parse(iso) : NaN;
@@ -63,11 +60,13 @@ export function Sparkline({
   w = 120,
   h = 36,
   fluid = false,
+  blue = false,
 }: {
   curve: number[] | null;
   w?: number;
   h?: number;
   fluid?: boolean;
+  blue?: boolean;
 }) {
   const pts = (curve ?? []).filter((n) => Number.isFinite(n));
   if (pts.length < 2) return <span className="text-muted-foreground">{DASH}</span>;
@@ -87,12 +86,15 @@ export function Sparkline({
       aria-label="Equity curve"
       className="max-w-full"
     >
-      <polygon points={`0,${h} ${xy.join(" ")} ${w},${h}`} className="fill-emerald-500/10" />
+      <polygon
+        points={`0,${h} ${xy.join(" ")} ${w},${h}`}
+        className={blue ? "fill-[#0A84FF]/15" : "fill-emerald-500/10"}
+      />
       <polyline
         points={xy.join(" ")}
         fill="none"
         strokeWidth="1.8"
-        className="stroke-emerald-600"
+        className={blue ? "stroke-[#0A84FF]" : "stroke-emerald-600"}
       />
     </svg>
   );
@@ -371,10 +373,19 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
         <Stat label="Trades" value={num(d.trades, 0)} />
       </section>
 
+      <section className="mt-8 grid gap-3 md:grid-cols-2">
+        <AccountPanel d={d} />
+        <SignalRadar d={d} />
+      </section>
+
       <section className="mt-8">
         <h2 className="mb-2 text-xl font-bold">Growth</h2>
         <div className="rounded-xl border bg-card p-4">
-          <Sparkline curve={d.curve} w={640} h={200} fluid />
+          <GrowthChart
+            history={d.growth_history}
+            trades={d.trades}
+            fallback={<Sparkline curve={d.curve} w={640} h={200} fluid blue />}
+          />
         </div>
       </section>
 
