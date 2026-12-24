@@ -78,21 +78,24 @@ export function AccountPanel({ d }: { d: SignalDetail }) {
 function AxisTick({
   x,
   y,
+  cy = 0,
   textAnchor,
   payload,
   values,
 }: {
   x?: number;
   y?: number;
+  cy?: number;
   textAnchor?: "start" | "middle" | "end";
   payload?: { value: string };
   values: Record<string, string>;
 }) {
   const name = payload?.value ?? "";
-  const [first, ...rest] = name.split(" ");
-  const lines = [first, rest.join(" "), values[name]].filter(Boolean);
-  // Lift the top label and centre the side ones so none overlaps the shape.
-  const dy = -(lines.length - 1) * 6;
+  // One word per line keeps side labels narrow enough for a 360px screen.
+  const lines = [...name.split(" "), values[name]];
+  // Top label sits above its point, bottom one below, side ones centred on it.
+  const top = textAnchor === "middle" && (y ?? 0) < cy;
+  const dy = textAnchor === "middle" ? (top ? -24 : 6) : -(lines.length - 1) * 6;
   return (
     <text x={x} y={y} textAnchor={textAnchor} className="fill-muted-foreground" fontSize={11}>
       {lines.map((line, i) => (
@@ -125,7 +128,7 @@ export function SignalRadar({ d }: { d: SignalDetail }) {
       aria-label={`Signal profile. ${data.map((a) => `${a.axis} ${values[a.axis]}`).join(", ")}.`}
     >
       <ChartContainer config={{}} className="aspect-auto h-72 w-full">
-        <RadarChart data={data} outerRadius="55%">
+        <RadarChart data={data} outerRadius="70%">
           <PolarGrid />
           <PolarAngleAxis dataKey="axis" tick={<AxisTick values={values} />} />
           <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
@@ -144,6 +147,29 @@ export function SignalRadar({ d }: { d: SignalDetail }) {
 }
 
 type Point = { trade: number; date: string; growth: number };
+
+/** Smallest 1/2/5 x 10^k step that splits `range` into at most `parts`. */
+const niceStep = (range: number, parts: number) => {
+  const raw = (range || 1) / parts;
+  const unit = 10 ** Math.floor(Math.log10(raw));
+  return unit * ([1, 2, 5].find((m) => m * unit >= raw) ?? 10);
+};
+const multiples = (lo: number, hi: number, step: number) => {
+  const from = Math.ceil(lo / step);
+  return Array.from({ length: Math.floor(hi / step) - from + 1 }, (_, i) =>
+    Number(((from + i) * step).toFixed(6)),
+  );
+};
+
+function growthAxis(values: number[]) {
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const step = niceStep(max - min, 5);
+  // A sliver past zero (under a quarter step) does not earn a whole extra gridline.
+  const lo = min < -step / 4 ? Math.floor(min / step) * step : min;
+  const hi = max > step / 4 || min === 0 ? Math.ceil((max || step) / step) * step : max;
+  return { domain: [lo, hi], ticks: multiples(lo, hi, step) };
+}
 
 export function GrowthTooltip({
   active,
@@ -165,11 +191,9 @@ export function GrowthTooltip({
 
 export function GrowthChart({
   history,
-  trades,
   fallback,
 }: {
   history: SignalDetail["growth_history"];
-  trades: number | null;
   fallback: ReactNode;
 }) {
   const data: Point[] = (history ?? [])
@@ -186,7 +210,10 @@ export function GrowthChart({
         </p>
       </>
     );
-  const count = trades ?? last.trade;
+  // The history's own count, so caption and X axis always agree.
+  const count = last.trade;
+  const y = growthAxis(data.map((p) => p.growth));
+  const xStep = Math.max(1, niceStep(last.trade - first.trade, 8));
   return (
     <figure data-testid="growth-chart">
       <div className="text-right text-xs" style={{ color: BLUE }}>
@@ -203,11 +230,18 @@ export function GrowthChart({
               dataKey="trade"
               type="number"
               domain={["dataMin", "dataMax"]}
-              allowDecimals={false}
-              tickCount={8}
+              ticks={multiples(first.trade, last.trade, xStep)}
+              interval={0}
               tickLine={false}
             />
-            <YAxis orientation="right" width={48} tickLine={false} />
+            <YAxis
+              orientation="right"
+              width={48}
+              tickLine={false}
+              domain={y.domain}
+              ticks={y.ticks}
+              interval={0}
+            />
             <ReferenceLine y={0} style={{ stroke: "var(--muted-foreground)" }} />
             <ChartTooltip content={<GrowthTooltip />} />
             <Area

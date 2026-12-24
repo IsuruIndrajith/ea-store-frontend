@@ -247,7 +247,7 @@ const full: SignalDetail = {
     [1, "2026-09-24", -12.5],
     [376, "2026-12-17", 123.34],
   ],
-  trades: 376,
+  trades: 361, // differs from the history's 376 on purpose
   profit: -120.5,
   balance: 2000,
   initial_deposit: 1000,
@@ -316,6 +316,37 @@ describe("signal growth details", () => {
       "orientation",
       "right",
     );
+  });
+  it("axis ticks are round and even, with no wasted band below zero", () => {
+    const ticks = (last: number, low: number, high: number) => {
+      chartSize = true;
+      const el = dom({
+        ...full,
+        growth_history: [
+          [0, "2026-09-24", 0],
+          [1, "2026-09-25", low],
+          [last, "2026-12-17", high],
+        ],
+      });
+      chartSize = false;
+      return ["xAxis", "yAxis"].map((a) =>
+        [...el.querySelectorAll(`.recharts-${a} .recharts-cartesian-axis-tick-value`)].map((n) =>
+          Number(n.textContent),
+        ),
+      );
+    };
+    expect(ticks(376, -0.4, 147)).toEqual([
+      [0, 50, 100, 150, 200, 250, 300, 350],
+      [0, 50, 100, 150],
+    ]);
+    expect(ticks(13, -42, 18)).toEqual([
+      [0, 2, 4, 6, 8, 10, 12],
+      [-60, -40, -20, 0, 20],
+    ]);
+    expect(ticks(2000, -80, -3)).toEqual([
+      [0, 500, 1000, 1500, 2000],
+      [-80, -60, -40, -20, 0],
+    ]);
   });
   it("tooltip shows trade, date and growth", () => {
     const html = renderToStaticMarkup(

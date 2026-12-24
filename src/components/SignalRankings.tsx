@@ -383,7 +383,6 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
         <div className="rounded-xl border bg-card p-4">
           <GrowthChart
             history={d.growth_history}
-            trades={d.trades}
             fallback={<Sparkline curve={d.curve} w={640} h={200} fluid blue />}
           />
         </div>
