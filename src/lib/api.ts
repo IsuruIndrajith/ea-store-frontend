@@ -336,6 +336,17 @@ export interface SignalDetail extends SignalRow {
   monthly_returns: Record<string, Record<string, number>> | null;
   equity: N;
   currency: string | null;
+  // Optional: an older backend omits these.
+  /** [trade number, close date, growth %] */
+  growth_history?: [number, string, number][] | null;
+  profit?: N;
+  balance?: N;
+  initial_deposit?: N;
+  deposits?: N;
+  withdrawals?: N;
+  algo_trading_pct?: N;
+  max_deposit_load_pct?: N;
+  trading_activity_pct?: N;
   score_breakdown: Record<
     | "return_vs_drawdown"
     | "drawdown"

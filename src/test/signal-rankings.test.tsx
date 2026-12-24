@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { cloneElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -26,12 +27,31 @@ vi.mock("@tanstack/react-router", async (orig) => ({
   },
 }));
 
+// jsdom and SSR give ResponsiveContainer no size; give the chart one so its SVG renders.
+let chartSize = false;
+vi.mock("recharts", async (orig) => {
+  const real = await orig<typeof import("recharts")>();
+  return {
+    ...real,
+    ResponsiveContainer: (p: { children: ReactElement }) =>
+      chartSize ? (
+        cloneElement(p.children as ReactElement<{ width: number; height: number }>, {
+          width: 600,
+          height: 288,
+        })
+      ) : (
+        <real.ResponsiveContainer {...p} />
+      ),
+  };
+});
+
 import { routeTree } from "@/routeTree.gen";
 import { ApiError, signalDetailQuery, type SignalDetail, type SignalRow } from "@/lib/api";
 import { DetailView, LiveSignalLink, RankingsView } from "@/components/SignalRankings";
 import { Route as IndexRoute } from "@/routes/live-signal-ea.index";
 import { Route as SlugRoute } from "@/routes/live-signal-ea.$slug";
 import { ListingView } from "@/components/ListingView";
+import { GrowthTooltip } from "@/components/SignalGrowth";
 
 const row = (i: number, o: Partial<SignalRow> = {}): SignalRow => ({
   rank: i,
@@ -217,5 +237,148 @@ describe("signal SEO", () => {
       />,
     );
     expect(html).toContain('href="/live-signal-ea"');
+  });
+});
+
+const full: SignalDetail = {
+  ...detail,
+  growth_history: [
+    [0, "2026-09-24", 0],
+    [1, "2026-09-24", -12.5],
+    [376, "2026-12-17", 123.34],
+  ],
+  trades: 361, // differs from the history's 376 on purpose
+  profit: -120.5,
+  balance: 2000,
+  initial_deposit: 1000,
+  deposits: 0,
+  withdrawals: null,
+  algo_trading_pct: 100,
+  max_deposit_load_pct: 0,
+  trading_activity_pct: 42.5,
+};
+const dom = (d: SignalDetail) => {
+  const el = document.createElement("div");
+  el.innerHTML = renderToStaticMarkup(<DetailView d={d} />);
+  return el;
+};
+const q = (el: Element, id: string) => el.querySelector(`[data-testid="${id}"]`);
+
+describe("signal growth details", () => {
+  it("panel: order, money, negative profit, 0 is a value and null is a dash", () => {
+    const rows = [...dom(full).querySelectorAll('[data-testid="account-row"]')];
+    expect(rows.map((r) => r.querySelector("dt")?.textContent)).toEqual([
+      "Growth",
+      "Profit",
+      "Equity",
+      "Balance",
+      "Initial deposit",
+      "Withdrawals",
+      "Deposits",
+    ]);
+    expect(rows.map((r) => r.querySelector("dd")?.textContent)).toEqual([
+      "+50.0%",
+      "-120.50 USD",
+      "1,000.00 USD",
+      "2,000.00 USD",
+      "1,000.00 USD",
+      "—",
+      "0.00 USD",
+    ]);
+    expect(rows[1]?.querySelector("dd")?.className).toContain("text-red-600");
+    const bar = (i: number) => rows[i]?.querySelector<HTMLElement>('[data-testid="account-bar"]');
+    expect(bar(0)?.style.width).toBe("100%");
+    expect(bar(2)?.style.width).toBe("50%");
+    expect(bar(5)).toBeNull();
+    expect(bar(6)?.style.width).toBe("0%");
+  });
+  it("radar: six values (0 counts), hidden when any is null", () => {
+    expect(q(dom(full), "signal-radar")?.getAttribute("aria-label")).toBe(
+      "Signal profile. Algo trading 100.0%, Profit trades 70.0%, Loss trades 30.0%, Trading activity 42.5%, Max deposit load 0.0%, Maximum drawdown 10.0%.",
+    );
+    expect(q(dom({ ...full, trading_activity_pct: null }), "signal-radar")).toBeNull();
+    expect(q(dom({ ...full, win_rate_pct: null }), "signal-radar")).toBeNull();
+  });
+  it("chart: label and caption are in server HTML; axes render once sized", () => {
+    const server = dom(full);
+    expect(server.querySelector('[aria-label^="Growth chart"]')?.getAttribute("aria-label")).toBe(
+      "Growth chart: +123.3% growth, 376 trades, 2026-09-24 to 2026-12-17.",
+    );
+    expect(q(server, "growth-caption")?.textContent).toBe("2026-09-24 to 2026-12-17 · 376 trades");
+    expect(server.textContent).toContain("Growth, %");
+    expect(q(server, "sparkline")).toBeNull();
+    chartSize = true;
+    const el = dom(full);
+    chartSize = false;
+    expect(el.querySelector(".recharts-area-curve")?.getAttribute("stroke")).toBe("#0A84FF");
+    expect(el.querySelector(".recharts-reference-line")).not.toBeNull();
+    expect(el.querySelector(".recharts-yAxis .recharts-cartesian-axis-line")).toHaveAttribute(
+      "orientation",
+      "right",
+    );
+  });
+  it("axis ticks are round and even, with no wasted band below zero", () => {
+    const ticks = (last: number, low: number, high: number) => {
+      chartSize = true;
+      const el = dom({
+        ...full,
+        growth_history: [
+          [0, "2026-09-24", 0],
+          [1, "2026-09-25", low],
+          [last, "2026-12-17", high],
+        ],
+      });
+      chartSize = false;
+      return ["xAxis", "yAxis"].map((a) =>
+        [...el.querySelectorAll(`.recharts-${a} .recharts-cartesian-axis-tick-value`)].map((n) =>
+          Number(n.textContent),
+        ),
+      );
+    };
+    expect(ticks(376, -0.4, 147)).toEqual([
+      [0, 50, 100, 150, 200, 250, 300, 350],
+      [0, 50, 100, 150],
+    ]);
+    expect(ticks(13, -42, 18)).toEqual([
+      [0, 2, 4, 6, 8, 10, 12],
+      [-60, -40, -20, 0, 20],
+    ]);
+    expect(ticks(2000, -80, -3)).toEqual([
+      [0, 500, 1000, 1500, 2000],
+      [-80, -60, -40, -20, 0],
+    ]);
+  });
+  it("tooltip shows trade, date and growth", () => {
+    const html = renderToStaticMarkup(
+      <GrowthTooltip
+        active
+        payload={[{ payload: { trade: 7, date: "2026-10-01", growth: -3 } }]}
+      />,
+    );
+    expect(html).toContain("Trade 7");
+    expect(html).toContain("2026-10-01");
+    expect(html).toContain("-3.0%");
+  });
+  it("short history falls back to the blue curve; no curve gives a dash", () => {
+    const el = dom({ ...full, growth_history: [[0, "2026-09-24", 0]] });
+    expect(q(el, "growth-fallback")).not.toBeNull();
+    expect(q(el, "growth-chart")).toBeNull();
+    expect(q(el, "sparkline")?.innerHTML).toContain("stroke-[#0A84FF]");
+    const none = dom({ ...full, growth_history: null, curve: null });
+    expect(q(none, "sparkline")).toBeNull();
+    expect(q(none, "growth-fallback")?.parentElement?.textContent).toContain("—");
+  });
+  it("renders an old API response without the new fields", () => {
+    const el = dom(detail);
+    expect(q(el, "account-panel")?.textContent).toContain("Balance—");
+    expect(q(el, "signal-radar")).toBeNull();
+    expect(q(el, "growth-fallback")).not.toBeNull();
+  });
+  it("table sparkline stays green", () => {
+    const html = renderToStaticMarkup(
+      <RankingsView rows={[row(1)]} sort="score" onSort={() => {}} />,
+    );
+    expect(html).toContain("stroke-emerald-600");
+    expect(html).not.toContain("0A84FF");
   });
 });
