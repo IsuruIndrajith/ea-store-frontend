@@ -51,10 +51,12 @@ export const Route = createFileRoute("/")({
     }),
   loader: async ({ context: { queryClient } }) => {
     // Only the tools are required; the page still works without rankings. Guides load in the browser.
-    await Promise.all([
+    const [tools] = await Promise.all([
       queryClient.ensureQueryData(homeToolsQuery()),
       queryClient.prefetchQuery({ ...signalRankingsQuery(), retry: false }),
     ]);
+    // Returned so the browser starts with the server's data; without it the page blanks and refetches.
+    return { tools, rankings: queryClient.getQueryData(signalRankingsQuery().queryKey) };
   },
   errorComponent: ({ error }) => <HomeError error={error as Error} />,
   component: Index,
@@ -92,8 +94,14 @@ const faqs = [
 const linkCls = `font-medium text-primary underline underline-offset-4 ${focusRing}`;
 
 function Index() {
-  const { data: tools } = useSuspenseQuery(homeToolsQuery());
-  const rankings = useQuery({ ...signalRankingsQuery(), retry: false });
+  const initial = Route.useLoaderData();
+  const { data: tools } = useSuspenseQuery({ ...homeToolsQuery(), initialData: initial.tools });
+  const rankings = useQuery({
+    ...signalRankingsQuery(),
+    retry: false,
+    ...(initial.rankings && { initialData: initial.rankings }),
+    staleTime: 60_000,
+  });
   const guides = useQuery({ ...homeGuidesQuery(), retry: false }).data ?? [];
   const bundles = useQuery({
     ...offersQuery("bundle"),
@@ -108,15 +116,14 @@ function Index() {
   const offers = [...(bundles.data ?? []), ...(memberships.data ?? [])].slice(0, 3);
 
   const bySlug = new Map(tools.map((t) => [t.slug, t]));
-  const ranked = (rankings.data ?? [])
-    .slice(0, 10)
-    .map((r) => ({ ...r, tool: bySlug.get(r.product.slug) }));
+  const ranked = (rankings.data ?? []).map((r) => ({ ...r, tool: bySlug.get(r.product.slug) }));
+  const top = ranked.slice(0, 10);
   const bestSelling = BEST_SELLING_SLUGS.flatMap((slug) => bySlug.get(slug) ?? []);
 
   return (
     <>
-      <HomeStairs ranked={ranked} />
-      <HomeRanking ranked={ranked} />
+      <HomeStairs ranked={top} />
+      <HomeRanking ranked={top} />
       <BestSelling tools={bestSelling} />
       <LowDrawdown ranked={ranked} />
       <LatestTools tools={tools.slice(0, 4)} />

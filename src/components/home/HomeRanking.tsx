@@ -69,7 +69,8 @@ export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
             </span>
           </p>
         </div>
-        <ol className="mt-7 flex flex-col gap-2.5">
+        <RiskWarning className="mt-5" />
+        <ol className="mt-4 flex flex-col gap-2.5">
           {sortRanked(ranked, sort).map((r) => (
             <li
               key={r.product.slug}
@@ -119,7 +120,6 @@ export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
             See the full live signal ranking
           </Link>
         </p>
-        <RiskWarning className="mt-2" />
       </div>
     </section>
   );

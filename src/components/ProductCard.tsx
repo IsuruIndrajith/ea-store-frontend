@@ -51,7 +51,7 @@ export function ProductArt({
 
   return (
     <div
-      className="relative flex aspect-square flex-col justify-between overflow-hidden rounded-xl p-5"
+      className="theme-dark relative flex aspect-square flex-col justify-between overflow-hidden rounded-xl p-5 text-foreground"
       style={{
         background: `radial-gradient(circle at 30% 20%, oklch(0.45 0.14 ${p.hue}), oklch(0.14 0.05 ${p.hue}) 70%)`,
       }}

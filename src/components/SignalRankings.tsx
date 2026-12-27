@@ -401,7 +401,7 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
                     <th className="pr-2 text-left font-medium">{y}</th>
                     {MONTHS.map((_, i) => {
                       const v = d.monthly_returns?.[y]?.[String(i + 1)];
-                      const a = v == null ? 0 : Math.min(0.85, 0.15 + Math.abs(v) / 20);
+                      const a = v == null ? 0 : Math.min(0.75, 0.15 + Math.abs(v) / 20);
                       return (
                         <td
                           key={i}

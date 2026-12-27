@@ -285,7 +285,7 @@ describe("signal growth details", () => {
       "—",
       "0.00 USD",
     ]);
-    expect(rows[1]?.querySelector("dd")?.className).toContain("text-red-600");
+    expect(rows[1]?.querySelector("dd")?.className).toContain("text-red-400");
     const bar = (i: number) => rows[i]?.querySelector<HTMLElement>('[data-testid="account-bar"]');
     expect(bar(0)?.style.width).toBe("100%");
     expect(bar(2)?.style.width).toBe("50%");

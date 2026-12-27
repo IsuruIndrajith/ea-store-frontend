@@ -10,7 +10,8 @@ const PLACES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 export function HomeStairs({ ranked }: { ranked: RankedTool[] }) {
   return (
     <section data-testid="home-hero" className="overflow-hidden bg-hero">
-      <div className="relative z-10 flex flex-col items-start gap-5 px-4 pt-8 lg:min-h-[492px] lg:w-[calc(49vw-max(1rem,(100vw-80rem)/2+1rem))] lg:translate-x-[max(1rem,calc((100vw-80rem)/2+1rem))] lg:px-0 lg:pt-12">
+      {/* The block overlaps steps 6 to 8, so only its button takes clicks. */}
+      <div className="pointer-events-none relative z-10 flex flex-col items-start gap-5 px-4 pt-8 lg:min-h-[492px] lg:w-[calc(49vw-max(1rem,(100vw-80rem)/2+1rem))] lg:translate-x-[max(1rem,calc((100vw-80rem)/2+1rem))] lg:px-0 lg:pt-12">
         <h1 className="text-balance font-display text-[clamp(2.875rem,5.4vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.042em]">
           The top 10 forex EAs, ranked by live results
         </h1>
@@ -21,7 +22,7 @@ export function HomeStairs({ ranked }: { ranked: RankedTool[] }) {
         <a
           href={ranked.length > 0 ? "#ranking" : "/tools"}
           data-testid="home-cta"
-          className={`inline-flex min-h-[54px] items-center rounded-lg bg-primary px-6 text-[17px] font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background ${focusRing}`}
+          className={`pointer-events-auto inline-flex min-h-[54px] items-center rounded-lg bg-primary px-6 text-[17px] font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background ${focusRing}`}
         >
           {ranked.length > 0 ? "See the ranking" : "Browse all tools"}
         </a>
@@ -63,7 +64,6 @@ export function HomeStairs({ ranked }: { ranked: RankedTool[] }) {
                 <Link
                   to="/live-signal-ea/$slug"
                   params={{ slug: r.product.slug }}
-                  aria-label={`Number ${place}: ${r.product.name}, score ${r.score ?? "not available"}`}
                   className="-mb-2.5 block text-center transition-transform motion-safe:hover:-translate-y-2.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   {!low && r.product.thumbnail_url && (
@@ -82,6 +82,8 @@ export function HomeStairs({ ranked }: { ranked: RankedTool[] }) {
                     >
                       {place}
                     </span>
+                    {/* The visible name needs a wide screen; screen readers always get one. */}
+                    <span className={low ? "sr-only" : "sr-only lg:hidden"}>{r.product.name}</span>
                     {!low && (
                       <>
                         <span className="mt-3 line-clamp-2 hidden text-[15px] font-semibold leading-tight lg:block">

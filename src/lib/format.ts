@@ -5,5 +5,5 @@ export const tone = (v: number | null | undefined) =>
   v == null
     ? ""
     : v < 0
-      ? "text-red-600 light:text-red-700"
+      ? "text-red-400 light:text-red-700"
       : "text-emerald-600 light:text-emerald-700";

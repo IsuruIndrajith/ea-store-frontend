@@ -9,6 +9,7 @@ export function BestSelling({ tools }: { tools: HomeTool[] }) {
     <section id="best-selling" data-testid="home-best-selling" className={sectionCls}>
       <div className={wrapCls}>
         <h2 className={h2Cls}>Best selling tools</h2>
+        <RiskWarning className="mt-4" />
         <ul className="-mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:px-0">
           {tools.slice(0, 5).map((t) => (
             <li key={t.slug} className="flex w-[230px] shrink-0 snap-center flex-col lg:w-auto">
@@ -21,7 +22,6 @@ export function BestSelling({ tools }: { tools: HomeTool[] }) {
             </li>
           ))}
         </ul>
-        <RiskWarning className="mt-7" />
       </div>
     </section>
   );
@@ -41,6 +41,7 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
         <p className="mt-4 max-w-[32em] text-pretty text-lg text-muted-foreground">
           Each bar is a whole account. The orange part is the largest drop on the live signal.
         </p>
+        <RiskWarning className="mt-4" />
         <ul className="mt-[clamp(2.5rem,5vw,4rem)] flex flex-col gap-[clamp(2.75rem,4.6vw,3.75rem)]">
           {rows.map((r, i) => {
             const big = i === 0;
@@ -90,7 +91,6 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
             );
           })}
         </ul>
-        <RiskWarning className="mt-12" />
       </div>
     </section>
   );
@@ -103,6 +103,7 @@ export function LatestTools({ tools }: { tools: HomeTool[] }) {
     <section id="latest" data-testid="home-latest" className={sectionCls}>
       <div className={wrapCls}>
         <h2 className={h2Cls}>Latest tools</h2>
+        <RiskWarning className="mt-4" />
         <div className="mt-8 grid gap-x-14 gap-y-11 lg:grid-cols-[1.25fr_1fr]">
           <article>
             <Art src={first.image} className="aspect-[1.2/1] w-full rounded-[20px]" />
@@ -133,7 +134,6 @@ export function LatestTools({ tools }: { tools: HomeTool[] }) {
             ))}
           </ul>
         </div>
-        <RiskWarning className="mt-7" />
       </div>
     </section>
   );

@@ -216,7 +216,7 @@ export function GrowthChart({
   const xStep = Math.max(1, niceStep(last.trade - first.trade, 8));
   return (
     <figure data-testid="growth-chart">
-      <div className="text-right text-xs" style={{ color: BLUE }}>
+      <div className="text-right text-xs text-[#0A84FF] light:text-blue-700">
         Growth, %
       </div>
       <div

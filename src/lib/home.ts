@@ -25,14 +25,15 @@ export function toHomeTool(p: Product): HomeTool {
   const pairs = p.currency_pairs ?? [];
   const indicator = (p.ea_categories ?? []).some((c) => c.startsWith("forex-indicator"));
   // The API also sends "Both".
-  const platforms = /MT[45]/.test(p.platform) ? p.platform.match(/MT[45]/g)! : ["MT4", "MT5"];
+  const platforms = /both/i.test(p.platform) ? ["MT4", "MT5"] : (p.platform.match(/MT[45]/g) ?? []);
+  const kind = [indicator ? "Indicator" : "EA", platforms.join(" and ")].filter(Boolean);
   const market = [...pairs, p.market ?? ""].join(" ").toLowerCase();
   const shown = pairs.slice(0, 3).map((s) => s.toUpperCase());
   return {
     slug: p.slug,
     name: p.name,
     image: p.thumbnail_url ?? null,
-    line: [`${indicator ? "Indicator" : "EA"} for ${platforms.join(" and ")}`, ...shown].join(", "),
+    line: [kind.join(" for "), ...shown].join(", "),
     tags: [
       ...MARKETS.filter(([, re]) => re.test(market)).map(([tag]) => tag),
       ...platforms,

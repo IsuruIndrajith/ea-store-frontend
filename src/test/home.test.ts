@@ -47,6 +47,7 @@ describe("homepage data", () => {
     expect(t.buyUrl).toBeNull();
     expect(tool({}).line).toBe("EA for MT5");
     expect(tool({ platform: "MT4 & MT5" }).tags).toEqual(["MT4", "MT5"]);
+    expect(tool({ platform: "TradingView" }).line).not.toMatch(/MT|for/);
   });
   it("filters by tag and name together", () => {
     const tools = [tool({ name: "Gold One", market: "XAUUSD" }), tool({ name: "Other" })];

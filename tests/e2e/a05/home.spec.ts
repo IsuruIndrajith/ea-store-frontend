@@ -3,11 +3,10 @@ import { test, expect } from "@playwright/test";
 import { BEST_SELLING_SLUGS } from "../../../src/config/home";
 
 const API = "http://127.0.0.1:9000/api";
-const EVID = "D:/EA_FOREX/Development/Top10EA.com/ea-hub/docs/work/2026-12-homepage-redesign-reviews/evidence";
 const slugs = async (r: import("@playwright/test").APIRequestContext, q: string) =>
   ((await (await r.get(`${API}/products?${q}`)).json()).data as { slug: string }[]).map((p) => p.slug);
 
-test("homepage wiring @1280", async ({ page, request }) => {
+test("homepage wiring @1280", async ({ page, request }, info) => {
   const mql: string[] = [];
   page.on("request", (r) => /mql5/i.test(r.url()) && mql.push(r.url()));
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -43,14 +42,30 @@ test("homepage wiring @1280", async ({ page, request }) => {
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The top 10 forex EAs, ranked by live results");
   expect(mql).toEqual([]);
-  await page.screenshot({ path: `${EVID}/a05-home-1280.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath("home-1280.png"), fullPage: true });
 });
 
-test("homepage @375 no horizontal scroll", async ({ page }) => {
+test("homepage @375 no horizontal scroll", async ({ page }, info) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/", { waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await page.screenshot({ path: `${EVID}/a05-home-375.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath("home-375.png"), fullPage: true });
+});
+
+test("the ranking from the server never disappears while the page starts", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { gone: boolean };
+    let seen = false;
+    w.gone = false;
+    new MutationObserver(() => {
+      const shown = document.querySelector('[data-testid="home-step"]') != null;
+      if (seen && !shown) w.gone = true;
+      seen ||= shown;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("home-step").first()).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { gone: boolean }).gone)).toBe(false);
 });
 
 test("theme follows the device, and the header switch is remembered", async ({ page }) => {

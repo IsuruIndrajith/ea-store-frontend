@@ -81,27 +81,29 @@ All CSS tokens are defined in `src/styles.css` via `@theme inline` and `:root` c
 
 ### 1.1 Colour Tokens
 
+Dark values; the light values are in section 7 and `.light` in `styles.css`.
+
 | Token name | CSS variable | Current value | Where used |
 |---|---|---|---|
-| `--background` | `--color-background` | `oklch(0.12 0.03 243)` ≈ `#0A1628` deep navy | `body` background |
+| `--background` | `--color-background` | `#08111D` | `body` background |
 | `--foreground` | `--color-foreground` | `oklch(0.97 0.005 240)` ≈ near-white | body text |
-| `--card` | `--color-card` | `oklch(0.16 0.04 243)` ≈ `#0F2035` | ProductCard, FAQ details, stat tiles |
+| `--card` | `--color-card` | `#101E2E` | ProductCard, FAQ details, stat tiles |
 | `--card-foreground` | `--color-card-foreground` | same near-white | text inside cards |
-| `--popover` | `--color-popover` | `oklch(0.16 0.04 243)` | shadcn/ui popovers (unused in custom pages) |
+| `--popover` | `--color-popover` | `#101E2E` | shadcn/ui popovers (unused in custom pages) |
 | `--popover-foreground` | `--color-popover-foreground` | near-white | — |
 | `--primary` | `--color-primary` | `oklch(0.83 0.18 160)` ≈ `#00E5A0` teal | CTAs, prices, stars, active tabs, ring |
 | `--primary-foreground` | `--color-primary-foreground` | `oklch(0.12 0.03 243)` dark navy | text on teal buttons |
-| `--secondary` | `--color-secondary` | `oklch(0.20 0.04 243)` | shadcn/ui only |
+| `--secondary` | `--color-secondary` | `#1B3044` | shadcn/ui only |
 | `--secondary-foreground` | `--color-secondary-foreground` | near-white | — |
-| `--muted` | `--color-muted` | `oklch(0.19 0.035 243)` | table headers (`bg-muted/30`), hover states |
-| `--muted-foreground` | `--color-muted-foreground` | `oklch(0.57 0.04 240)` ≈ `#6B8099` | secondary text throughout |
-| `--accent` | `--color-accent` | `oklch(0.20 0.04 243)` | shadcn/ui only |
+| `--muted` | `--color-muted` | `#1B2E43` | table headers (`bg-muted/30`), hover states |
+| `--muted-foreground` | `--color-muted-foreground` | `#A9BACC` | secondary text throughout |
+| `--accent` | `--color-accent` | `#1B3044` | shadcn/ui only |
 | `--accent-foreground` | `--color-accent-foreground` | near-white | — |
 | `--destructive` | `--color-destructive` | `oklch(0.63 0.22 25)` ≈ red | discount badge |
 | `--destructive-foreground` | `--color-destructive-foreground` | `oklch(0.98 0 0)` white | text on destructive |
 | `--gain` | `--color-gain` | `oklch(0.83 0.18 160)` same teal | Growth stat, check icons in features list |
-| `--border` | `--color-border` | `oklch(0.24 0.05 240)` subtle navy | all borders |
-| `--input` | `--color-input` | `oklch(0.24 0.05 240)` | form inputs |
+| `--border` | `--color-border` | `#2B4259` | all borders |
+| `--input` | `--color-input` | `#2B4259` | form inputs |
 | `--ring` | `--color-ring` | `oklch(0.83 0.18 160)` teal | focus rings |
 
 **Note:** `--gain` and `--primary` are identical values. They represent the same colour used in two semantic roles (brand CTA vs positive financial value). This is intentional but undocumented.
@@ -280,7 +282,7 @@ Section `<h3>` elements inside tab content alternate between `font-semibold` (mo
 | `--color-brand-accent` | `#00E5A0` | `oklch(0.83 0.18 160)` | Positive numbers (gain), chart highlights, decorative glows — current teal kept as accent |
 | `--color-brand-accent-fg` | `#061320` | — | Text on accent surfaces |
 
-#### Surfaces (dark-only; light mode out of scope until requested)
+#### Surfaces (original proposal; current values are in 1.1 and section 7)
 
 | Token name | Hex approx | OKLCH | Usage intent |
 |---|---|---|---|
@@ -417,6 +419,8 @@ The following components exist in shadcn/ui but are not yet wired into product-f
 
 ## 6. Homepage redesign additions (2026-12-03, A-05)
 
+> Replaced by section 7. Kept for history.
+
 **Logo sizes** (dark PNG only, `BRAND.logo` 930x268; 2x-safe max CSS height 134 px): header 40 px (mobile) / 48 px (lg); hero `h-20` (80 px) at 375 / `lg:h-28` (112 px); footer 40 px. Hero logo is eager + `fetchPriority="high"`, alt = brand name.
 
 **Hero** (`src/components/home/HomeHero.tsx`): logo, H1 = `BRAND.tagline`, sub, search (`GET /tools?q=`, label "Search Expert Advisors"), single filled primary CTA "Browse Expert Advisors", `categories` slot, `widget` slot (right column at lg, stacked below on mobile). Section padding standard `py-10 lg:py-14`. No "How it works".
@@ -445,4 +449,4 @@ Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed
 
 **Best selling:** hidden until `BEST_SELLING_SLUGS` in `src/config/home.ts` holds the real order from WooCommerce. Never fill it with a guess.
 
-**Trust:** `RiskWarning` sits in every section that has Buy buttons.
+**Trust:** `RiskWarning` sits above the products in every section that has Buy buttons.

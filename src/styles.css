@@ -76,8 +76,8 @@
   --destructive:       oklch(0.52 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
   --gain:              oklch(0.83 0.18 160);   /* same teal for positive numbers */
-  --border:            oklch(0.24 0.05 240);   /* subtle navy border */
-  --input:             oklch(0.24 0.05 240);
+  --border:            #2B4259;   /* visible on --card too */
+  --input:             #2B4259;
   --ring:              oklch(0.83 0.18 160);
 
   /* Gradient — teal, used by bg-gold / text-gold / shadow-gold utilities */
