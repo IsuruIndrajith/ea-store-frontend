@@ -307,7 +307,7 @@ const FOOTER_COLUMNS: [string, [string, string][]][] = [
 
 export function SiteFooter() {
   return (
-    <footer className="theme-dark mt-24 border-t border-border/40 bg-background text-foreground">
+    <footer className="theme-dark border-t border-border/40 bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-10">
         <div className="mb-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>

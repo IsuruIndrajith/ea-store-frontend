@@ -35,15 +35,23 @@ export function ToolLink({ slug, children }: { slug: string; children: ReactNode
   );
 }
 
+export function Price({ tool, className = "" }: { tool: HomeTool; className?: string }) {
+  return (
+    <p className="leading-tight">
+      <span className={cn("font-display text-xl font-semibold", className)}>
+        {money(tool.salePrice)}
+      </span>
+      {tool.price > tool.salePrice && (
+        <s className="ml-1.5 text-sm text-muted-foreground">{money(tool.price)}</s>
+      )}
+    </p>
+  );
+}
+
 export function PriceAndBuy({ tool, className = "" }: { tool: HomeTool; className?: string }) {
   return (
     <div className={`flex items-center justify-between gap-4 ${className}`}>
-      <p className="leading-tight">
-        <span className="font-display text-xl font-semibold">{money(tool.salePrice)}</span>
-        {tool.price > tool.salePrice && (
-          <s className="ml-1.5 text-sm text-muted-foreground">{money(tool.price)}</s>
-        )}
-      </p>
+      <Price tool={tool} />
       <BuyButton
         buyUrl={tool.buyUrl}
         eaName={tool.name}

@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import {
   type Product,
   type Category,
@@ -374,6 +374,14 @@ export const signalRankingsQuery = (sort: SignalSort = "score") =>
     queryFn: () =>
       apiRequest<{ data: SignalRow[] }>(`/signal-rankings?sort=${sort}`).then((r) => r.data),
   });
+/**
+ * The ranking as an extra: null when it fails or is slow, so the page around it still works.
+ * Call it after the data the page needs, never next to it: a busy API would time out both.
+ */
+export const optionalRankings = (queryClient: QueryClient): Promise<SignalRow[] | null> =>
+  withCap(
+    queryClient.ensureQueryData({ ...signalRankingsQuery(), retry: false, staleTime: 60_000 }),
+  );
 export const signalDetailQuery = (slug: string) =>
   queryOptions({
     queryKey: ["signal-rankings", "detail", slug],

@@ -1,9 +1,10 @@
 import { pageHead } from "@/lib/seo";
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { productsQuery, categoriesQuery } from "@/lib/api";
-import { ProductCard } from "@/components/ProductCard";
-import { RiskWarning } from "@/components/RiskWarning";
+import { ListingPage } from "@/components/ListingPage";
+import { ListingError } from "@/components/ListingView";
+import { btnPrimary, MessagePage } from "@/components/PageParts";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: async ({ context, params }) => {
@@ -22,23 +23,23 @@ export const Route = createFileRoute("/category/$slug")({
     }),
   component: CategoryPage,
   notFoundComponent: () => (
-    <div className="py-24 text-center">Category not found. <Link to="/tools" className="text-primary">Go to shop</Link></div>
+    <MessagePage heading="Category not found" text="The link may be old, or the category has been renamed.">
+      <Link to="/tools" className={btnPrimary}>
+        See all tools
+      </Link>
+    </MessagePage>
   ),
-  errorComponent: ({ error }) => <div className="py-24 text-center">{error instanceof Error ? error.message : String(error)}</div>,
+  errorComponent: ({ error }) => <ListingError error={error as Error} />,
 });
 
 function CategoryPage() {
   const cat = Route.useLoaderData();
   const { data: products } = useSuspenseQuery(productsQuery());
-  const list = products.filter((p) => p.categories.includes(cat.slug));
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
-      <p className="text-sm text-muted-foreground">Category</p>
-      <h1 className="text-4xl font-bold">{cat.name}</h1>
-      <RiskWarning className="mt-8" />
-      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((p) => <ProductCard key={p.id} p={p} />)}
-      </div>
-    </div>
+    <ListingPage
+      heading={cat.name}
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: cat.name }]}
+      products={products.filter((p) => p.categories.includes(cat.slug))}
+    />
   );
 }

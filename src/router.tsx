@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { ErrorComponent } from "./routes/__root";
 import { ApiError } from "./lib/api";
 
 export const shouldRetry = (count: number, error: unknown, ssr = typeof window === "undefined") =>
@@ -18,6 +19,7 @@ export const getRouter = () => {
   });
 
   const router = createRouter({
+    defaultErrorComponent: ErrorComponent,
     routeTree,
     context: { queryClient },
     scrollRestoration: true,

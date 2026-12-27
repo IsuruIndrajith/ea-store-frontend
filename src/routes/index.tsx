@@ -7,6 +7,7 @@ import { signalRankingsQuery } from "@/lib/api";
 import { homeGuidesQuery, homeToolsQuery } from "@/lib/home";
 import { BEST_SELLING_SLUGS } from "@/config/home";
 import { BRAND } from "@/config/brand";
+import { ClosingBand, linkCls, mintButton } from "@/components/PageParts";
 import { OfferCard } from "@/components/OfferCard";
 import { focusRing } from "@/components/home/focus";
 import { HomeRanking } from "@/components/home/HomeRanking";
@@ -19,25 +20,6 @@ import {
   LowDrawdown,
   ScoreExplained,
 } from "@/components/home/ToolSections";
-
-function HomeError({ error }: { error: Error }) {
-  return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-      <p className="text-4xl">⚠</p>
-      <h2 className="text-xl font-bold">Store backend not reachable</h2>
-      <p className="text-sm text-muted-foreground">
-        Make sure the Store backend is running on port 9000, then refresh.
-      </p>
-      <p className="font-mono text-xs text-muted-foreground/60">{error.message}</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-      >
-        Refresh
-      </button>
-    </div>
-  );
-}
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -58,7 +40,6 @@ export const Route = createFileRoute("/")({
     // Returned so the browser starts with the server's data; without it the page blanks and refetches.
     return { tools, rankings: queryClient.getQueryData(signalRankingsQuery().queryKey) };
   },
-  errorComponent: ({ error }) => <HomeError error={error as Error} />,
   component: Index,
 });
 
@@ -90,8 +71,6 @@ const faqs = [
     "It is not strictly required, but most EA vendors recommend one. A VPS keeps the EA running when your computer is off or your connection drops.",
   ],
 ];
-
-const linkCls = `font-medium text-primary underline underline-offset-4 ${focusRing}`;
 
 function Index() {
   const initial = Route.useLoaderData();
@@ -228,20 +207,11 @@ function Index() {
         </div>
       </section>
 
-      {/* Cancels the footer's top margin so the band sits on the footer. */}
-      <section className="-mb-24 bg-mint py-[clamp(3.5rem,6.6vw,5.5rem)] text-mint-foreground">
-        <div className={`${wrapCls} flex flex-wrap items-center justify-between gap-x-12 gap-y-7`}>
-          <h2 className="flex-[1_1_min(520px,100%)] text-balance font-display text-[clamp(2.6rem,6.2vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.042em]">
-            Start at the top, then compare
-          </h2>
-          <a
-            href={ranked.length > 0 ? "#ranking" : "/tools"}
-            className="inline-flex min-h-14 items-center rounded-lg bg-mint-foreground px-7 text-[17px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-mint"
-          >
-            {ranked.length > 0 ? "See the ranking" : "Browse all tools"}
-          </a>
-        </div>
-      </section>
+      <ClosingBand title="Start at the top, then compare">
+        <a href={ranked.length > 0 ? "#ranking" : "/tools"} className={mintButton}>
+          {ranked.length > 0 ? "See the ranking" : "Browse all tools"}
+        </a>
+      </ClosingBand>
     </>
   );
 }

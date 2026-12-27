@@ -1,10 +1,32 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ExternalLink, ArrowLeft, BookOpen } from "lucide-react";
+import { Plus } from "lucide-react";
 import { articleLd, breadcrumbLd, faqLd, pageHead, pickH1 } from "@/lib/seo";
-import { setReviewQuery, productQuery, imgUrl, type SetReview } from "@/lib/api";
+import { setReviewQuery, productQuery, imgUrl, money } from "@/lib/api";
+import { toHomeTool } from "@/lib/home";
+import { guideInputs, knownFacts, type GuideInput } from "@/lib/mdTable";
+import { trackBuyClick } from "@/lib/trackBuyClick";
+import { BuyButton } from "@/components/BuyButton";
+import { ListingError } from "@/components/ListingView";
+import {
+  btnPlain,
+  btnPrimary,
+  ClosingBand,
+  DeepBand,
+  endCls,
+  FactTable,
+  FaqList,
+  leadCls,
+  MessagePage,
+  mintButton,
+  PageHero,
+  splitCls,
+} from "@/components/PageParts";
+import { RiskWarning } from "@/components/RiskWarning";
+import { focusRing } from "@/components/home/focus";
+import { ChoiceButtons, h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
 
 const plain = (md?: string | null) =>
   md?.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>~|-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) || undefined;
@@ -17,10 +39,10 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
   loader: async ({ context, params, deps }) => {
     const sr = await context.queryClient.ensureQueryData(setReviewQuery(params.slug, deps.previewToken));
     if (!sr) throw notFound();
-    if (sr.product_slug) {
-      await context.queryClient.ensureQueryData(productQuery(sr.product_slug)).catch(() => null);
-    }
-    return sr;
+    const product = sr.product_slug
+      ? await context.queryClient.ensureQueryData(productQuery(sr.product_slug)).catch(() => null)
+      : null;
+    return { ...sr, product: product && toHomeTool(product) };
   },
   head: ({ loaderData: sr, match }) => {
     if (!sr) return {};
@@ -44,11 +66,16 @@ export const Route = createFileRoute("/setting-reviews/$slug")({
   },
   component: SettingReviewPage,
   notFoundComponent: () => (
-    <div className="py-24 text-center">
-      Setting review not found.{" "}
-      <Link to="/setting-reviews" className="text-primary">Back to Setting Reviews</Link>
-    </div>
+    <MessagePage
+      heading="Setting review not found"
+      text="The link may be old, or the guide has not been published yet."
+    >
+      <Link to="/setting-reviews" className={btnPrimary}>
+        See all guides
+      </Link>
+    </MessagePage>
   ),
+  errorComponent: ({ error }) => <ListingError error={error as Error} />,
 });
 
 // ─── Markdown renderer ────────────────────────────────────────────────────────
@@ -72,10 +99,10 @@ export function MD({ md, className, keepLevels }: { md: string; className?: stri
             <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:opacity-80">{children}</a>
           ),
           img: ({ src, alt }) => (
-            <figure className="my-4">
+            <span className="my-4 block">
               <a href={imgUrl(src)} target="_blank" rel="noopener noreferrer" className="block"><img src={imgUrl(src)} alt={alt ?? ""} loading="lazy" className="w-full h-auto object-contain rounded-xl border" /></a>
-              {alt && <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">{alt}</figcaption>}
-            </figure>
+              {alt && <span className="mt-1.5 block text-center text-xs text-muted-foreground">{alt}</span>}
+            </span>
           ),
           table: ({ children }) => (
             <div className="overflow-x-auto">
@@ -99,60 +126,28 @@ export function MD({ md, className, keepLevels }: { md: string; className?: stri
   );
 }
 
-// ─── FAQ accordion ────────────────────────────────────────────────────────────
-
-function FaqList({ faqs }: { faqs: Array<{ question: string; answer: string }> }) {
-  const [open, setOpen] = useState<number | null>(null);
-  if (!faqs.length) return null;
-  return (
-    <div className="mt-6 space-y-2">
-      <h2 className="text-xl font-bold text-foreground mb-4">Frequently Asked Questions</h2>
-      {faqs.map((faq, i) => (
-        <div key={i} className="border rounded-lg overflow-hidden">
-          <button
-            className="w-full text-left px-4 py-3 font-medium text-sm flex justify-between items-center hover:bg-muted/50"
-            onClick={() => setOpen(open === i ? null : i)}
-          >
-            {faq.question}
-            <span className="ml-2 text-muted-foreground">{open === i ? "−" : "+"}</span>
-          </button>
-          {open === i && (
-            <div className="px-4 pb-4 text-sm text-foreground/80 leading-relaxed border-t pt-3">
-              {faq.answer}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ─── Set Files ────────────────────────────────────────────────────────────────
 
 function SetFiles({ files }: { files: Array<{ name: string; body_md?: string }> }) {
-  const [open, setOpen] = useState<number | null>(0);
-  if (!files.length) return null;
   return (
-    <div className="space-y-3">
-      <h2 className="text-xl font-bold text-foreground mb-4">Set Files</h2>
+    <div className="flex flex-col gap-2.5">
       {files.map((f, i) => (
-        <div key={i} className="border rounded-xl overflow-hidden">
-          <button
-            className="w-full text-left px-5 py-4 font-semibold text-sm flex justify-between items-center hover:bg-muted/30"
-            onClick={() => setOpen(open === i ? null : i)}
+        <details key={i} open={i === 0} className="group rounded-xl bg-card">
+          <summary
+            className={`flex cursor-pointer list-none items-center justify-between gap-5 rounded-xl px-5 py-4 text-lg font-semibold [overflow-wrap:anywhere] [&::-webkit-details-marker]:hidden ${focusRing}`}
           >
-            <span className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" />
-              {f.name}
-            </span>
-            <span className="text-muted-foreground">{open === i ? "−" : "+"}</span>
-          </button>
-          {open === i && f.body_md && (
-            <div className="px-5 pb-5 border-t pt-4">
+            {f.name}
+            <Plus
+              aria-hidden="true"
+              className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45"
+            />
+          </summary>
+          {f.body_md && (
+            <div className="px-5 pb-5">
               <MD md={f.body_md} className="space-y-3" />
             </div>
           )}
-        </div>
+        </details>
       ))}
     </div>
   );
@@ -175,7 +170,7 @@ export function SetImageGallery({ images, title }: { images: { url: string; alt_
   if (!images.length) return null;
   return (
     <div className="space-y-4" data-testid="set-image-gallery">
-      <h2 className="text-xl font-bold text-foreground">Set File Screenshots</h2>
+      <h2 className={h2Cls}>Set File Screenshots</h2>
       {images.map((im) => (
         <a key={im.url} href={im.url} target="_blank" rel="noopener noreferrer" className="block">
           <img src={im.url} alt={im.alt_text || `${title} set file screenshot`} loading="lazy" className="w-full h-auto object-contain rounded-xl border" />
@@ -185,157 +180,264 @@ export function SetImageGallery({ images, title }: { images: { url: string; alt_
   );
 }
 
-// ─── Load steps ───────────────────────────────────────────────────────────────
+// ─── Inputs ───────────────────────────────────────────────────────────────────
 
-function LoadSteps({ steps }: { steps: Array<{ platform: string; steps: string }> }) {
-  if (!steps.length) return null;
+const VIEWS = ["All inputs", "Only lot size, stops and risk"] as const;
+
+function Inputs({ inputs }: { inputs: GuideInput[] }) {
+  const [view, setView] = useState<(typeof VIEWS)[number]>("All inputs");
+  const shown = view === "All inputs" ? inputs : inputs.filter((p) => p.risk);
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-bold text-foreground">How to Load the Set File</h2>
-      {steps.map((s, i) => (
-        <div key={i}>
-          <p className="font-semibold text-sm text-primary mb-3">{s.platform}</p>
-          <MD md={s.steps} className="space-y-3" />
-        </div>
-      ))}
-    </div>
+    <section id="inputs" className={`${wrapCls} ${sectionCls}`} data-testid="guide-inputs">
+      <h2 className={h2Cls}>Every input, explained</h2>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
+        <ChoiceButtons
+          label="Choose which inputs to show"
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+        />
+        <p className="inline-flex items-center gap-2 text-[15px] text-muted-foreground">
+          <span className="size-3.5 rounded-[3px] bg-loss" />
+          Sets lot size, stops or risk
+        </p>
+      </div>
+      <ul className="mt-5 rounded-2xl bg-card px-4 py-1.5 lg:px-7">
+        {shown.map((p) => (
+          <li
+            key={p.name}
+            data-testid="guide-input"
+            className="grid gap-x-7 gap-y-1 border-b py-4 last:border-b-0 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,2.4fr)] lg:items-center"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              {p.risk && (
+                <span
+                  role="img"
+                  aria-label="Sets lot size, stops or risk"
+                  className="size-3.5 shrink-0 rounded-[3px] bg-loss"
+                />
+              )}
+              <code className="min-w-0 text-base [overflow-wrap:anywhere]">{p.name}</code>
+            </span>
+            <strong
+              className={`min-w-0 font-display font-semibold leading-tight [overflow-wrap:anywhere] ${p.value.length > 12 ? "text-lg" : "text-2xl"}`}
+            >
+              {p.value}
+            </strong>
+            <span className="text-pretty text-muted-foreground">{p.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
+function Split({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={`${wrapCls} ${sectionCls}`}>
+      <div className={splitCls}>
+        <h2 className={h2Cls}>{title}</h2>
+        <div>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+/** Large step numbers that keep counting when a picture splits the list. */
+const stepsCls =
+  "[counter-reset:step] [&_ol]:ml-0 [&_ol]:list-none [&_ol]:space-y-5 [&_ol>li]:relative [&_ol>li]:min-h-11 [&_ol>li]:pl-14 [&_ol>li]:text-[17px] [&_ol>li]:[counter-increment:step] [&_ol>li]:before:absolute [&_ol>li]:before:left-0 [&_ol>li]:before:top-0 [&_ol>li]:before:font-display [&_ol>li]:before:text-[42px] [&_ol>li]:before:font-bold [&_ol>li]:before:leading-none [&_ol>li]:before:text-primary [&_ol>li]:before:content-[counter(step)]";
+
 function SettingReviewPage() {
-  const sr = Route.useLoaderData() as SetReview;
+  const sr = Route.useLoaderData();
   const ct = sr.content ?? {};
+  const tool = sr.product;
+  const heading = pickH1(sr.meta_title, sr.h1) ?? "Setting review";
+  const needs = knownFacts(ct.requirements_table);
+  const inputs = guideInputs(ct.detailed_parameter_analysis);
+  const images = mergeSetImages(ct);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-        <Link to="/setting-reviews" className="hover:text-primary flex items-center gap-1.5">
-          <ArrowLeft className="h-4 w-4" />
-          Setting Reviews
-        </Link>
-        {sr.product_slug && (
-          <>
-            <span>/</span>
+    <>
+      <PageHero
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Setting Reviews", href: "/setting-reviews" },
+          { label: tool?.name ?? heading },
+        ]}
+        heading={heading}
+        intro={sr.meta_description}
+        aside={
+          sr.thumbnail_url && (
+            <img
+              src={sr.thumbnail_url}
+              alt={sr.h1 ?? ""}
+              className="w-full max-w-[460px] flex-[1_1_320px] self-center rounded-3xl"
+            />
+          )
+        }
+      >
+        <div className="mt-6 flex flex-wrap gap-3.5">
+          {inputs.length > 0 && (
+            <a href="#inputs" className={btnPrimary}>
+              Go to the inputs
+            </a>
+          )}
+          {sr.product_slug && (
             <Link
               to="/product/$slug"
               params={{ slug: sr.product_slug }}
-              search={{}}
-              className="hover:text-primary"
+              search={{ preview_token: undefined }}
+              className={btnPlain}
             >
               Product page
             </Link>
-          </>
-        )}
-      </div>
-
-      {/* Hero image */}
-      {sr.thumbnail_url && (
-        <div className="mb-8 overflow-hidden rounded-2xl border">
-          <img src={sr.thumbnail_url} alt={sr.h1 ?? ""} className="w-full object-cover max-h-[400px]" />
+          )}
         </div>
+      </PageHero>
+
+      {ct.seo_introduction && (
+        <section className={`${wrapCls} pt-[clamp(3rem,5vw,4.5rem)]`}>
+          <MD
+            md={ct.seo_introduction}
+            className="max-w-[46rem] space-y-4 [&_p]:text-lg [&_p]:leading-8"
+            keepLevels
+          />
+        </section>
       )}
 
-      <h1 className="text-4xl font-bold leading-tight mb-4">{pickH1(sr.meta_title, sr.h1)}</h1>
-
-      {sr.focus_keyword && (
-        <span className="inline-block rounded-full bg-primary/10 text-primary text-xs font-semibold px-3 py-1 mb-6">
-          {sr.focus_keyword}
-        </span>
+      {needs.length > 0 && (
+        <Split title="What it needs">
+          <FactTable rows={needs} />
+        </Split>
       )}
 
-      {/* Content sections */}
-      <div className="space-y-12 mt-8">
+      {inputs.length > 0 && <Inputs inputs={inputs} />}
 
-        {ct.seo_introduction && (
-          <section>
-            <MD md={ct.seo_introduction} className="space-y-4" keepLevels />
-          </section>
-        )}
+      {!!ct.set_files?.length && (
+        <Split title="Set files">
+          <SetFiles files={ct.set_files} />
+        </Split>
+      )}
 
-        {!!ct.set_files?.length && (
-          <section>
-            <SetFiles files={ct.set_files} />
-          </section>
-        )}
+      {typeof ct.set_comparison_table === "string" && ct.set_comparison_table.trim() && (
+        <Split title="Set files compared">
+          <MD md={ct.set_comparison_table} />
+        </Split>
+      )}
 
-        <SetImageGallery images={mergeSetImages(ct)} title={sr.h1 ?? "Set review"} />
-
-        {ct.customization_guidance && (
-          <section>
-            <h2 className="text-2xl font-bold text-foreground mb-4">Customization Guidance</h2>
-            <MD md={ct.customization_guidance} className="space-y-4" />
-          </section>
-        )}
-
-        {ct.customization_cautions && (
-          <section>
-            <h2 className="text-2xl font-bold text-foreground mb-4">Cautions</h2>
-            <MD md={ct.customization_cautions} className="space-y-4" />
-          </section>
-        )}
-
-        {ct.config_strengths_limitations && (
-          <section>
-            <h2 className="text-2xl font-bold text-foreground mb-4">Strengths &amp; Limitations</h2>
-            <MD md={ct.config_strengths_limitations} className="space-y-4" />
-          </section>
-        )}
-
-        {ct.who_should_use && (
-          <section>
-            <h2 className="text-2xl font-bold text-foreground mb-4">Who Should Use This</h2>
-            {typeof ct.who_should_use === "string"
-              ? <MD md={ct.who_should_use} className="space-y-4" />
-              : <ul className="list-disc list-outside ml-5 space-y-2">{(ct.who_should_use as string[]).map((s, i) => <li key={i} className="text-base text-foreground/90">{s}</li>)}</ul>
-            }
-          </section>
-        )}
-
-        {!!ct.load_set_steps?.length && (
-          <section>
-            <LoadSteps steps={ct.load_set_steps} />
-          </section>
-        )}
-
-        {ct.final_verdict && (
-          <section className="rounded-2xl border bg-card p-6">
-            <h2 className="text-2xl font-bold text-foreground mb-4">Final Verdict</h2>
-            <MD md={ct.final_verdict} className="space-y-4" />
-          </section>
-        )}
-
-        {!!ct.faqs?.length && <FaqList faqs={ct.faqs} />}
-
-        {ct.risk_disclaimer && (
-          <p className="text-xs text-muted-foreground border-t pt-4">
-            {ct.risk_disclaimer}
-          </p>
-        )}
-
-      </div>
-
-      {/* CTA back to product */}
-      {sr.product_slug && (
-        <div className="mt-16 rounded-2xl border bg-card p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold text-foreground">Ready to get the EA?</p>
-            <p className="text-sm text-muted-foreground mt-1">View full details, pricing and purchase options.</p>
+      {images.length > 0 && (
+        <div className={`${wrapCls} ${sectionCls}`}>
+          <div className="max-w-4xl">
+            <SetImageGallery images={images} title={sr.h1 ?? "Set review"} />
           </div>
-          <Link
-            to="/product/$slug"
-            params={{ slug: sr.product_slug }}
-            search={{}}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 whitespace-nowrap"
-          >
-            View Product <ExternalLink className="h-4 w-4" />
-          </Link>
         </div>
       )}
 
-    </div>
+      {ct.customization_guidance && (
+        <Split title="Customization guidance">
+          <MD md={ct.customization_guidance} className="space-y-4" />
+        </Split>
+      )}
+
+      {!!ct.load_set_steps?.length && (
+        <Split title="How to load the set file">
+          <div className="space-y-10">
+            {ct.load_set_steps.map((s, i) => (
+              <div key={i}>
+                {ct.load_set_steps!.length > 1 && (
+                  <p className="mb-3 text-lg font-semibold">{s.platform}</p>
+                )}
+                <MD md={s.steps} className={`space-y-4 ${stepsCls}`} />
+              </div>
+            ))}
+          </div>
+        </Split>
+      )}
+
+      {ct.customization_cautions && (
+        <DeepBand>
+          <div className={splitCls}>
+            <h2 className={h2Cls}>Before you change anything</h2>
+            <MD
+              md={ct.customization_cautions}
+              className="space-y-4 [&_li]:text-lg [&_li]:marker:text-primary"
+            />
+          </div>
+        </DeepBand>
+      )}
+
+      {ct.config_strengths_limitations && (
+        <Split title="Strengths and limits">
+          <MD md={ct.config_strengths_limitations} className="space-y-4" />
+        </Split>
+      )}
+
+      {ct.who_should_use && (
+        <Split title="Who should use this">
+          {typeof ct.who_should_use === "string" ? (
+            <MD md={ct.who_should_use} className="space-y-4" />
+          ) : (
+            <ul className="ml-5 list-disc space-y-2">
+              {(ct.who_should_use as string[]).map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ul>
+          )}
+        </Split>
+      )}
+
+      {ct.final_verdict && (
+        <Split title="Our verdict">
+          <MD
+            md={ct.final_verdict}
+            className="space-y-4 [&_p]:text-[clamp(1.15rem,1.7vw,1.4rem)] [&_p]:leading-normal"
+          />
+        </Split>
+      )}
+
+      {!!ct.faqs?.length && (
+        <section className={`${wrapCls} ${sectionCls}`}>
+          <FaqList faqs={ct.faqs} level={2} />
+        </section>
+      )}
+
+      {ct.risk_disclaimer && (
+        <div className={`${wrapCls} ${sectionCls}`}>
+          <MD md={ct.risk_disclaimer} className="max-w-[46rem] [&_p]:text-sm [&_p]:leading-6" />
+        </div>
+      )}
+
+      <div className={endCls} />
+      {tool?.buyUrl ? (
+        <ClosingBand
+          title="Don't have the EA yet?"
+          note={<RiskWarning className="mt-4 max-w-[46em] text-mint-foreground" />}
+        >
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <p className="font-display text-4xl font-semibold leading-none">
+              {money(tool.salePrice)}{" "}
+              {tool.price > tool.salePrice && (
+                <s className="font-sans text-base font-normal">{money(tool.price)}</s>
+              )}
+            </p>
+            <BuyButton
+              buyUrl={tool.buyUrl}
+              eaName={tool.name}
+              variant="onMint"
+              className="min-w-[180px]"
+              onBeforeNavigate={() => trackBuyClick(tool.slug, "listing_card")}
+            />
+          </div>
+        </ClosingBand>
+      ) : (
+        <ClosingBand title="Read another guide">
+          <Link to="/setting-reviews" className={mintButton}>
+            See all guides
+          </Link>
+        </ClosingBand>
+      )}
+    </>
   );
 }

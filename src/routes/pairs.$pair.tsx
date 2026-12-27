@@ -1,9 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { currencyPairsQuery, productsPageQuery } from "@/lib/api";
+import { currencyPairsQuery, optionalRankings, productsPageQuery } from "@/lib/api";
 import {
   ListingView,
   ListingPending,
   ListingError,
+  SiblingChips,
   parsePage,
   pageOutOfRange,
 } from "@/components/ListingView";
@@ -20,7 +21,16 @@ export const Route = createFileRoute("/pairs/$pair")({
       productsPageQuery({ currency_pair: pair.slug, page: deps.page }),
     );
     if (pageOutOfRange(data, deps.page)) throw notFound();
-    return { pair, data, page: deps.page };
+    const rankings = await optionalRankings(context.queryClient);
+    return {
+      pair,
+      data,
+      rankings,
+      page: deps.page,
+      siblings: pairs
+        .filter((p) => p.product_count > 0 || p.slug === pair.slug)
+        .map((p) => ({ label: p.symbol, href: `/pairs/${p.slug}` })),
+    };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
@@ -40,14 +50,16 @@ export const Route = createFileRoute("/pairs/$pair")({
 });
 
 function PairPage() {
-  const { pair, data } = Route.useLoaderData();
+  const { pair, data, rankings, siblings } = Route.useLoaderData();
   const base = `/pairs/${pair.slug}`;
   return (
     <ListingView
       heading={pair.heading ?? pair.symbol}
-      intro={pair.intro}
+      intro={pair.intro ?? `Trading tools that list ${pair.symbol} as a supported pair.`}
       breadcrumbs={[{ label: "Home", href: "/" }, { label: "Currency Pairs" }, { label: pair.symbol }]}
       data={data}
+      rankings={rankings}
+      heroExtra={<SiblingChips label="Currency pairs" items={siblings} current={base} />}
       buildHref={(n) => (n > 1 ? `${base}?page=${n}` : base)}
     />
   );

@@ -1,9 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { eaCategoriesQuery, productsPageQuery } from "@/lib/api";
+import { eaCategoriesQuery, optionalRankings, productsPageQuery } from "@/lib/api";
 import {
   ListingView,
   ListingPending,
   ListingError,
+  SiblingChips,
   parsePage,
   pageOutOfRange,
 } from "@/components/ListingView";
@@ -33,7 +34,17 @@ export const Route = createFileRoute("/$")({
       productsPageQuery({ ea_category: cat.slug, page: deps.page }),
     );
     if (pageOutOfRange(data, deps.page)) throw notFound();
-    return { cat, parent, data, page: deps.page };
+    const rankings = await optionalRankings(context.queryClient);
+    return {
+      cat,
+      parent,
+      data,
+      rankings,
+      page: deps.page,
+      siblings: cats
+        .filter((c) => parent && c.parent_slug === parent.slug)
+        .map((c) => ({ label: c.name, href: `/${c.path}` })),
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -53,7 +64,7 @@ export const Route = createFileRoute("/$")({
 });
 
 function CategoryListing() {
-  const { cat, parent, data } = Route.useLoaderData();
+  const { cat, parent, data, rankings, siblings } = Route.useLoaderData();
   const base = `/${cat.path}`;
   return (
     <ListingView
@@ -65,6 +76,10 @@ function CategoryListing() {
         { label: cat.name },
       ]}
       data={data}
+      rankings={rankings}
+      heroExtra={
+        <SiblingChips label={parent?.name ?? cat.name} items={siblings} current={base} />
+      }
       buildHref={(n) => (n > 1 ? `${base}?page=${n}` : base)}
     />
   );

@@ -1,46 +1,16 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { barScale, DropGainBars, DropGainLegend } from "@/components/PageParts";
 import { RiskWarning } from "@/components/RiskWarning";
-import { RANK_SORTS, shortPct, sortRanked, type RankedTool, type RankSort } from "@/lib/home";
+import { RANK_SORTS, sortRanked, type RankedTool, type RankSort } from "@/lib/home";
+import { shortDate } from "@/lib/format";
 import { focusRing } from "./focus";
 import { Art, ChoiceButtons, h2Cls, PriceAndBuy, sectionCls, ToolLink, wrapCls } from "./shared";
-
-function Bars({ r, max }: { r: RankedTool; max: number }) {
-  // 60% leaves room for the number next to the longest bar.
-  const width = (v: number | null) => `${(Math.max(0, v ?? 0) / max) * 60}%`;
-  const drop = shortPct(r.max_drawdown_pct);
-  const gain = shortPct(r.monthly_gain_pct);
-  return (
-    <div
-      role="img"
-      aria-label={`Largest drop ${drop}. Average gain per month ${gain}.`}
-      className="grid flex-[1.3_1_min(330px,100%)] grid-cols-2 gap-1 text-[17px] font-semibold leading-none"
-    >
-      <div className="flex items-center justify-end gap-2.5">
-        <span>{drop}</span>
-        <span
-          className="h-[30px] shrink-0 rounded-l-[5px] bg-loss"
-          style={{ width: width(r.max_drawdown_pct) }}
-        />
-      </div>
-      <div className="flex items-center gap-2.5">
-        <span
-          className="h-[30px] shrink-0 rounded-r-[5px] bg-primary"
-          style={{ width: width(r.monthly_gain_pct) }}
-        />
-        <span>{gain}</span>
-      </div>
-    </div>
-  );
-}
 
 export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
   const [sort, setSort] = useState<RankSort>("Score");
   if (ranked.length === 0) return null;
-  const max = Math.max(
-    1,
-    ...ranked.flatMap((r) => [r.max_drawdown_pct ?? 0, r.monthly_gain_pct ?? 0]),
-  );
+  const max = barScale(ranked);
   const updated = ranked
     .map((r) => r.stats_updated_at)
     .filter((d): d is string => d != null)
@@ -58,16 +28,7 @@ export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
             value={sort}
             onChange={setSort}
           />
-          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <span className="size-3.5 rounded-[3px] bg-loss" />
-              Largest drop
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="size-3.5 rounded-[3px] bg-primary" />
-              Average gain per month
-            </span>
-          </p>
+          <DropGainLegend />
         </div>
         <RiskWarning className="mt-5" />
         <ol className="mt-4 flex flex-col gap-2.5">
@@ -96,7 +57,7 @@ export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
                   </p>
                 </div>
               </div>
-              <Bars r={r} max={max} />
+              <DropGainBars r={r} max={max} className="flex-[1.3_1_min(330px,100%)]" />
               {r.tool && <PriceAndBuy tool={r.tool} className="flex-[1_1_230px]" />}
             </li>
           ))}
@@ -109,9 +70,7 @@ export function HomeRanking({ ranked }: { ranked: RankedTool[] }) {
         )}
         <p className="mt-3 text-sm text-muted-foreground">
           Source: MQL5 signal data
-          {updated &&
-            `, updated ${new Date(updated).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`}
-          . Both bars use the same scale.{" "}
+          {updated && `, updated ${shortDate(updated)}`}. Both bars use the same scale.{" "}
           <Link
             to="/live-signal-ea"
             search={{ sort: undefined }}

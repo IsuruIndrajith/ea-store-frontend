@@ -9,7 +9,7 @@ const INTRO = `How ${BRAND.siteName} collects, uses and protects your personal d
 export const Route = createFileRoute("/privacy-policy")({
   head: () => pageHead({ title: "Privacy Policy", description: INTRO, path: "/privacy-policy" }),
   component: () => (
-    <InfoPage heading="Privacy Policy" intro={INTRO} updated>
+    <InfoPage path="/privacy-policy" heading="Privacy Policy" intro={INTRO}>
       <h2>1. Who we are</h2>
       <p>
         {BRAND.siteName} ("we", "us", "our") is operated by {C.company}. We are the data controller
