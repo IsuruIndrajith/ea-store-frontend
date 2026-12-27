@@ -32,7 +32,7 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 |---|---|---|---|
 | `buyUrl` | `string \| null` | — | `null` renders unavailable state |
 | `eaName` | `string` | — | Used in `aria-label` |
-| `variant` | `"primary" \| "compact" \| "sticky"` | `"primary"` | Controls size and layout |
+| `variant` | `"primary" \| "large" \| "compact" \| "soft" \| "sticky" \| "onMint"` | `"primary"` | Controls size and layout |
 | `className` | `string?` | — | Applied to wrapper |
 | `onBeforeNavigate` | `() => void` | — | Fire-and-forget tracking hook |
 
@@ -41,7 +41,10 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 | Variant | Usage | Layout |
 |---|---|---|
 | `primary` | Product page hero summary box | Full-width, label + risk line below |
-| `compact` | `ProductCard` listing | Single line "Buy now →", no disclosure |
+| `large` | Offer and live-result heads | Large button; the caller places `RiskWarning` |
+| `compact` | Rows with one main action | Small filled button; `RiskWarning` sits above the list |
+| `soft` | `ProductCard` grid | Small quiet button; `RiskWarning` sits above the grid |
+| `onMint` | Closing band | Dark button on `--mint`; `RiskWarning` in the band |
 | `sticky` | `BuyButtonSticky` mobile bar | Full-width, two-line label, `rounded-lg` |
 
 ### Tokens used
@@ -232,7 +235,7 @@ All ForexEA360 references have been replaced with Top10EA across all source file
 Brand constants are now centralised in `src/config/brand.ts` (`BRAND.name`, `BRAND.tagline`, `BRAND.domain`, `BRAND.copyright`).
 Header and footer logos use `<img src="/brand/top10ea.com_logo_light-removebg-preview.png" alt="Top10EA">` from `public/brand/`.
 
-### HIGH — Duplicate `FaqList` component
+### ~~HIGH — Duplicate `FaqList` component~~ RESOLVED (2026-12-28, `PageParts.tsx`)
 `FaqList` is defined identically (same props, same markup) in three files:
 - `src/routes/index.tsx:146–156` (static page-level FAQ)
 - `src/routes/product.$slug.tsx:69–93`
@@ -379,7 +382,7 @@ Listed by impact on correctness, trust, and maintainability:
 ### ~~Priority 1 — Rebrand: remove all ForexEA360 references~~ DONE (2026-11-30)
 `src/config/brand.ts` created. All ForexEA360 strings replaced. Header/footer wordmark uses brand PNG. Zero grep hits in `src/`.
 
-### Priority 2 — Extract shared `FaqList` and `MarkdownRenderer` components
+### Priority 2 — Extract shared `FaqList` (DONE 2026-12-28) and `MarkdownRenderer` components
 Move the two duplicated components into `src/components/FaqList.tsx` and `src/components/MarkdownRenderer.tsx`. Eliminates three copies of `FaqList` (with their minor spacing drift) and two copies of the ReactMarkdown component map. Any future fix or feature applies once.
 
 ### Priority 3 — Replace arbitrary shadow values with tokens
@@ -450,3 +453,26 @@ Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed
 **Best selling:** hidden until `BEST_SELLING_SLUGS` in `src/config/home.ts` holds the real order from WooCommerce. Never fill it with a guess.
 
 **Trust:** `RiskWarning` sits above the products in every section that has Buy buttons.
+
+---
+
+## 8. All other pages (2026-12-28)
+
+Same tokens and shapes as section 7. Shared parts live in `src/components/PageParts.tsx`: button and chip classes, `Crumbs`, `PageHero`, `ClosingBand`, `DeepBand`, `FaqList`, `FactTable`, `DropGainBars` with `DropGainLegend`, `MessagePage`. Use these before writing new markup.
+
+| Page | Built from |
+|---|---|
+| Shop, categories, pairs | `ListingPage` / `ListingView`, `ProductCard`, `RankedProductRow`, `ProductRow` |
+| Product | `product.$slug.tsx`; the old tabs are now sections on one page |
+| Live ranking and live result | `SignalRankings`, `SignalGrowth` |
+| Setting reviews | `setting-reviews.*`; `lib/mdTable.ts` reads the inputs out of the guide's tables |
+| Bundles and memberships | `OfferLayouts`, `OfferCard`, `PlanSelector` (still switched off by `OFFER_PAGES_ENABLED`) |
+| Legal | `InfoPage` |
+| 404 and errors | `MessagePage`; `defaultErrorComponent` in `router.tsx` covers every route without its own |
+
+**Rules**
+- Largest drop and average gain share one scale (`barScale`). Show the drop first.
+- A tool with no scored signal says so. Never fill the gap with a guess.
+- Error screens use plain words. The technical message goes to the console only.
+- Pictures inside markdown are `<span>` wrappers, because a `<figure>` in a `<p>` breaks hydration.
+- `optionalRankings()` runs after the page's own data and is capped, so a slow ranking never blocks a page.
