@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { SIGNAL_SORTS, type SignalDetail, type SignalRow, type SignalSort } from "@/lib/api";
+import { SCORE_WEIGHTS, SIGNAL_SORTS, type SignalDetail, type SignalRow, type SignalSort } from "@/lib/api";
 import { BuyButton } from "@/components/BuyButton";
 import { RiskWarning } from "@/components/RiskWarning";
 import { AccountPanel, GrowthChart, SignalRadar } from "@/components/SignalGrowth";
@@ -301,14 +301,6 @@ export function RankingsView({
   );
 }
 
-const BREAKDOWN: [keyof NonNullable<SignalDetail["score_breakdown"]>, string, number][] = [
-  ["return_vs_drawdown", "Return vs drawdown", 30],
-  ["drawdown", "Drawdown", 20],
-  ["profit_factor", "Profit factor", 15],
-  ["recovery_factor", "Recovery factor", 15],
-  ["track_record", "Track record", 10],
-  ["consistency", "Consistency", 10],
-];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function Stat({ label, value, cls = "" }: { label: string; value: string; cls?: string }) {
@@ -441,7 +433,7 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
           describes past behaviour only and is not a prediction.
         </p>
         <ul className="space-y-3">
-          {BREAKDOWN.map(([k, label, w]) => {
+          {SCORE_WEIGHTS.map(([k, label, w]) => {
             const v = d.score_breakdown?.[k] ?? null;
             return (
               <li key={k}>

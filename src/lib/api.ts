@@ -358,6 +358,16 @@ export interface SignalDetail extends SignalRow {
   > | null;
 }
 
+/** [key, label, weight in %]; adds up to 100. */
+export const SCORE_WEIGHTS: [keyof NonNullable<SignalDetail["score_breakdown"]>, string, number][] = [
+  ["return_vs_drawdown", "Return vs drawdown", 30],
+  ["drawdown", "Drawdown", 20],
+  ["profit_factor", "Profit factor", 15],
+  ["recovery_factor", "Recovery factor", 15],
+  ["track_record", "Track record", 10],
+  ["consistency", "Consistency", 10],
+];
+
 export const signalRankingsQuery = (sort: SignalSort = "score") =>
   queryOptions({
     queryKey: ["signal-rankings", sort],

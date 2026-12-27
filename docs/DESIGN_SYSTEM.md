@@ -430,3 +430,19 @@ The following components exist in shadcn/ui but are not yet wired into product-f
 **Motion rules:** colour/border transitions only; lifts and glows wrapped in `motion-safe:`; no pulsing, auto-scroll or counters; global `prefers-reduced-motion` rule in `styles.css`.
 
 **Changelog 2026-12-03:** added `components/home/*` (HomeHero, CategoryButtons, EaLogoWidget), global reduced-motion rule, section 6 docs.
+
+---
+
+## 7. Homepage v2 and light theme (2026-12-27)
+
+Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed.
+
+**Themes** (`styles.css`): dark is `:root`, light is the class `light` on `<html>`. `THEME_SCRIPT` (`src/lib/theme.ts`) sets it before the first paint: saved choice (`top10ea-theme`) first, else the device setting. The header button switches it. Use tokens for every colour; use `light:` only when a fixed colour fails contrast on light. `.theme-dark` keeps a block dark inside the light theme (footer, low drawdown). Dark `--background`, `--card`, `--muted-foreground` and related surfaces moved to the v2 palette.
+
+**New tokens:** `--hero`, `--mint` (place 1, closing band), `--step`, `--step-open`, `--loss` (drawdown bars), `--deep` (low drawdown ground).
+
+**Sections** (`components/home/*`): `HomeStairs` (ten steps, open places shown as open), `HomeRanking` (drop and gain on one scale, 4 sorts), `BestSelling`, `LowDrawdown` (measured drawdown only, up to 25%), `LatestTools`, `ScoreExplained` (uses `SCORE_WEIGHTS`), `ToolFinder`.
+
+**Best selling:** hidden until `BEST_SELLING_SLUGS` in `src/config/home.ts` holds the real order from WooCommerce. Never fill it with a guess.
+
+**Trust:** `RiskWarning` sits in every section that has Buy buttons.

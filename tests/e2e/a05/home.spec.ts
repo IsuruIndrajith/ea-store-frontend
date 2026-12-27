@@ -1,5 +1,6 @@
 // A-05 homepage. Run: npx playwright test -c <config> (web :8080, store :9000).
 import { test, expect } from "@playwright/test";
+import { BEST_SELLING_SLUGS } from "../../../src/config/home";
 
 const API = "http://127.0.0.1:9000/api";
 const EVID = "D:/EA_FOREX/Development/Top10EA.com/ea-hub/docs/work/2026-12-homepage-redesign-reviews/evidence";
@@ -12,25 +13,35 @@ test("homepage wiring @1280", async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
 
-  const widget = await page
-    .getByTestId("ea-widget-item")
-    .evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).getAttribute("href")));
-  expect(widget).toEqual((await slugs(request, "per_page=10")).map((s) => `/product/${s}`));
+  const ranking = ((await (await request.get(`${API}/signal-rankings?sort=score`)).json()).data as {
+    product: { slug: string; name: string };
+    max_drawdown_pct: number | null;
+  }[]).slice(0, 10);
+  const rows = page.getByTestId("home-ranking-row").locator("h3");
+  await expect(rows).toHaveText(ranking.map((r) => r.product.name));
+  await expect(page.getByTestId("home-step")).toHaveCount(ranking.length);
 
-  const cards = await page
-    .locator("section", { has: page.getByRole("heading", { name: "Top Expert Advisors" }) })
+  await page.getByRole("button", { name: "Smallest drop" }).click();
+  await expect(rows.first()).toHaveText(
+    [...ranking].sort((x, y) => (x.max_drawdown_pct ?? 999) - (y.max_drawdown_pct ?? 999))[0]!.product.name,
+  );
+
+  const latest = await page
+    .getByTestId("home-latest")
     .locator('a[href^="/product/"]')
-    .evaluateAll((a) => [...new Set(a.map((e) => e.getAttribute("href")))]);
-  expect(cards).toEqual((await slugs(request, "sort=newest&per_page=8")).map((s) => `/product/${s}`));
+    .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  expect(latest).toEqual((await slugs(request, "sort=newest&per_page=4")).map((x) => `/product/${x}`));
 
-  const cats = await page
-    .getByRole("navigation", { name: "Browse by category" })
-    .locator("a")
-    .evaluateAll((a) => a.map((e) => e.getAttribute("href")!));
-  for (const h of cats) expect((await request.get(h, { baseURL: "http://127.0.0.1:8080" })).status()).toBe(200);
+  // No sales data in the API: the section stays away until config/home.ts lists real best sellers.
+  if (BEST_SELLING_SLUGS.length === 0) await expect(page.getByText("Best selling tools")).toHaveCount(0);
 
-  await expect(page.getByText("How it works")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Top Forex EAs, Ranked and Reviewed");
+  for (const id of ["home-ranking", "home-low-drawdown", "home-latest"])
+    await expect(page.getByTestId(id).getByTestId("risk-warning")).toBeVisible();
+
+  await page.getByLabel("Search tools by name").fill("zzzz");
+  await expect(page.getByTestId("home-finder").getByRole("status")).toContainText("No tool matches");
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The top 10 forex EAs, ranked by live results");
   expect(mql).toEqual([]);
   await page.screenshot({ path: `${EVID}/a05-home-1280.png`, fullPage: true });
 });
@@ -40,6 +51,17 @@ test("homepage @375 no horizontal scroll", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.screenshot({ path: `${EVID}/a05-home-375.png`, fullPage: true });
+});
+
+test("theme follows the device, and the header switch is remembered", async ({ page }) => {
+  const html = page.locator("html");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(html).toHaveClass(/light/);
+  await page.getByTestId("theme-toggle").click();
+  await expect(html).not.toHaveClass(/light/);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(html).not.toHaveClass(/light/);
 });
 
 // axe is NOT a repo dependency: set AXE_PATH to an installed @axe-core/playwright (scratchpad).

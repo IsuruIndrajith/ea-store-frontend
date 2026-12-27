@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Menu, ShoppingCart, UserRound } from "lucide-react";
+import { ChevronDown, Contrast, Menu, ShoppingCart, UserRound } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -13,6 +13,7 @@ import { RISK_WARNING_TEXT } from "@/components/RiskWarning";
 import { NAV_ITEMS, type NavItem } from "@/config/nav";
 import { useCart } from "@/lib/cart";
 import { BRAND } from "@/config/brand";
+import { THEME_KEY } from "@/lib/theme";
 
 export interface SiteHeaderProps {
   /** Defaults to the P1 config; dev-frontend may pass API-fed labels. */
@@ -36,6 +37,16 @@ function NavLink({ href, className, ...rest }: React.ComponentProps<"a"> & { hre
       {...(rest as object)}
     />
   );
+}
+
+/** The theme lives as a class on <html>, so this needs no React state (and no hydration step). */
+function toggleTheme() {
+  const theme = document.documentElement.classList.toggle("light") ? "light" : "dark";
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage blocked: the choice lasts for this page view only.
+  }
 }
 
 const topCls = `inline-flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${focusRing}`;
@@ -136,11 +147,27 @@ export function SiteHeader({ items = NAV_ITEMS, currentPath }: SiteHeaderProps) 
             alt={BRAND.name}
             width={BRAND.logo.width}
             height={BRAND.logo.height}
-            className="h-10 w-auto lg:h-12"
+            className="h-10 w-auto object-contain object-left light:hidden lg:h-12"
+          />
+          <img
+            src={BRAND.logoLight.src}
+            alt={BRAND.name}
+            width={BRAND.logoLight.width}
+            height={BRAND.logoLight.height}
+            className="hidden h-10 w-auto object-contain object-left light:block lg:h-12"
           />
         </Link>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className={iconBtn}
+            aria-label="Switch between light and dark mode"
+            data-testid="theme-toggle"
+          >
+            <Contrast className="h-[1.1rem] w-[1.1rem]" />
+          </button>
           <Link to="/account" className={iconBtn} aria-label="Account">
             <UserRound className="h-[1.1rem] w-[1.1rem]" />
           </Link>
@@ -280,7 +307,7 @@ const FOOTER_COLUMNS: [string, [string, string][]][] = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border/40">
+    <footer className="theme-dark mt-24 border-t border-border/40 bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-10">
         <div className="mb-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
