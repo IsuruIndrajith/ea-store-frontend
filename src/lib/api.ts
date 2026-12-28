@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import {
   type Product,
   type Category,
@@ -293,12 +293,12 @@ export function imgUrl(path: string | null | undefined): string | undefined {
 export const SIGNAL_SORTS = [
   ["score", "Top10EA Score"],
   ["monthly_gain", "Monthly gain"],
-  ["growth", "Total growth"],
-  ["drawdown", "Lowest drawdown"],
+  ["drawdown", "Max DD"],
+  ["growth", "Gain"],
   ["profit_factor", "Profit factor"],
+  ["weeks", "Days in history"],
   ["recovery_factor", "Recovery factor"],
   ["win_rate", "Win rate"],
-  ["weeks", "Longest track record"],
 ] as const;
 export type SignalSort = (typeof SIGNAL_SORTS)[number][0];
 
@@ -322,6 +322,8 @@ export interface SignalRow {
   recovery_factor: N;
   win_rate_pct: N;
   weeks: N;
+  /** Missing from an older backend; read it through daysInHistory(). */
+  days?: N;
   trades: N;
   curve: number[] | null;
   updated_at: string | null;
@@ -358,12 +360,43 @@ export interface SignalDetail extends SignalRow {
   > | null;
 }
 
+/** [key, label, weight in %]; adds up to 100. */
+export const SCORE_WEIGHTS: [keyof NonNullable<SignalDetail["score_breakdown"]>, string, number][] = [
+  ["return_vs_drawdown", "Return vs drawdown", 30],
+  ["drawdown", "Drawdown", 20],
+  ["profit_factor", "Profit factor", 15],
+  ["recovery_factor", "Recovery factor", 15],
+  ["track_record", "Track record", 10],
+  ["consistency", "Consistency", 10],
+];
+
 export const signalRankingsQuery = (sort: SignalSort = "score") =>
   queryOptions({
     queryKey: ["signal-rankings", sort],
     queryFn: () =>
       apiRequest<{ data: SignalRow[] }>(`/signal-rankings?sort=${sort}`).then((r) => r.data),
   });
+/**
+ * The ranking as an extra: null when it fails or is slow, so the page around it still works.
+ * Call it after the data the page needs, never next to it: a busy API would time out both.
+ */
+export const optionalRankings = (queryClient: QueryClient): Promise<SignalRow[] | null> =>
+  withCap(
+    queryClient.ensureQueryData({ ...signalRankingsQuery(), retry: false, staleTime: 60_000 }),
+  );
+/**
+ * The ranking from optionalRankings(), or the browser's own request when the server had to skip it.
+ * Its own query key: a late answer in the server's cache would make server and browser print different pages.
+ */
+export const useRankings = (loaded: SignalRow[] | null) => {
+  const late = useQuery({
+    ...signalRankingsQuery(),
+    queryKey: ["signal-rankings", "late"],
+    enabled: loaded == null,
+    staleTime: 60_000,
+  });
+  return loaded ?? late.data ?? null;
+};
 export const signalDetailQuery = (slug: string) =>
   queryOptions({
     queryKey: ["signal-rankings", "detail", slug],

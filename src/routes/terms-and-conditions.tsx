@@ -11,7 +11,7 @@ export const Route = createFileRoute("/terms-and-conditions")({
   head: () =>
     pageHead({ title: "Terms and Conditions", description: INTRO, path: "/terms-and-conditions" }),
   component: () => (
-    <InfoPage heading="Terms and Conditions" intro={INTRO} updated>
+    <InfoPage path="/terms-and-conditions" heading="Terms and Conditions" intro={INTRO}>
       <h2>1. About these terms</h2>
       <p>
         These terms apply to your use of {BRAND.siteName}, operated by {C.company}. By using the

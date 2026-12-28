@@ -1,19 +1,23 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import type { Product } from "@/data/products";
-import { ProductCard } from "@/components/ProductCard";
+import type { Product, SignalRow } from "@/lib/api";
+import {
+  btnPrimary,
+  btnSoft,
+  ClosingBand,
+  FiguresNote,
+  endCls,
+  h1Cls,
+  mintButton,
+  PageHero,
+  type Crumb,
+} from "@/components/PageParts";
+import { ProductCard, ProductRow, RankedProductRow } from "@/components/ProductCard";
+import { h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
+import { toHomeTool } from "@/lib/home";
 import { fallbackIntro } from "@/lib/seo";
 import { RiskWarning } from "@/components/RiskWarning";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import {
   Pagination,
   PaginationContent,
@@ -23,12 +27,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-
-export interface ListingCrumb {
-  label: string;
-  /** Omit for plain-text crumbs (group parents are not pages) and the current page. */
-  href?: string;
-}
 
 export interface ListingPagination {
   currentPage: number;
@@ -43,14 +41,19 @@ export interface ListingPageProps {
   /** null/empty uses the neutral fallback intro. */
   intro?: string | null;
   /** Last item is the current page. First should be { label: "Home", href: "/" }. */
-  breadcrumbs: ListingCrumb[];
+  breadcrumbs: Crumb[];
   products: Product[];
+  /** Live ranking; null or missing when it could not be loaded. */
+  rankings?: SignalRow[] | null | undefined;
+  /** "ranked" lists tools with a live result first (pair and category pages). */
+  layout?: "grid" | "ranked";
   pagination?: ListingPagination;
   /** "ready" with an empty `products` renders the empty state. */
   state?: "ready" | "loading" | "error";
   onRetry?: () => void;
-  errorMessage?: string;
-  /** Filter bar etc. Rendered between the intro and the body (risk warning + grid). */
+  /** Right side of the title band ("grid"), or under the intro ("ranked"). */
+  heroExtra?: ReactNode;
+  /** Filter bar etc. Rendered between the title band and the products. */
   toolbar?: ReactNode;
 }
 
@@ -61,142 +64,197 @@ function pageWindow(cur: number, last: number): (number | null)[] {
   return sorted.flatMap((n, i) => (i > 0 && n - (sorted[i - 1] ?? 0) > 1 ? [null, n] : [n]));
 }
 
+const gridCls =
+  "grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-6 sm:gap-y-11 md:grid-cols-3 lg:grid-cols-4";
+
+function Products({
+  products,
+  rankings,
+  layout,
+}: Pick<ListingPageProps, "products" | "rankings" | "layout">) {
+  const bySlug = new Map((rankings ?? []).map((r) => [r.product.slug, r]));
+  const live = products
+    .flatMap((p) => {
+      const r = bySlug.get(p.slug);
+      return r?.score != null ? [{ p, r }] : [];
+    })
+    .sort((a, b) => a.r.rank - b.r.rank);
+
+  if (layout !== "ranked" || live.length === 0)
+    return (
+      <>
+        {live.length > 0 && <FiguresNote className="mb-2" />}
+        <RiskWarning className="max-w-[62em]" />
+        <ul className={`mt-6 ${gridCls}`} data-testid="listing-grid">
+          {products.map((p) => (
+            <ProductCard key={p.id} p={p} live={bySlug.get(p.slug)} showResult={rankings != null} />
+          ))}
+        </ul>
+      </>
+    );
+
+  const rest = products.filter((p) => bySlug.get(p.slug)?.score == null);
+  return (
+    <div data-testid="listing-grid">
+      <h2 className={h2Cls}>With a live result</h2>
+      <RiskWarning className="mt-4" />
+      <ol className="mt-5 flex flex-col gap-2.5">
+        {live.map(({ p, r }) => (
+          <RankedProductRow key={p.id} p={p} live={r} />
+        ))}
+      </ol>
+      <FiguresNote className="mt-4" />
+      {rest.length > 0 && (
+        <div className={sectionCls}>
+          <h2 className={h2Cls}>More tools</h2>
+          <p className="mt-3 text-lg text-muted-foreground">
+            These have no scored live signal yet.
+          </p>
+          <ul className="mt-8 grid gap-x-12 gap-y-9 lg:grid-cols-2">
+            {rest.map((p) => (
+              <ProductRow key={p.id} tool={toHomeTool(p)} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "XAUUSD" is set very large; a longer heading from the store keeps the normal size. */
+const giantCls =
+  "font-display text-[clamp(4rem,15.5vw,14.4rem)] font-semibold leading-[0.86] tracking-[-0.06em]";
+
 export function ListingPage({
   heading,
   intro,
   breadcrumbs,
   products,
+  rankings,
+  layout = "grid",
   pagination,
   state = "ready",
   onRetry,
+  heroExtra,
   toolbar,
-  errorMessage = "We could not load these EAs. Check your connection and try again.",
 }: ListingPageProps) {
-  const text = intro?.trim() || fallbackIntro(heading);
-
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12" data-testid="listing-page">
-      <Breadcrumb>
-        <BreadcrumbList>
-          {breadcrumbs.map((c, i) => {
-            const isLast = i === breadcrumbs.length - 1;
-            return (
-              <Fragment key={`${c.label}-${i}`}>
-                <BreadcrumbItem>
-                  {isLast ? (
-                    <BreadcrumbPage>{c.label}</BreadcrumbPage>
-                  ) : c.href ? (
-                    <BreadcrumbLink asChild>
-                      <Link to={c.href as "/"}>{c.label}</Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    <span>{c.label}</span>
-                  )}
-                </BreadcrumbItem>
-                {!isLast && <BreadcrumbSeparator />}
-              </Fragment>
-            );
-          })}
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <h1 className="mt-4 text-3xl font-bold sm:text-4xl">{heading}</h1>
-      <p className="mt-3 max-w-3xl text-muted-foreground">{text}</p>
-
-      {toolbar && <div className="mt-6">{toolbar}</div>}
-
-      <div className="mt-8" data-testid="listing-body" aria-busy={state === "loading"}>
-        {state === "loading" && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-testid="listing-skeleton">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="rounded-2xl border border-border/60 bg-card p-3">
-                <Skeleton className="aspect-square w-full rounded-xl" />
-                <Skeleton className="mt-4 h-5 w-3/4" />
-                <Skeleton className="mt-2 h-4 w-1/2" />
-                <Skeleton className="mt-6 h-11 w-full rounded-full" />
-              </div>
-            ))}
-            <span className="sr-only" role="status">
-              Loading EAs
-            </span>
-          </div>
-        )}
-
-        {state === "error" && (
-          <div
-            role="alert"
-            data-testid="listing-error"
-            className="rounded-2xl border border-border/60 bg-card p-8 text-center"
-          >
-            <p className="font-semibold">Something went wrong</p>
-            <p className="mt-1 text-sm text-muted-foreground">{errorMessage}</p>
-            <Button type="button" className="mt-4 min-h-[44px]" onClick={onRetry}>
-              Try again
-            </Button>
-          </div>
-        )}
-
-        {state === "ready" && products.length === 0 && (
-          <div
-            data-testid="listing-empty"
-            className="rounded-2xl border border-border/60 bg-card p-8 text-center"
-          >
-            <p className="font-semibold">No EAs here yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Nothing has been published in this section so far.
-            </p>
-            <Link
-              to={"/tools" as "/"}
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Browse All Tools
-            </Link>
-          </div>
-        )}
-
-        {state === "ready" && products.length > 0 && (
-          <>
-            <RiskWarning className="mb-4" />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-testid="listing-grid">
-              {products.map((p) => (
-                <ProductCard key={p.id} p={p} />
+    <div data-testid="listing-page">
+      <PageHero
+        crumbs={breadcrumbs}
+        heading={heading}
+        headingCls={/^[A-Z]{6}$/.test(heading) ? giantCls : h1Cls}
+        intro={intro?.trim() || fallbackIntro(heading)}
+        aside={layout === "grid" && heroExtra}
+      >
+        {layout === "ranked" && <div className="mt-6">{heroExtra}</div>}
+      </PageHero>
+      <div className={`${wrapCls} pt-[clamp(1.75rem,3.4vw,3rem)] ${endCls}`}>
+        {toolbar}
+        <div
+          className={toolbar ? "mt-6" : ""}
+          data-testid="listing-body"
+          aria-busy={state === "loading"}
+        >
+          {state === "loading" && (
+            <div className={gridCls} data-testid="listing-skeleton">
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i}>
+                  <Skeleton className="aspect-square w-full rounded-2xl" />
+                  <Skeleton className="mt-4 h-5 w-3/4" />
+                  <Skeleton className="mt-2 h-4 w-1/2" />
+                  <Skeleton className="mt-5 h-11 w-full rounded-lg" />
+                </div>
               ))}
+              <span className="sr-only" role="status">
+                Loading EAs
+              </span>
             </div>
-          </>
+          )}
+
+          {state === "error" && (
+            <div
+              role="alert"
+              data-testid="listing-error"
+              className="rounded-2xl bg-card p-[clamp(1.75rem,4vw,3.25rem)]"
+            >
+              <h2 className={h2Cls}>Something went wrong</h2>
+              <p className="mt-3 text-lg text-muted-foreground">
+                We could not load these EAs. Check your connection and try again.
+              </p>
+              <button type="button" className={`mt-6 ${btnPrimary}`} onClick={onRetry}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {state === "ready" && products.length === 0 && (
+            <div
+              data-testid="listing-empty"
+              className="rounded-2xl bg-card p-[clamp(1.75rem,4vw,3.25rem)]"
+            >
+              <h2 className={h2Cls}>No tools here yet</h2>
+              <p className="mt-3 text-lg text-muted-foreground">
+                {toolbar
+                  ? "Nothing matches that search. Change a filter, or see every tool again."
+                  : "Nothing has been published in this section so far."}
+              </p>
+              <Link to="/tools" className={`mt-6 ${btnSoft}`}>
+                See all tools
+              </Link>
+            </div>
+          )}
+
+          {state === "ready" && products.length > 0 && (
+            <Products products={products} rankings={rankings} layout={layout} />
+          )}
+        </div>
+
+        {state === "ready" && products.length > 0 && pagination && pagination.lastPage > 1 && (
+          <Pagination className="mt-14" data-testid="listing-pagination">
+            <PaginationContent className="flex-wrap justify-center">
+              {pagination.currentPage > 1 && (
+                <PaginationItem>
+                  <PaginationPrevious href={pagination.buildHref(pagination.currentPage - 1)} />
+                </PaginationItem>
+              )}
+              {pageWindow(pagination.currentPage, pagination.lastPage).map((n, i) => (
+                <PaginationItem key={n ?? `gap-${i}`}>
+                  {n === null ? (
+                    <PaginationEllipsis />
+                  ) : (
+                    <PaginationLink
+                      href={pagination.buildHref(n)}
+                      isActive={n === pagination.currentPage}
+                      aria-label={`Page ${n}`}
+                      className="h-11 w-11"
+                    >
+                      {n}
+                    </PaginationLink>
+                  )}
+                </PaginationItem>
+              ))}
+              {pagination.currentPage < pagination.lastPage && (
+                <PaginationItem>
+                  <PaginationNext href={pagination.buildHref(pagination.currentPage + 1)} />
+                </PaginationItem>
+              )}
+            </PaginationContent>
+          </Pagination>
         )}
       </div>
-
-      {state === "ready" && products.length > 0 && pagination && pagination.lastPage > 1 && (
-        <Pagination className="mt-8" data-testid="listing-pagination">
-          <PaginationContent className="flex-wrap justify-center">
-            {pagination.currentPage > 1 && (
-              <PaginationItem>
-                <PaginationPrevious href={pagination.buildHref(pagination.currentPage - 1)} />
-              </PaginationItem>
-            )}
-            {pageWindow(pagination.currentPage, pagination.lastPage).map((n, i) => (
-              <PaginationItem key={n ?? `gap-${i}`}>
-                {n === null ? (
-                  <PaginationEllipsis />
-                ) : (
-                  <PaginationLink
-                    href={pagination.buildHref(n)}
-                    isActive={n === pagination.currentPage}
-                    aria-label={`Page ${n}`}
-                    className="h-11 w-11"
-                  >
-                    {n}
-                  </PaginationLink>
-                )}
-              </PaginationItem>
-            ))}
-            {pagination.currentPage < pagination.lastPage && (
-              <PaginationItem>
-                <PaginationNext href={pagination.buildHref(pagination.currentPage + 1)} />
-              </PaginationItem>
-            )}
-          </PaginationContent>
-        </Pagination>
+      {layout === "ranked" ? (
+        <ClosingBand title="Compare every tool">
+          <Link to="/tools" className={mintButton}>
+            See all tools
+          </Link>
+        </ClosingBand>
+      ) : (
+        <ClosingBand title="Not sure? Start with the ranking">
+          <Link to="/live-signal-ea" search={{ sort: undefined }} className={mintButton}>
+            See the ranking
+          </Link>
+        </ClosingBand>
       )}
     </div>
   );

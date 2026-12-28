@@ -1,9 +1,13 @@
 import { pageHead } from "@/lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { ApiError, money } from "@/lib/api";
+import { shortDate } from "@/lib/format";
+import { focusRing } from "@/components/home/focus";
+import { ChoiceButtons, h2Cls, wrapCls } from "@/components/home/shared";
+import { btnPlain, btnPrimary, btnSoft, endCls, h1Cls, leadCls } from "@/components/PageParts";
 import {
   downloadLicense,
   getCurrentUser,
@@ -30,7 +34,7 @@ export const Route = createFileRoute("/account")({
 function AccountPage() {
   const [user, setUser] = useState<StoreUser | null>(null);
   const [orders, setOrders] = useState<StoreOrder[]>([]);
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const { clear: clearCart } = useCart();
@@ -124,124 +128,201 @@ function AccountPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-muted-foreground">
+      <div role="status" className={`${wrapCls} pt-16 text-lg text-muted-foreground ${endCls}`}>
         Loading your account…
       </div>
     );
   }
 
+  if (!user) return <SignIn mode={mode} setMode={setMode} busy={busy} submit={submit} />;
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      {user ? (
-        <>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Account</p>
-              <h1 className="mt-1 text-4xl font-bold">{user.name}</h1>
-              <p className="mt-2 text-muted-foreground">{user.email}</p>
-            </div>
-            <button
-              onClick={signOut}
-              className="rounded-lg border px-4 py-2 text-sm hover:border-primary"
-            >
-              Sign out
-            </button>
-          </div>
-          <h2 className="mt-10 text-2xl font-bold">Orders & licenses</h2>
-          {orders.length === 0 ? (
-            <p className="mt-4 text-muted-foreground">
-              No orders yet.{" "}
-              <a href="/tools" className="text-primary">
-                Browse the store.
-              </a>
+    <>
+      <section className="bg-hero">
+        <div
+          className={`${wrapCls} flex flex-wrap items-end justify-between gap-x-12 gap-y-5 py-[clamp(2rem,4vw,3.75rem)]`}
+        >
+          <div className="min-w-0">
+            <h1 className={h1Cls}>Your licences</h1>
+            <p className={`mt-3 [overflow-wrap:anywhere] ${leadCls}`}>
+              {user.name}, {user.email}
             </p>
-          ) : (
-            <div className="mt-5 space-y-4">
-              {orders.map((order) => (
-                <section key={order.id} className="rounded-2xl border bg-card p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold">Order #{order.id}</p>
-                    <span className="rounded-full border px-3 py-1 text-xs capitalize">
-                      {order.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {new Date(order.created_at).toLocaleDateString()} · {money(order.total)}
-                  </p>
-                  <div className="mt-4 divide-y">
-                    {order.items.map((item, index) => (
-                      <div key={`${order.id}-${index}`} className="py-3">
-                        <p className="font-medium">
-                          {item.name}
-                          {item.quantity > 1 ? ` × ${item.quantity}` : ""}
-                        </p>
+          </div>
+          <button type="button" onClick={signOut} className={btnPlain}>
+            Sign out
+          </button>
+        </div>
+      </section>
+      <div className={`${wrapCls} pt-[clamp(2.25rem,4.4vw,4rem)] ${endCls}`}>
+        {orders.length === 0 ? (
+          <div className="rounded-2xl bg-card p-[clamp(1.75rem,4vw,3.25rem)]">
+            <h2 className={h2Cls}>No orders yet</h2>
+            <p className={`mt-3 ${leadCls}`}>
+              Your licence keys and downloads appear here after a purchase.
+            </p>
+            <a href="/tools" className={`mt-6 ${btnPrimary}`}>
+              See all tools
+            </a>
+          </div>
+        ) : (
+          orders.map((order) => (
+            <article key={order.id} className="mb-[clamp(2.75rem,5vw,4.25rem)]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1.5">
+                <h2 className="font-display text-[clamp(1.5rem,2.3vw,2rem)] font-semibold">
+                  Order {order.id}
+                </h2>
+                <p className="text-muted-foreground">
+                  {shortDate(order.created_at)}, {order.status},{" "}
+                  <strong className="text-foreground">{money(order.total)}</strong>
+                </p>
+              </div>
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {order.items.map((item, index) => (
+                  <li
+                    key={`${order.id}-${index}`}
+                    className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-2xl bg-card px-4 py-4 lg:px-6"
+                  >
+                    <h3 className="flex-[1_1_min(300px,100%)] text-xl font-semibold leading-tight">
+                      {item.name}
+                      {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                    </h3>
+                    {item.licenses.length > 0 && (
+                      <ul className="flex-[1.4_1_min(400px,100%)] space-y-2">
                         {item.licenses.map((license) => (
-                          <div
+                          <li
                             key={license.id}
-                            className="mt-2 flex flex-wrap items-center justify-between gap-3 text-sm"
+                            className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1"
                           >
-                            <code className="rounded bg-muted px-2 py-1">{license.key}</code>
+                            <span className="flex min-w-0 flex-wrap items-center gap-x-4">
+                              <code className="text-base [overflow-wrap:anywhere]">
+                                {license.key}
+                              </code>
+                              <CopyKey value={license.key} />
+                            </span>
                             <button
+                              type="button"
                               onClick={() => handleDownload(license.id)}
-                              className="text-primary hover:underline"
+                              aria-label={`Download ${item.name}`}
+                              className={`${btnPrimary} min-h-11 px-5 text-[15px]`}
                             >
                               Download
                             </button>
-                          </div>
+                          </li>
                         ))}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="mx-auto max-w-md rounded-2xl border bg-card p-6">
-          <p className="text-sm text-muted-foreground">Top10EA</p>
-          <h1 className="mt-1 text-3xl font-bold">
-            {mode === "register" ? "Create your account" : "Sign in"}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            An account is required to complete a purchase and access your licenses.
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        )}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-12 gap-y-4 border-t pt-7">
+          <p className="text-[17px]">
+            First time? Read the settings guide before you put an EA on a live account.
           </p>
-          <form onSubmit={submit} className="mt-6 space-y-4">
-            {mode === "register" && (
-              <label className="block text-sm font-medium">
+          <Link to="/setting-reviews" className={btnSoft}>
+            Setting reviews
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CopyKey({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      // Browsers block copying on plain http and without permission.
+      toast.error("Copying is blocked here. Select the key and copy it yourself.");
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className={`min-h-11 rounded-sm text-[15px] font-semibold text-primary ${focusRing}`}
+    >
+      <span aria-live="polite">{copied ? "Copied" : "Copy key"}</span>
+    </button>
+  );
+}
+
+const MODES = { login: "Sign in", register: "Create account" } as const;
+type Mode = keyof typeof MODES;
+
+const STEPS = [
+  { label: "Sign in", cls: "h-[90px] bg-step text-white" },
+  { label: "Pay", cls: "h-40 bg-step text-white" },
+  { label: "Download", cls: "h-[230px] bg-mint text-mint-foreground" },
+];
+
+const fieldCls = `mt-2 min-h-12 w-full rounded-lg border border-input bg-background px-3.5 text-base font-normal ${focusRing}`;
+
+function SignIn({
+  mode,
+  setMode,
+  busy,
+  submit,
+}: {
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  busy: boolean;
+  submit: (e: FormEvent<HTMLFormElement>) => void;
+}) {
+  const isNew = mode === "register";
+  return (
+    <div className="grid lg:grid-cols-2">
+      <div className="flex justify-center px-4 py-[clamp(2.25rem,5vw,5rem)]">
+        <div className="w-full max-w-[440px]">
+          <ChoiceButtons
+            label="Sign in or create an account"
+            options={Object.values(MODES)}
+            value={MODES[mode]}
+            onChange={(v) => setMode(v === MODES.register ? "register" : "login")}
+          />
+          <h1 className={`mt-7 ${h1Cls}`}>{isNew ? "Create your account" : "Sign in"}</h1>
+          <form onSubmit={submit} className="mt-6 space-y-[18px]">
+            {isNew && (
+              <label className="block font-semibold">
                 Name
                 <input
                   name="name"
                   required
                   maxLength={255}
                   autoComplete="name"
-                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
+                  className={fieldCls}
                 />
               </label>
             )}
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Email
-              <input
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
-              />
+              <input name="email" type="email" required autoComplete="email" className={fieldCls} />
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Password
               <input
                 name="password"
                 type="password"
                 required
                 minLength={8}
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
-                className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
+                aria-describedby="password-hint"
+                autoComplete={isNew ? "new-password" : "current-password"}
+                className={fieldCls}
               />
+              <span
+                id="password-hint"
+                className="mt-1.5 block text-sm font-normal text-muted-foreground"
+              >
+                At least 8 characters
+              </span>
             </label>
-            {mode === "register" && (
-              <label className="block text-sm font-medium">
+            {isNew && (
+              <label className="block font-semibold">
                 Confirm password
                 <input
                   name="password_confirmation"
@@ -249,28 +330,38 @@ function AccountPage() {
                   required
                   minLength={8}
                   autoComplete="new-password"
-                  className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
+                  className={fieldCls}
                 />
               </label>
             )}
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
-            >
-              {busy ? "Please wait..." : mode === "register" ? "Create account" : "Sign in"}
+            <button type="submit" disabled={busy} className={`w-full ${btnPrimary}`}>
+              {busy ? "Please wait..." : MODES[mode]}
             </button>
           </form>
-          <button
-            onClick={() => setMode(mode === "register" ? "login" : "register")}
-            className="mt-4 w-full text-sm text-primary hover:underline"
-          >
-            {mode === "register"
-              ? "Already have an account? Sign in"
-              : "New here? Create an account"}
-          </button>
+          <p className="mt-4 text-sm text-muted-foreground">
+            We will never ask for your trading account password.
+          </p>
         </div>
-      )}
+      </div>
+      <aside className="flex flex-col justify-between gap-12 bg-hero px-5 py-[clamp(2.5rem,5vw,5rem)] lg:px-[5vw]">
+        <div>
+          <h2 className={h2Cls}>One place for your licences</h2>
+          <p className={`mt-4 max-w-[28em] ${leadCls}`}>
+            You need an account to pay from the cart. After that, your licence keys and downloads
+            wait for you here.
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className="grid grid-cols-3 items-end gap-0.5 font-semibold leading-tight"
+        >
+          {STEPS.map((s) => (
+            <div key={s.label} className={`p-4 text-[clamp(15px,1.4vw,20px)] ${s.cls}`}>
+              {s.label}
+            </div>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }

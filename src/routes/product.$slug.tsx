@@ -1,19 +1,56 @@
-import { EaSku } from "@/components/EaSku";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Star, ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { breadcrumbLd, faqLd, pageHead, pickH1, productLd } from "@/lib/seo";
-import { productQuery, productsQuery, eaCategoriesQuery, discount, money, imgUrl } from "@/lib/api";
-import type { ProductExtended, ProductImage, SetReviewData, ProductFaq, SetFile } from "@/lib/api";
-import { ProductArt, ProductCard } from "@/components/ProductCard";
-import { RiskWarning } from "@/components/RiskWarning";
-import { LiveSignalLink } from "@/components/SignalRankings";
+import {
+  eaCategoriesQuery,
+  imgUrl,
+  money,
+  optionalRankings,
+  useRankings,
+  productQuery,
+  productsQuery,
+} from "@/lib/api";
+import type {
+  ProductExtended,
+  ProductImage,
+  SetFile,
+  SetReviewData,
+  SignalRow,
+} from "@/lib/api";
+import { shortDate } from "@/lib/format";
+import { FIGURES, hasFigures, shortPct, toHomeTool } from "@/lib/home";
+import { knownFacts, splitSections } from "@/lib/mdTable";
+import { trackBuyClick } from "@/lib/trackBuyClick";
+import { cn } from "@/lib/utils";
+import { focusRing } from "@/components/home/focus";
+import { h2Cls, Price, sectionCls, wrapCls } from "@/components/home/shared";
 import { BuyButton } from "@/components/BuyButton";
 import { BuyButtonSticky } from "@/components/BuyButtonSticky";
-import { trackBuyClick } from "@/lib/trackBuyClick";
+import { EaSku } from "@/components/EaSku";
+import { ListingError } from "@/components/ListingView";
+import {
+  btnPrimary,
+  btnSoft,
+  ClosingBand,
+  Crumbs,
+  DeepBand,
+  endCls,
+  FactTable,
+  FaqList,
+  h1Cls,
+  leadCls,
+  linkCls,
+  MessagePage,
+  mintButton,
+  splitCls,
+} from "@/components/PageParts";
+import { ProductArt, ProductRow } from "@/components/ProductCard";
+import { RiskWarning } from "@/components/RiskWarning";
+import { LiveSignalLink, Sparkline } from "@/components/SignalRankings";
 
 export const Route = createFileRoute("/product/$slug")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -25,8 +62,18 @@ export const Route = createFileRoute("/product/$slug")({
       productQuery(params.slug, deps.previewToken),
     );
     if (!p) throw notFound();
-    await context.queryClient.ensureQueryData(productsQuery());
-    return p;
+    const all = await context.queryClient.ensureQueryData(productsQuery());
+    const rankings = await optionalRankings(context.queryClient);
+    const related = all
+      .filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c)))
+      // Tools you can buy come first; the store order stays otherwise.
+      .sort((a, b) => Number(!!b.buy_url) - Number(!!a.buy_url))
+      .slice(0, 4)
+      .map((x) => {
+        const rank = rankings?.find((r) => r.product.slug === x.slug && r.score != null)?.rank;
+        return { tool: toHomeTool(x), note: rank ? `Number ${rank} in the live ranking` : undefined };
+      });
+    return { ...p, related, rankings };
   },
   head: ({ loaderData: p, match }) => {
     if (!p) return {};
@@ -50,66 +97,23 @@ export const Route = createFileRoute("/product/$slug")({
   },
   component: ProductPage,
   notFoundComponent: () => (
-    <div className="py-24 text-center">
-      Product not found.{" "}
-      <Link to="/tools" className="text-primary">
-        Back to shop
+    <MessagePage
+      heading="Product not found"
+      text="The link may be old, or the tool may no longer be listed."
+    >
+      <Link to="/tools" className={btnPrimary}>
+        See all tools
       </Link>
-    </div>
+    </MessagePage>
   ),
-  errorComponent: ({ error }) => (
-    <div className="py-24 text-center">
-      {error instanceof Error ? error.message : String(error)}
-    </div>
-  ),
+  errorComponent: ({ error }) => <ListingError error={error as Error} />,
 });
-
-const tabs = ["Description", "Features", "Set Review"] as const;
-type Tab = (typeof tabs)[number];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 /** Drops a `## FAQ`-style section (to the next `##` or the end) so the structured FaqList is the only FAQ. */
 export function stripFaqSection(md: string): string {
   return md.replace(/^##[ \t]+(?:frequently asked questions|faqs?)[ \t]*:?[ \t]*\r?\n[\s\S]*?(?=^##[ \t]|(?![\s\S]))/gim, "");
-}
-
-export function FaqList({ faqs, level = 3 }: { faqs: ProductFaq[]; level?: 2 | 3 }) {
-  const [open, setOpen] = useState<number | null>(null);
-  if (!faqs.length) return null;
-  const Heading = level === 2 ? "h2" : "h3";
-  return (
-    <div className="mt-6 space-y-2">
-      <Heading className="font-semibold text-foreground mb-3">Frequently Asked Questions</Heading>
-      {faqs.map((faq, i) => (
-        <div key={i} className="border rounded-lg overflow-hidden">
-          <button
-            type="button"
-            aria-expanded={open === i}
-            className="w-full text-left px-4 py-3 font-medium text-sm flex justify-between items-center hover:bg-muted/50"
-            onClick={() => setOpen(open === i ? null : i)}
-          >
-            {faq.question}
-            <span className="ml-2 text-muted-foreground">{open === i ? "−" : "+"}</span>
-          </button>
-          <div hidden={open !== i} className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3">
-            {faq.answer}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function TextBlock({ value }: { value: unknown }) {
-  if (!value) return null;
-  if (typeof value === "string") return <p className="leading-relaxed">{value}</p>;
-  if (typeof value === "object" && value !== null) {
-    const v = value as Record<string, unknown>;
-    const text = (v["title"] ?? v["text"] ?? v["step"] ?? "") as string;
-    return <p className="leading-relaxed">{text}</p>;
-  }
-  return null;
 }
 
 function BulletList({ items, className }: { items: unknown[]; className?: string }) {
@@ -125,8 +129,8 @@ function BulletList({ items, className }: { items: unknown[]; className?: string
               (item as Record<string, unknown>)?.["step"] ??
               "") as string;
         return (
-          <li key={i} className="flex gap-2 text-sm">
-            <Check className="h-4 w-4 text-gain mt-0.5 flex-shrink-0" />
+          <li key={i} className="flex gap-3 text-[17px]">
+            <Check className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <span>{text}</span>
           </li>
         );
@@ -179,18 +183,18 @@ export function ImageGallery({ images }: { images: ProductImage[] }) {
   const main = images[active];
   if (!main) return null;
   return (
-    <div className="mt-10 space-y-3">
-      <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="space-y-3">
+      <div className="overflow-hidden rounded-2xl bg-card">
         <a href={imgUrl(main.url)} target="_blank" rel="noopener noreferrer" className="block">
           <img
             src={imgUrl(main.url)}
-            alt={main.alt_text ?? main.caption ?? "Product image"}
+            alt={main.alt_text || main.caption || "Product image"}
             loading="lazy"
             className="w-full h-auto object-contain"
           />
         </a>
         {main.caption && (
-          <p className="px-4 py-2 text-xs text-muted-foreground border-t">{main.caption}</p>
+          <p className="px-4 py-3 text-sm text-muted-foreground">{main.caption}</p>
         )}
       </div>
       {images.length > 1 && (
@@ -198,14 +202,16 @@ export function ImageGallery({ images }: { images: ProductImage[] }) {
           {images.map((img, i) => (
             <button
               key={i}
+              type="button"
+              aria-pressed={i === active}
               onClick={() => setActive(i)}
-              className={`flex-shrink-0 h-16 w-16 overflow-hidden rounded-lg border-2 transition-colors ${
+              className={`h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl border-[3px] transition-colors ${focusRing} ${
                 i === active ? "border-primary" : "border-transparent"
               }`}
             >
               <img
                 src={imgUrl(img.url)}
-                alt={img.alt_text ?? `Thumbnail ${i + 1}`}
+                alt={img.alt_text || `Picture ${i + 1}`}
                 className="h-full w-full object-cover"
               />
             </button>
@@ -257,8 +263,9 @@ export function MarkdownBlock({ md, className, keepLevels }: { md: string; class
               {children}
             </a>
           ),
+          // Spans, because markdown puts the picture inside a <p>.
           img: ({ src, alt }) => (
-            <figure className="my-4">
+            <span className="my-4 block">
               <a href={imgUrl(src)} target="_blank" rel="noopener noreferrer" className="block">
                 <img
                   src={imgUrl(src)}
@@ -268,11 +275,11 @@ export function MarkdownBlock({ md, className, keepLevels }: { md: string; class
                 />
               </a>
               {alt && (
-                <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">
+                <span className="mt-1.5 block text-center text-xs text-muted-foreground">
                   {alt}
-                </figcaption>
+                </span>
               )}
-            </figure>
+            </span>
           ),
           table: ({ children }) => (
             <div className="overflow-x-auto">
@@ -308,30 +315,61 @@ export function MarkdownBlock({ md, className, keepLevels }: { md: string; class
 
 // ─── Tab contents ─────────────────────────────────────────────────────────────
 
+const sectionGap = "pt-[clamp(3.25rem,6.4vw,5.5rem)]";
+
+function DescriptionSection({ title, body }: { title: string | null; body: string }) {
+  const text = <MarkdownBlock md={body} keepLevels className="max-w-[46rem]" />;
+  if (!title)
+    return <section className={`${wrapCls} ${sectionGap}`}>{text}</section>;
+  const split = (
+    <div className={splitCls}>
+      <h2 className="text-balance font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+        {title}
+      </h2>
+      {text}
+    </div>
+  );
+  // The one section a buyer should not miss.
+  return /before (you )?buy/i.test(title) ? (
+    <DeepBand>{split}</DeepBand>
+  ) : (
+    <section className={`${wrapCls} ${sectionGap}`}>{split}</section>
+  );
+}
+
 export function DescriptionTab({ ext, description }: { ext?: ProductExtended | undefined; description: string }) {
   // AI-generated markdown description takes priority
   if (ext?.description_md) {
+    const md = ext.faqs?.length ? stripFaqSection(ext.description_md) : ext.description_md;
     return (
-      <div className="max-w-4xl mx-auto space-y-8">
-        <section>
-          <MarkdownBlock md={ext.faqs?.length ? stripFaqSection(ext.description_md) : ext.description_md} keepLevels />
-        </section>
-        {!!ext.faqs?.length && <FaqList faqs={ext.faqs} level={2} />}
+      <>
+        {splitSections(md).map((s, i) => (
+          <DescriptionSection key={i} {...s} />
+        ))}
         {ext.telegram_support_line && (
-          <section className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          <p className={`${wrapCls} ${sectionGap} text-lg text-muted-foreground`}>
             {ext.telegram_support_line}
+          </p>
+        )}
+        {!!ext.faqs?.length && (
+          <section className={`${wrapCls} ${sectionCls}`}>
+            <FaqList faqs={ext.faqs} level={2} />
           </section>
         )}
-      </div>
+      </>
     );
   }
 
   // Legacy manually-filled structure
   if (!ext?.intro && !ext?.key_features && !ext?.why_buy_this) {
-    return <p className="max-w-4xl mx-auto text-base leading-7 text-foreground/90">{description}</p>;
+    return description ? (
+      <div className={`${wrapCls} ${sectionGap}`}>
+        <MarkdownBlock md={description} className="max-w-[46rem]" />
+      </div>
+    ) : null;
   }
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className={`${wrapCls} ${sectionGap} space-y-10 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold`}>
       {ext.intro && (
         <section>
           <p className="text-base leading-7 text-foreground/90">{ext.intro}</p>
@@ -393,49 +431,30 @@ export function DescriptionTab({ ext, description }: { ext?: ProductExtended | u
   );
 }
 
-function FeaturesTab({ features, ext }: { features: string[]; ext?: ProductExtended | undefined }) {
+/** The title band already shows the first three features. */
+function MoreFeatures({ features, ext }: { features: string[]; ext?: ProductExtended | undefined }) {
+  const table = ext?.optimized_settings_table;
+  if (features.length <= 3 && !table?.length) return null;
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <ul className="space-y-3">
-        {features.map((f) => (
-          <li key={f} className="flex gap-2.5 text-base text-foreground/90">
-            <Check className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-            {f}
-          </li>
-        ))}
-      </ul>
-      {!!ext?.optimized_settings_table?.length && (
-        <section>
-          <h3 className="font-semibold text-foreground mb-3">Optimized Settings</h3>
-          <SimpleTable rows={ext.optimized_settings_table as Record<string, unknown>[]} />
-        </section>
-      )}
-    </div>
+    <section className={`${wrapCls} ${sectionCls}`}>
+      <div className={splitCls}>
+        <h2 className={h2Cls}>What it does</h2>
+        <div className="space-y-10">
+          {features.length > 3 && <BulletList items={features} />}
+          {!!table?.length && (
+            <div>
+              <h3 className="mb-3 text-xl font-semibold">Optimized settings</h3>
+              <SimpleTable rows={table} />
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
-function SetReviewTab({ sr, vendorUrl, productSlug, setReviewSlug }: { sr?: SetReviewData | undefined; vendorUrl?: string | undefined; productSlug?: string; setReviewSlug?: string }) {
-  // Prefer the explicit published slug from the product API, fall back to the slug embedded in set_review_data
-  const reviewSlug = setReviewSlug ?? sr?.recommended_slug ?? null;
-
-  if (!sr) {
-    return (
-      <p className="text-muted-foreground">
-        Set file review not yet published for this EA.{" "}
-        {vendorUrl && (
-          <a
-            href={vendorUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary inline-flex items-center gap-1"
-          >
-            View vendor page <ExternalLink className="h-3 w-3" />
-          </a>
-        )}
-      </p>
-    );
-  }
-
+/** The whole settings review, for products whose guide has no page of its own yet. */
+function SetReview({ sr }: { sr: SetReviewData }) {
   const renderTableField = (value: string | Record<string, unknown>[] | undefined) => {
     if (!value) return null;
     return typeof value === "string"
@@ -444,22 +463,7 @@ function SetReviewTab({ sr, vendorUrl, productSlug, setReviewSlug }: { sr?: SetR
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {reviewSlug && (
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex items-center justify-between gap-4">
-          <p className="text-sm text-foreground/80">
-            The full setting review has detailed configuration guides, set file breakdowns and FAQs.
-          </p>
-          <Link
-            to="/setting-reviews/$slug"
-            params={{ slug: reviewSlug }}
-            search={{}}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
-            Full Setting Review <ExternalLink className="h-3 w-3" />
-          </Link>
-        </div>
-      )}
+    <div className="max-w-4xl space-y-10">
       {sr.seo_introduction && <MarkdownBlock md={sr.seo_introduction} />}
 
       {sr.specs_table != null && (
@@ -653,12 +657,89 @@ function SetReviewTab({ sr, vendorUrl, productSlug, setReviewSlug }: { sr?: SetR
   );
 }
 
+/** Its place in the live ranking, or a plain link while it has none. */
+function LiveRank({ url, live }: { url: string | null | undefined; live: SignalRow | null }) {
+  if (live?.score == null) return <LiveSignalLink url={url} />;
+  return (
+    <Link
+      to="/live-signal-ea/$slug"
+      params={{ slug: live.product.slug }}
+      data-testid="live-signal-link"
+      className={`mt-7 flex max-w-[480px] items-stretch overflow-hidden rounded-xl bg-background transition-colors hover:text-primary ${focusRing}`}
+    >
+      <span className="grid min-w-[78px] shrink-0 place-items-center bg-mint px-3 font-display text-[50px] font-bold leading-none text-mint-foreground">
+        {live.rank}
+      </span>
+      <span className="px-4 py-3.5">
+        <span className="block font-semibold">Number {live.rank} in the live ranking</span>
+        <span className="text-[15px] text-muted-foreground underline underline-offset-4">
+          Score {Math.round(live.score)} out of 100. See the full result
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function LiveNumbers({ live }: { live: SignalRow }) {
+  if (!hasFigures(live)) return null;
+  const stats = [
+    ["Trades", live.trades?.toLocaleString("en-US")],
+    ["Win rate", live.win_rate_pct == null ? null : shortPct(live.win_rate_pct)],
+    ["Recovery factor", live.recovery_factor?.toFixed(2)],
+  ].filter(([, v]) => v != null);
+  return (
+    <section className={`${wrapCls} ${sectionCls}`} data-testid="product-live-numbers">
+      <h2 className={h2Cls}>What it made, and what it risked</h2>
+      <p className={`mt-3 max-w-[38em] ${leadCls}`}>Measured on its public live signal.</p>
+      <dl
+        data-testid="figures"
+        className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {FIGURES.map((f) => (
+          <div key={f.label}>
+            <dt className="font-medium">{f.label}</dt>
+            <dd
+              className={`mt-1.5 font-display text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.035em] ${f.label === "Max DD" ? "text-loss-ink" : ""}`}
+            >
+              {f.value(live)}
+            </dd>
+            <dd className="mt-2.5 text-pretty text-[15px] leading-snug text-muted-foreground">
+              {f.meaning}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {live.curve && live.curve.length > 1 && (
+        <div className="mt-9">
+          <h3 className="mb-3 text-lg font-semibold">Growth since the start</h3>
+          <Sparkline curve={live.curve} w={800} h={200} fluid />
+        </div>
+      )}
+      {stats.length > 0 && (
+        <dl className="mt-7 flex flex-wrap gap-x-14 gap-y-4 border-t pt-5">
+          {stats.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[15px] text-muted-foreground">{k}</dt>
+              <dd className="font-display text-[22px] font-semibold leading-tight">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="mt-5 text-sm text-muted-foreground">
+        Source: MQL5 signal data{live.stats_updated_at && `, ${shortDate(live.stats_updated_at)}`}.
+        The figures come from a public signal, not from a Top10EA test account. Past performance
+        does not guarantee future results.
+      </p>
+    </section>
+  );
+}
+
 // ─── Main page component ──────────────────────────────────────────────────────
 
 function ProductPage() {
   const p = Route.useLoaderData();
-  const { data: all } = useSuspenseQuery(productsQuery());
-  const [tab, setTab] = useState<Tab>("Description");
+  const live = useRankings(p.rankings)?.find((r) => r.product.slug === p.slug) ?? null;
+  const tool = toHomeTool(p);
   // Root preloads this list for the nav, so it is normally already cached.
   const { data: eaCats } = useQuery(eaCategoriesQuery());
   const catName = (slug: string | null) => eaCats?.find((c) => c.slug === slug)?.name;
@@ -671,135 +752,194 @@ function ProductPage() {
       }),
     ),
   ];
-
-  function handleBuyClick() {
-    trackBuyClick(p.slug, "product_page");
-  }
-  const related = all
-    .filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c)))
-    .slice(0, 4);
+  const buyClick = () => trackBuyClick(p.slug, "product_page");
+  // "Name EA Review: What it does" reads as a title and a subtitle.
+  const h1 = pickH1(p.meta_title, `${p.name} ${p.version}`) ?? p.name;
+  const [title, ...sub] = h1.split(/: +/);
+  const sr = p.set_review_data;
+  const needs = knownFacts(sr?.requirements_table);
+  const facts = [
+    tool.line,
+    p.version && `version ${p.version.replace(/^v/i, "")}`,
+    ...catNames,
+  ].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <ProductArt p={p} large />
-        <div>
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">
-              -{discount(p)}%
-            </span>
-            {catNames.map((name) => (
-              <span key={name} className="rounded-full border px-3 py-1 text-xs">
-                {name}
-              </span>
-            ))}
-          </div>
-          <h1 className="mt-4 text-4xl font-bold">
-            {pickH1(p.meta_title, `${p.name} ${p.version}`)}
-          </h1>
-          {p.rating > 0 && (
-            <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-              <Star className="h-4 w-4 fill-primary text-primary" /> {p.rating}
-            </div>
-          )}
-          <EaSku sku={p.sku} />
-          <div className="mt-6 flex items-end gap-3">
-            <span className="text-4xl font-bold text-primary">{money(p.sale_price)}</span>
-            <span className="pb-1 text-lg text-muted-foreground line-through">
-              {money(p.price)}
-            </span>
-          </div>
-          {p.growth > 0 && (
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              {[
-                ["Growth", `+${p.growth}%`],
-                ["Max DD", `${p.drawdown}%`],
-                ["Platform", p.platform],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-xl border bg-card p-3">
-                  <p className="text-xs text-muted-foreground">{k}</p>
-                  <p className={`font-bold ${k === "Growth" ? "text-gain" : ""}`}>{v}</p>
-                </div>
-              ))}
-            </div>
-          )}
-          <LiveSignalLink url={p.live_signal_url} />
-          <BuyButton
-            buyUrl={p.buy_url ?? null}
-            eaName={p.name}
-            variant="primary"
-            className="mt-8"
-            onBeforeNavigate={handleBuyClick}
+    <div>
+      <section className="bg-hero">
+        <div
+          className={`${wrapCls} grid items-center gap-x-[clamp(2rem,5vw,5rem)] gap-y-8 pb-[clamp(2.5rem,4.6vw,4.25rem)] pt-[clamp(1.5rem,2.6vw,2.4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]`}
+        >
+          <ProductArt
+            src={p.thumbnail_url}
+            name={p.name}
+            alt={p.name}
+            className="max-w-[540px] rounded-3xl"
           />
-          <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-            {p.features.slice(0, 3).map((f) => (
-              <li key={f} className="flex gap-2">
-                <Check className="h-4 w-4 text-gain" />
-                {f}
-              </li>
-            ))}
-          </ul>
-          {p.vendor_url && (
-            <a
-              href={p.vendor_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-            >
-              View on vendor site <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
-          {p.short_description && (
-            <p className="mt-5 text-sm leading-6 text-foreground/75 border-t border-border/40 pt-5">
-              {p.short_description}
-            </p>
-          )}
+          <div className="min-w-0">
+            <Crumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "All Tools", href: "/tools" },
+                { label: p.name },
+              ]}
+            />
+            <h1 className={cn(h1Cls, "mt-4 text-[clamp(2.4rem,4.4vw,4rem)] leading-none")}>
+              {title}
+              {sub.length > 0 && (
+                <>
+                  <span className="sr-only">: </span>
+                  <span className="mt-3.5 block text-[clamp(1.3rem,1.9vw,1.7rem)] leading-tight tracking-[-0.015em] text-muted-foreground">
+                    {sub.join(": ")}
+                  </span>
+                </>
+              )}
+            </h1>
+            <p className="mt-4 text-[15px] text-muted-foreground">{facts.join(", ")}</p>
+            <EaSku sku={p.sku} />
+            {p.rating > 0 && <p className="mt-1 text-[15px]">Rated {p.rating} out of 5</p>}
+            {p.growth > 0 && !(live && hasFigures(live)) && (
+              <p className="mt-1 text-[15px]">
+                Myfxbook: Gain <strong>{shortPct(p.growth)}</strong>, Max DD{" "}
+                <strong>{shortPct(p.drawdown)}</strong>
+              </p>
+            )}
+            {p.short_description && (
+              <p className="mt-5 max-w-[36em] text-pretty text-lg">{p.short_description}</p>
+            )}
+            {p.features.length > 0 && (
+              <ul className="mt-5 space-y-2">
+                {p.features.slice(0, 3).map((f) => (
+                  <li key={f} className="flex gap-2.5">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Price tool={tool} className="text-[40px]" />
+              <BuyButton
+                buyUrl={tool.buyUrl}
+                eaName={p.name}
+                variant="large"
+                className="max-w-[320px] flex-[1_1_220px]"
+                onBeforeNavigate={buyClick}
+              />
+            </div>
+            <RiskWarning className="mt-3.5 max-w-[46em]" />
+            <LiveRank url={p.live_signal_url} live={live} />
+            {p.vendor_url && (
+              <a
+                href={p.vendor_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-5 inline-flex min-h-11 items-center gap-1.5 text-[15px] ${linkCls}`}
+              >
+                View on vendor site <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
+
+      {live && <LiveNumbers live={live} />}
 
       {!!p.extended?.images?.length && (
-        <ImageGallery images={p.extended.images} />
-      )}
-
-      <div className="mt-16">
-        <div className="flex gap-2 border-b overflow-x-auto">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium ${
-                tab === t
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="py-10">
-          {tab === "Description" && (
-            <DescriptionTab ext={p.extended} description={p.description} />
-          )}
-          {tab === "Features" && <FeaturesTab features={p.features} ext={p.extended} />}
-          {tab === "Set Review" && (
-            <SetReviewTab sr={p.set_review_data} vendorUrl={p.vendor_url} productSlug={p.slug} setReviewSlug={p.set_review_slug} />
-          )}
-        </div>
-      </div>
-
-      {related.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-6 text-2xl font-bold">Related products</h2>
-          <RiskWarning className="mb-4" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((r) => (
-              <ProductCard key={r.id} p={r} />
-            ))}
+        <section className={`${wrapCls} ${sectionCls}`}>
+          <div className={splitCls}>
+            <div>
+              <h2 className={h2Cls}>Screenshots</h2>
+              <p className={`mt-3 ${leadCls}`}>
+                Results and settings, as supplied. Select a picture to open it in full size.
+              </p>
+            </div>
+            <ImageGallery images={p.extended.images} />
           </div>
         </section>
       )}
-      <BuyButtonSticky buyUrl={p.buy_url ?? null} eaName={p.name} onBeforeNavigate={handleBuyClick} />
+
+      <MoreFeatures features={p.features} ext={p.extended} />
+
+      {(needs.length > 0 || p.set_review_slug) && (
+        <section className={`${wrapCls} ${sectionCls}`}>
+          <div className={splitCls}>
+            <div>
+              <h2 className={h2Cls}>
+                {needs.length > 0 ? "What you need to run it" : "Know the settings first"}
+              </h2>
+              <p className={`mt-3 ${leadCls}`}>
+                {needs.length > 0
+                  ? "These values come from our settings review."
+                  : "Our settings review explains the inputs and how to load them."}
+              </p>
+              {p.set_review_slug && (
+                <Link
+                  to="/setting-reviews/$slug"
+                  params={{ slug: p.set_review_slug }}
+                  search={{ preview_token: undefined }}
+                  className={`mt-6 ${btnSoft}`}
+                >
+                  Read the settings guide
+                </Link>
+              )}
+            </div>
+            {needs.length > 0 && <FactTable rows={needs} />}
+          </div>
+        </section>
+      )}
+
+      <DescriptionTab ext={p.extended} description={p.description} />
+
+      {sr && !p.set_review_slug && (
+        <section className={`${wrapCls} ${sectionCls}`}>
+          <h2 className={`mb-8 ${h2Cls}`}>Settings review</h2>
+          <SetReview sr={sr} />
+        </section>
+      )}
+
+      {p.related.length > 0 && (
+        <section className={`${wrapCls} ${sectionCls}`}>
+          <h2 className={h2Cls}>Compare it with</h2>
+          <RiskWarning className="mt-4" />
+          <ul className="mt-8 grid gap-x-12 gap-y-9 lg:grid-cols-2">
+            {p.related.map((r) => (
+              <ProductRow key={r.tool.slug} tool={r.tool} note={r.note} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className={endCls} />
+      {tool.buyUrl ? (
+        <ClosingBand
+          title={p.name}
+          note={<RiskWarning className="mt-4 max-w-[46em] text-mint-foreground" />}
+        >
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <p className="font-display text-4xl font-semibold leading-none">
+              {money(p.sale_price)}{" "}
+              {p.price > p.sale_price && (
+                <s className="font-sans text-base font-normal">{money(p.price)}</s>
+              )}
+            </p>
+            <BuyButton
+              buyUrl={tool.buyUrl}
+              eaName={p.name}
+              variant="onMint"
+              className="min-w-[180px]"
+              onBeforeNavigate={buyClick}
+            />
+          </div>
+        </ClosingBand>
+      ) : (
+        <ClosingBand title="Compare every tool">
+          <Link to="/tools" className={mintButton}>
+            See all tools
+          </Link>
+        </ClosingBand>
+      )}
+      <BuyButtonSticky buyUrl={tool.buyUrl} eaName={p.name} onBeforeNavigate={buyClick} />
     </div>
   );
 }

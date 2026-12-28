@@ -103,6 +103,8 @@ export interface Product {
   market: string;
   categories: string[];
   ea_categories?: string[] | undefined;
+  /** Pair slugs, e.g. "xauusd". */
+  currency_pairs?: string[] | undefined;
   price: number;
   sale_price: number;
   growth: number;

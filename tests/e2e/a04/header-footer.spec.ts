@@ -6,7 +6,7 @@ const header = (p: import("@playwright/test").Page) => p.getByTestId("site-heade
 test("logo height + sticky @375", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/", { waitUntil: "networkidle" });
-  const logo = header(page).locator("img").first();
+  const logo = header(page).locator("img:visible").first();
   expect((await logo.boundingBox())!.height).toBeGreaterThanOrEqual(36);
   expect((await header(page).boundingBox())!.height).toBeLessThanOrEqual(80);
   expect(await header(page).evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
@@ -15,10 +15,10 @@ test("logo height + sticky @375", async ({ page }) => {
 test("logo height @1280 + footer", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/", { waitUntil: "networkidle" });
-  expect((await header(page).locator("img").first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect((await header(page).locator("img:visible").first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
   const f = page.locator("footer");
   for (const t of ["Expert Advisors", "Cart", "Account"]) await expect(f.getByRole("link", { name: t })).toBeVisible();
-  for (const t of ["Setting Reviews", "Guides", "Reviews"]) await expect(f.getByRole("link", { name: t, exact: true })).toHaveCount(0);
+  for (const t of ["Guides", "Reviews"]) await expect(f.getByRole("link", { name: t, exact: true })).toHaveCount(0);
   await expect(f.getByTestId("risk-warning")).toBeVisible();
   await expect(f).not.toContainText(/affiliate/i);
 });

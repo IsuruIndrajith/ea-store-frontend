@@ -31,16 +31,16 @@ test("homepage x20 reload — zero console errors", async ({ page }) => {
   }
 });
 
-// ─── Backend 500 — HomeError component shown ─────────────────────────────────
+// ─── Backend 500 — error page shown ─────────────────────────────────
 
-test("backend 500 — HomeError component is shown", async ({ page }) => {
+test("backend 500 — error page is shown", async ({ page }) => {
   // Intercept the /api/products call and return 500
   await page.route("**/api/products", (route) =>
     route.fulfill({ status: 500, body: JSON.stringify({ message: "Server error" }) })
   );
   await page.goto(BASE_URL);
-  await expect(page.locator("text=Store backend not reachable")).toBeVisible();
-  await expect(page.locator("button", { hasText: "Refresh" })).toBeVisible();
+  await expect(page.locator("text=We could not load this page")).toBeVisible();
+  await expect(page.locator("button", { hasText: "Try again" })).toBeVisible();
 });
 
 // ─── Slow backend — loading state shown, page eventually renders ─────────────

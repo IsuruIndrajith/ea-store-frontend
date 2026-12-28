@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Mail, Send } from "lucide-react";
-import { InfoPage } from "@/components/InfoPage";
+import { Check } from "lucide-react";
+import { useState } from "react";
+import { focusRing } from "@/components/home/focus";
+import { ChoiceButtons, h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
+import { endCls, leadCls, linkCls, PageHero, splitCls } from "@/components/PageParts";
 import { BRAND } from "@/config/brand";
 import { breadcrumbLd, organizationLd, pageHead } from "@/lib/seo";
 
@@ -35,58 +38,102 @@ export const Route = createFileRoute("/contact-us")({
   component: ContactPage,
 });
 
-const card = "flex gap-4 rounded-2xl border border-border/60 bg-card p-5";
+const NEED = {
+  "An order": ["Your order number", "The email you used at checkout"],
+  "Installing an EA": [
+    "The EA name and version",
+    "Your platform, MT4 or MT5, and your broker",
+    "Screenshots of the Experts and Journal tabs in MetaTrader",
+  ],
+  "A refund": [
+    "Your order number and checkout email",
+    "A short description of the problem, with screenshots if you can",
+  ],
+};
+type Topic = keyof typeof NEED;
+
+const bigLink = `inline-block py-1 font-display text-[clamp(1.6rem,6vw,5.4rem)] font-semibold leading-[1.1] tracking-[-0.045em] text-primary underline decoration-[3px] underline-offset-[0.14em] [overflow-wrap:anywhere] ${focusRing}`;
 
 function ContactPage() {
-  const rows = [
-    { icon: Mail, label: "Email", value: <a href={`mailto:${C.email}`}>{C.email}</a> },
-    {
-      icon: Send,
-      label: "Telegram (fastest)",
-      value: (
-        <a href={C.telegramUrl} target="_blank" rel="noopener noreferrer">
-          {C.telegram}
-        </a>
-      ),
-    },
-    { icon: Clock, label: "Support hours", value: `${C.hours}. We respond immediately.` },
-  ];
+  const [topic, setTopic] = useState<Topic>("An order");
   return (
-    <InfoPage heading="Contact Us" intro={INTRO}>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {rows.map(({ icon: Icon, label, value }) => (
-          <div key={label} className={card}>
-            <Icon className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden />
-            <div>
-              <p className="text-sm font-semibold">{label}</p>
-              <div className="mt-1 text-sm text-muted-foreground">{value}</div>
-            </div>
+    <>
+      <PageHero
+        crumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+        heading="Talk to our support team"
+        intro={`Open ${C.hours}. We respond immediately, and Telegram is the fastest.`}
+      >
+        <div className="mt-[clamp(2.1rem,4.6vw,4.25rem)] flex flex-col gap-[clamp(1.25rem,2.6vw,2.25rem)]">
+          <div>
+            <p className="text-[17px] font-semibold">Telegram</p>
+            <a href={C.telegramUrl} target="_blank" rel="noopener noreferrer" className={bigLink}>
+              {C.telegram}
+            </a>
           </div>
-        ))}
-      </div>
+          <div>
+            <p className="text-[17px] font-semibold">Email</p>
+            <a href={`mailto:${C.email}`} className={bigLink}>
+              {C.email}
+            </a>
+          </div>
+        </div>
+      </PageHero>
 
-      <h2>To help us answer faster</h2>
-      <ul>
-        <li>For order questions, include your order number and the email used at checkout.</li>
-        <li>
-          For installation help, tell us the EA name, version, platform (MT4 or MT5) and broker.
-        </li>
-        <li>
-          Screenshots of the Experts and Journal tabs in MetaTrader help us find problems quickly.
-        </li>
-      </ul>
+      <section
+        className={`${wrapCls} ${sectionCls} grid gap-x-[clamp(2.5rem,6vw,6rem)] gap-y-8 lg:grid-cols-[1fr_1.2fr]`}
+      >
+        <div>
+          <h2 className={h2Cls}>What is it about?</h2>
+          <p className={`mt-3.5 ${leadCls}`}>
+            Pick one to see what to send, so we can answer in one go.
+          </p>
+          <div className="mt-6">
+            <ChoiceButtons
+              label="Topic"
+              options={Object.keys(NEED) as Topic[]}
+              value={topic}
+              onChange={setTopic}
+            />
+          </div>
+        </div>
+        <div
+          aria-live="polite"
+          className="min-h-[230px] rounded-2xl bg-card p-[clamp(1.4rem,2.8vw,2.4rem)]"
+        >
+          <h3 className="text-2xl font-semibold">Please include</h3>
+          <ul className="mt-4 space-y-3.5 text-lg">
+            {NEED[topic].map((n) => (
+              <li key={n} className="flex gap-3">
+                <Check className="mt-1 size-[22px] shrink-0 text-primary" aria-hidden="true" />
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <h2>Refunds and policies</h2>
-      <p>
-        Before requesting a refund, please read our{" "}
-        <Link to="/refund-and-returns-policy">Refund and Returns Policy</Link>. You can also review
-        our <Link to="/terms-and-conditions">Terms and Conditions</Link> and{" "}
-        <Link to="/privacy-policy">Privacy Policy</Link>.
-      </p>
-      <p className="text-sm text-muted-foreground">
-        We do not provide personal investment advice or manage accounts, and we will never ask for
-        your trading account password.
-      </p>
-    </InfoPage>
+      <section className={`${wrapCls} ${sectionCls} ${endCls}`}>
+        <div className={splitCls}>
+          <h2 className={h2Cls}>What we cannot help with</h2>
+          <div className="space-y-4 text-lg">
+            <p className="text-pretty">
+              We do not give personal investment advice or manage accounts. We will never ask for
+              your trading account password.
+            </p>
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/refund-and-returns-policy" className={linkCls}>
+                Refund policy
+              </Link>
+              <Link to="/terms-and-conditions" className={linkCls}>
+                Terms and conditions
+              </Link>
+              <Link to="/privacy-policy" className={linkCls}>
+                Privacy policy
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

@@ -36,7 +36,7 @@ export function AccountPanel({ d }: { d: SignalDetail }) {
   const max = Math.max(0, ...money.map(([, v]) => Math.abs(v ?? 0)));
   const rows = [
     {
-      label: "Growth",
+      label: "Gain",
       v: d.growth_pct,
       text: pct(d.growth_pct, true),
       width: 100,
@@ -51,14 +51,16 @@ export function AccountPanel({ d }: { d: SignalDetail }) {
     })),
   ];
   return (
-    <dl className="space-y-3 rounded-xl border bg-card p-4" data-testid="account-panel">
+    <dl className="space-y-3 rounded-2xl bg-card p-4 sm:p-6" data-testid="account-panel">
       {rows.map(({ label, v, text, width, signed }) => (
-        <div key={label} data-testid="account-row">
-          <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className={`font-semibold ${signed ? tone(v) : ""}`}>{text}</dd>
-          </div>
-          <div className="mt-1 h-1.5 rounded-full bg-muted" aria-hidden="true">
+        <div
+          key={label}
+          data-testid="account-row"
+          className="flex flex-wrap justify-between gap-x-3 text-sm"
+        >
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className={`font-semibold ${signed ? tone(v) : ""}`}>{text}</dd>
+          <dd className="mt-1 h-1.5 w-full rounded-full bg-muted" aria-hidden="true">
             {v != null && (
               <div
                 data-testid="account-bar"
@@ -68,7 +70,7 @@ export function AccountPanel({ d }: { d: SignalDetail }) {
                 style={{ width: `${width}%` }}
               />
             )}
-          </div>
+          </dd>
         </div>
       ))}
     </dl>
@@ -122,7 +124,7 @@ export function SignalRadar({ d }: { d: SignalDetail }) {
   const values = Object.fromEntries(data.map((a) => [a.axis, pct(a.value)]));
   return (
     <div
-      className="rounded-xl border bg-card p-4"
+      className="rounded-2xl bg-card p-4 sm:p-6"
       data-testid="signal-radar"
       role="img"
       aria-label={`Signal profile. ${data.map((a) => `${a.axis} ${values[a.axis]}`).join(", ")}.`}
@@ -216,9 +218,7 @@ export function GrowthChart({
   const xStep = Math.max(1, niceStep(last.trade - first.trade, 8));
   return (
     <figure data-testid="growth-chart">
-      <div className="text-right text-xs" style={{ color: BLUE }}>
-        Growth, %
-      </div>
+      <div className="text-right text-xs text-[#0A84FF] light:text-blue-700">Growth, %</div>
       <div
         role="img"
         aria-label={`Growth chart: ${pct(last.growth, true)} growth, ${count} trades, ${first.date} to ${last.date}.`}
