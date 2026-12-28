@@ -458,7 +458,7 @@ Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed
 
 ## 8. All other pages (2026-12-28)
 
-Same tokens and shapes as section 7. Shared parts live in `src/components/PageParts.tsx`: button and chip classes, `Crumbs`, `PageHero`, `ClosingBand`, `DeepBand`, `FaqList`, `FactTable`, `DropGainBars` with `DropGainLegend`, `MessagePage`. Use these before writing new markup.
+Same tokens and shapes as section 7. Shared parts live in `src/components/PageParts.tsx`: button and chip classes, `Crumbs`, `PageHero`, `ClosingBand`, `DeepBand`, `FaqList`, `FactTable`, `Figures`, `CardFigures` and `FiguresNote` (the five live figures), `MessagePage`. Use these before writing new markup.
 
 | Page | Built from |
 |---|---|
@@ -471,7 +471,7 @@ Same tokens and shapes as section 7. Shared parts live in `src/components/PagePa
 | 404 and errors | `MessagePage`; `defaultErrorComponent` in `router.tsx` covers every route without its own |
 
 **Rules**
-- Largest drop and average gain share one scale (`barScale`). Show the drop first.
+- Live figures always use the same five names and order: Monthly gain, Max DD, Gain, Profit factor, Days in history. They come from `FIGURES` in `lib/home.ts`. Unknown values say n/a. Max DD text uses `text-loss-ink`.
 - A tool with no scored signal says so. Never fill the gap with a guess.
 - Error screens use plain words. The technical message goes to the console only.
 - Pictures inside markdown are `<span>` wrappers, because a `<figure>` in a `<p>` breaks hydration.

@@ -36,7 +36,7 @@ export function AccountPanel({ d }: { d: SignalDetail }) {
   const max = Math.max(0, ...money.map(([, v]) => Math.abs(v ?? 0)));
   const rows = [
     {
-      label: "Growth",
+      label: "Gain",
       v: d.growth_pct,
       text: pct(d.growth_pct, true),
       width: 100,

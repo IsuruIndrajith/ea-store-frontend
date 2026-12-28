@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import type { RankedTool } from "@/lib/home";
+import { shortPct, type RankedTool } from "@/lib/home";
 import { focusRing } from "./focus";
 
 /** Step height in px by rank; the phone view scales it with --k. */
@@ -92,6 +92,11 @@ export function HomeStairs({ ranked }: { ranked: RankedTool[] }) {
                         {r.score != null && (
                           <span className="mt-1 block text-sm">Score {Math.round(r.score)}</span>
                         )}
+                        <span className="mt-1.5 hidden text-[13px] leading-snug lg:block">
+                          Monthly {shortPct(r.monthly_gain_pct)}
+                          <br />
+                          Max DD {shortPct(r.max_drawdown_pct)}
+                        </span>
                       </>
                     )}
                   </span>

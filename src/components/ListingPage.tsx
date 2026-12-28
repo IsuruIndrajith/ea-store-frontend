@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Product, SignalRow } from "@/lib/api";
 import {
-  barScale,
   btnPrimary,
   btnSoft,
   ClosingBand,
-  DropGainLegend,
+  FiguresNote,
   endCls,
   h1Cls,
   mintButton,
@@ -74,48 +73,37 @@ function Products({
   layout,
 }: Pick<ListingPageProps, "products" | "rankings" | "layout">) {
   const bySlug = new Map((rankings ?? []).map((r) => [r.product.slug, r]));
-  const max = barScale(rankings ?? []);
   const live = products
     .flatMap((p) => {
       const r = bySlug.get(p.slug);
-      return r ? [{ p, r }] : [];
+      return r?.score != null ? [{ p, r }] : [];
     })
     .sort((a, b) => a.r.rank - b.r.rank);
 
   if (layout !== "ranked" || live.length === 0)
     return (
       <>
-        <div className="flex flex-wrap items-start justify-between gap-x-7 gap-y-2">
-          <RiskWarning className="max-w-[62em] flex-[1_1_min(420px,100%)]" />
-          {live.length > 0 && <DropGainLegend />}
-        </div>
+        {live.length > 0 && <FiguresNote className="mb-2" />}
+        <RiskWarning className="max-w-[62em]" />
         <ul className={`mt-6 ${gridCls}`} data-testid="listing-grid">
           {products.map((p) => (
-            <ProductCard
-              key={p.id}
-              p={p}
-              live={bySlug.get(p.slug)}
-              max={max}
-              showResult={rankings != null}
-            />
+            <ProductCard key={p.id} p={p} live={bySlug.get(p.slug)} showResult={rankings != null} />
           ))}
         </ul>
       </>
     );
 
-  const rest = products.filter((p) => !bySlug.has(p.slug));
+  const rest = products.filter((p) => bySlug.get(p.slug)?.score == null);
   return (
     <div data-testid="listing-grid">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 className={h2Cls}>With a live result</h2>
-        <DropGainLegend />
-      </div>
+      <h2 className={h2Cls}>With a live result</h2>
       <RiskWarning className="mt-4" />
       <ol className="mt-5 flex flex-col gap-2.5">
         {live.map(({ p, r }) => (
-          <RankedProductRow key={p.id} p={p} live={r} max={max} />
+          <RankedProductRow key={p.id} p={p} live={r} />
         ))}
       </ol>
+      <FiguresNote className="mt-4" />
       {rest.length > 0 && (
         <div className={sectionCls}>
           <h2 className={h2Cls}>More tools</h2>

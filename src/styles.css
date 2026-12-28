@@ -40,6 +40,7 @@
   --color-step-open: var(--step-open);
   --color-step-open-foreground: var(--step-open-foreground);
   --color-loss: var(--loss);
+  --color-loss-ink: var(--loss-ink);
   --animate-climb: climb 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   @keyframes climb {
     from { transform: translateY(70%); }
@@ -92,6 +93,7 @@
   --step-open:         #152B41;
   --step-open-foreground: #93A8BD;
   --loss:              #FFA658;
+  --loss-ink:          #FFB273;   /* the same colour as text */
   --deep:              #0C3A30;
   --deep-muted:        #1D5B4C;
   --deep-muted-foreground: #BADBCF;
@@ -124,6 +126,7 @@
   --step-open:         #C9DED4;
   --step-open-foreground: #3F574D;
   --loss:              #EE8F3A;
+  --loss-ink:          #9A4A08;   /* readable on white and on --card */
 }
 /* Used together with .theme-dark. */
 .surface-deep {
@@ -139,6 +142,7 @@
   --deep-muted-foreground: #C3D1E2;
   --muted-foreground:  #C3D1E2;
   --loss:              #EE8F3A;
+  --loss-ink:          #FFB273;
 }
 
 @utility bg-gold    { background-image: var(--gradient-gold); }

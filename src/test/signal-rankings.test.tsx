@@ -127,10 +127,10 @@ describe("signal rankings", () => {
     const html = renderToStaticMarkup(
       <RankingsView rows={[row(1)]} sort="drawdown" onSort={() => {}} />,
     );
-    expect(html).toMatch(/<option value="drawdown" selected/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Max DD</);
     expect(html).not.toContain("More live-signal EAs");
   });
-  it("shows a dash for null values", () => {
+  it("shows n/a for null values", () => {
     const html = renderToStaticMarkup(
       <RankingsView
         rows={[row(1, { score: null, monthly_gain_pct: null, profit_factor: null, curve: null })]}
@@ -138,7 +138,7 @@ describe("signal rankings", () => {
         onSort={() => {}}
       />,
     );
-    expect(html).toContain("—");
+    expect(html).toContain(">n/a<");
     expect(html).not.toContain("NaN");
   });
   it("shows the empty state", () => {
@@ -153,6 +153,11 @@ describe("signal rankings", () => {
     expect(html).toContain("monthly-heatmap");
     expect(html).toContain("Source: MQL5 signal data.");
     expect(html).not.toContain("mql5.com");
+  });
+  it("detail shows the five figures at the top", () => {
+    const html = renderToStaticMarkup(<DetailView d={{ ...detail, days: 283 }} />);
+    const top = html.slice(html.indexOf('data-testid="figures"'), html.indexOf("How the account moved"));
+    for (const v of ["5%", "10%", "50%", "2.00", "283"]) expect(top).toContain(`>${v}</dd>`);
   });
   it("detail hides the heatmap when monthly_returns is null", () => {
     expect(
@@ -268,7 +273,7 @@ describe("signal growth details", () => {
   it("panel: order, money, negative profit, 0 is a value and null is a dash", () => {
     const rows = [...dom(full).querySelectorAll('[data-testid="account-row"]')];
     expect(rows.map((r) => r.querySelector("dt")?.textContent)).toEqual([
-      "Growth",
+      "Gain",
       "Profit",
       "Equity",
       "Balance",
@@ -373,12 +378,5 @@ describe("signal growth details", () => {
     expect(q(el, "account-panel")?.textContent).toContain("Balance—");
     expect(q(el, "signal-radar")).toBeNull();
     expect(q(el, "growth-fallback")).not.toBeNull();
-  });
-  it("table sparkline stays green", () => {
-    const html = renderToStaticMarkup(
-      <RankingsView rows={[row(1)]} sort="score" onSort={() => {}} />,
-    );
-    expect(html).toContain("stroke-emerald-600");
-    expect(html).not.toContain("0A84FF");
   });
 });

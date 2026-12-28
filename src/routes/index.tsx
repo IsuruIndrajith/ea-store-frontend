@@ -96,16 +96,17 @@ function Index() {
 
   const bySlug = new Map(tools.map((t) => [t.slug, t]));
   const ranked = (rankings.data ?? []).map((r) => ({ ...r, tool: bySlug.get(r.product.slug) }));
-  const top = ranked.slice(0, 10);
+  // Signals without a score come last in the API and have no place yet.
+  const top = ranked.filter((r) => r.score != null).slice(0, 10);
   const bestSelling = BEST_SELLING_SLUGS.flatMap((slug) => bySlug.get(slug) ?? []);
 
   return (
     <>
       <HomeStairs ranked={top} />
       <HomeRanking ranked={top} />
-      <BestSelling tools={bestSelling} />
+      <BestSelling tools={bestSelling} ranked={ranked} />
       <LowDrawdown ranked={ranked} />
-      <LatestTools tools={tools.slice(0, 4)} />
+      <LatestTools tools={tools.slice(0, 4)} ranked={ranked} />
       <ScoreExplained />
       <ToolFinder tools={tools} />
 
@@ -208,8 +209,8 @@ function Index() {
       </section>
 
       <ClosingBand title="Start at the top, then compare">
-        <a href={ranked.length > 0 ? "#ranking" : "/tools"} className={mintButton}>
-          {ranked.length > 0 ? "See the ranking" : "Browse all tools"}
+        <a href={top.length > 0 ? "#ranking" : "/tools"} className={mintButton}>
+          {top.length > 0 ? "See the ranking" : "Browse all tools"}
         </a>
       </ClosingBand>
     </>

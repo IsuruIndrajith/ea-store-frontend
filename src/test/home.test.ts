@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SCORE_WEIGHTS, type Product, type SignalRow } from "@/lib/api";
-import { findTools, lowDrawdown, shortPct, sortRanked, toHomeTool } from "@/lib/home";
+import { FIGURES, findTools, hasFigures, lowDrawdown, shortPct, sortRanked, toHomeTool } from "@/lib/home";
 import { THEME_KEY, THEME_SCRIPT } from "@/lib/theme";
 
 const row = (rank: number, dd: number | null, gain: number | null, weeks: number | null) =>
-  ({ rank, max_drawdown_pct: dd, monthly_gain_pct: gain, weeks }) as SignalRow;
+  ({ rank, max_drawdown_pct: dd, monthly_gain_pct: gain, weeks, growth_pct: null, profit_factor: null }) as SignalRow;
 const rows = [
   row(1, 25, 12.5, 60),
   row(2, 17.39, 26, 16),
@@ -28,9 +28,25 @@ const tool = (p: Partial<Record<keyof Product, unknown>>) =>
 describe("homepage data", () => {
   it("sorts each way and always puts unknown values last", () => {
     expect(ranks(sortRanked(rows, "Score"))).toBe("1,2,3,4,5");
-    expect(ranks(sortRanked(rows, "Smallest drop"))).toBe("3,2,1,5,4");
-    expect(ranks(sortRanked(rows, "Highest gain"))).toBe("2,5,1,3,4");
-    expect(ranks(sortRanked(rows, "Longest live"))).toBe("3,1,2,5,4");
+    expect(ranks(sortRanked(rows, "Max DD"))).toBe("3,2,1,5,4");
+    expect(ranks(sortRanked(rows, "Monthly gain"))).toBe("2,5,1,3,4");
+    expect(ranks(sortRanked(rows, "Days in history"))).toBe("3,1,2,5,4");
+    const more = [
+      { ...row(1, 1, 1, 1), growth_pct: 5, profit_factor: 1.2 },
+      { ...row(2, 1, 1, 1), growth_pct: 50, profit_factor: null },
+      { ...row(3, 1, 1, 1), growth_pct: null, profit_factor: 3 },
+    ];
+    expect(ranks(sortRanked(more, "Gain"))).toBe("2,1,3");
+    expect(ranks(sortRanked(more, "Profit factor"))).toBe("3,1,2");
+  });
+  it("prints the five figures; days come from the store, or from weeks with an older one", () => {
+    const r = { ...row(1, 35.3, 27.96, 51), growth_pct: 1703.2, profit_factor: 2.04, days: 359 };
+    const print = (x: SignalRow) => FIGURES.map((f) => f.value(x));
+    expect(print(r)).toEqual(["28%", "35.3%", "1,703%", "2.04", "359"]);
+    const { days: _days, ...old } = r;
+    expect(print(old)[4]).toBe("357");
+    expect(print(rows[3]!)).toEqual(Array(5).fill("n/a"));
+    expect([hasFigures(r), hasFigures(rows[3]!)]).toEqual([true, false]);
   });
   it("lists only measured drawdowns up to 25% as low", () => {
     expect(ranks(lowDrawdown(rows))).toBe("3,2,1");

@@ -8,13 +8,11 @@ import {
 } from "@/lib/api";
 import { BuyButton } from "@/components/BuyButton";
 import {
-  barScale,
   btnPlain,
   ClosingBand,
   Crumbs,
   DeepBand,
-  DropGainBars,
-  DropGainLegend,
+  Figures,
   endCls,
   FactTable,
   h1Cls,
@@ -26,10 +24,10 @@ import {
 import { RiskWarning } from "@/components/RiskWarning";
 import { AccountPanel, GrowthChart, SignalRadar } from "@/components/SignalGrowth";
 import { focusRing } from "@/components/home/focus";
-import { Art, h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
+import { Art, ChoiceButtons, h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
 import { ScoreExplained } from "@/components/home/ToolSections";
 import { DASH, pct, shortDate, tone } from "@/lib/format";
-import { shortPct } from "@/lib/home";
+import { FIGURES, hasFigures, shortPct } from "@/lib/home";
 
 const num = (v: number | null | undefined, d = 2, suffix = "") =>
   v == null || !Number.isFinite(v) ? DASH : `${v.toFixed(d)}${suffix}`;
@@ -139,32 +137,48 @@ function Stairs({ rows }: { rows: SignalRow[] }) {
   );
 }
 
-function RankList({ rows, max }: { rows: SignalRow[]; max: number }) {
+/** Desktop: one table-like line per EA. */
+const lineCls =
+  "lg:grid lg:grid-cols-[minmax(0,2.7fr)_1.3fr_.95fr_.8fr_.85fr_.95fr_.95fr_.85fr_.75fr] lg:items-center lg:gap-x-4";
+
+function RankList({ rows }: { rows: SignalRow[] }) {
   return (
-    <ol className="mt-5 flex flex-col gap-2.5">
-      {rows.map((r) => {
-        const p = r.product;
-        const facts = [
-          ["Weeks live", num(r.weeks, 0)],
-          ["Total growth", pct(r.growth_pct, true)],
-          ["Profit factor", num(r.profit_factor)],
-          ["Recovery factor", num(r.recovery_factor)],
-          ["Win rate", pct(r.win_rate_pct)],
-        ];
-        return (
-          <li
-            key={p.slug}
-            data-testid="ranking-row"
-            className="rounded-2xl bg-card px-4 py-5 lg:px-6"
-          >
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <div className="flex min-w-0 flex-[1_1_min(380px,100%)] items-center gap-4">
-                <span className="min-w-9 shrink-0 font-display text-[46px] font-bold leading-none tracking-[-0.04em]">
+    <>
+      <div
+        aria-hidden="true"
+        className={`mt-5 hidden border-b pb-3 text-sm leading-tight text-muted-foreground ${lineCls}`}
+      >
+        {[
+          "Tool",
+          "Score out of 100",
+          ...FIGURES.map((f) => f.label),
+          "Recovery factor",
+          "Win rate",
+        ].map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </div>
+      <ol className="mt-5 flex flex-col gap-2.5 lg:mt-0 lg:gap-0">
+        {rows.map((r) => {
+          const p = r.product;
+          const facts: [string, string][] = [
+            ...FIGURES.map((f): [string, string] => [f.label, f.value(r)]),
+            ["Recovery factor", r.recovery_factor?.toFixed(2) ?? "n/a"],
+            ["Win rate", shortPct(r.win_rate_pct)],
+          ];
+          return (
+            <li
+              key={p.slug}
+              data-testid="ranking-row"
+              className={`rounded-2xl bg-card px-4 py-5 lg:rounded-none lg:border-b lg:bg-transparent lg:px-0 lg:py-4 ${lineCls}`}
+            >
+              <div className="flex min-w-0 items-center gap-4">
+                <span className="min-w-8 shrink-0 font-display text-4xl font-bold leading-none tracking-[-0.04em]">
                   {r.rank}
                 </span>
-                <Art src={p.thumbnail_url} className="w-[76px] rounded-xl" />
+                <Art src={p.thumbnail_url} className="w-[68px] rounded-xl" />
                 <div className="min-w-0">
-                  <h3 className="text-xl font-semibold leading-tight">
+                  <h3 className="text-lg font-semibold leading-tight">
                     <Link
                       to="/live-signal-ea/$slug"
                       params={{ slug: p.slug }}
@@ -173,7 +187,7 @@ function RankList({ rows, max }: { rows: SignalRow[]; max: number }) {
                       {p.name}
                     </Link>
                   </h3>
-                  <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
                     <Link
                       to="/live-signal-ea/$slug"
                       params={{ slug: p.slug }}
@@ -194,37 +208,38 @@ function RankList({ rows, max }: { rows: SignalRow[]; max: number }) {
                   </p>
                 </div>
               </div>
-              <DropGainBars r={r} max={max} className="flex-[1.3_1_min(320px,100%)]" />
-              <div className="flex flex-[1_1_190px] items-center gap-3">
-                <span className="font-display text-[34px] font-semibold leading-none">
-                  {num(r.score, 0)}
+              <div className="mt-4 flex items-center gap-3 lg:mt-0">
+                <span className="min-w-8 font-display text-2xl font-semibold leading-none">
+                  {r.score == null ? "n/a" : Math.round(r.score)}
                 </span>
-                <span className="flex-1 text-sm text-muted-foreground">
-                  Score out of 100
-                  <span className="mt-1.5 block h-3 overflow-hidden rounded-[3px] bg-muted">
-                    <span
-                      className="block h-full bg-foreground"
-                      style={{ width: `${Math.min(100, Math.max(0, r.score ?? 0))}%` }}
-                    />
-                  </span>
+                <span className="text-sm text-muted-foreground lg:sr-only">out of 100</span>
+                <span
+                  aria-hidden="true"
+                  className="h-3 flex-1 overflow-hidden rounded-[3px] bg-muted"
+                >
+                  <span
+                    className="block h-full bg-foreground"
+                    style={{ width: `${Math.min(100, Math.max(0, r.score ?? 0))}%` }}
+                  />
                 </span>
               </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4 border-t pt-4">
-              <dl className="grid flex-[1_1_min(480px,100%)] grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
+              <dl data-testid="figures" className="mt-4 grid grid-cols-3 gap-3 lg:contents">
                 {facts.map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-sm text-muted-foreground">{k}</dt>
-                    <dd className="text-[17px] font-semibold">{v}</dd>
+                    <dt className="text-[13px] text-muted-foreground lg:sr-only">{k}</dt>
+                    <dd
+                      className={`font-display text-lg font-semibold leading-tight ${k === "Max DD" ? "text-loss-ink" : ""}`}
+                    >
+                      {v}
+                    </dd>
                   </div>
                 ))}
               </dl>
-              {r.curve && r.curve.length > 1 && <Sparkline curve={r.curve} w={150} h={40} />}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 
@@ -241,12 +256,21 @@ export function LiveSignalLink({ url }: { url?: string | null | undefined }) {
   ) : null;
 }
 
-const COLUMNS = [
-  ["Largest drop", "The deepest fall of the account from its highest point. Smaller is calmer."],
-  ["Profit factor", "Money won divided by money lost. Below 1, the account lost money."],
+/** What a buyer should know about a figure, next to its plain meaning. */
+const MORE: Partial<Record<string, string>> = {
+  "Monthly gain": "A single month can be far better or worse.",
+  "Max DD": "Short for maximum drawdown. Smaller is calmer.",
+  Gain: "A long record has had more time to grow.",
+  "Profit factor":
+    "Below 1, the trades lost money. A very high number usually means few losing trades so far.",
+  "Days in history":
+    "MQL5 counts whole weeks, so this can be a few days off. More days make the other figures easier to trust.",
+};
+const COLUMNS: [string, string][] = [
+  ...FIGURES.map((f): [string, string] => [f.label, `${f.meaning} ${MORE[f.label] ?? ""}`]),
   [
     "Recovery factor",
-    "Profit divided by the largest drop. Higher means it earned its losses back more times.",
+    "Profit divided by the Max DD. Higher means it earned its losses back more times.",
   ],
   [
     "Win rate",
@@ -267,7 +291,6 @@ export function RankingsView({
 }) {
   const top = rows.slice(0, 10);
   const rest = rows.slice(10);
-  const max = barScale(rows);
   const open = 10 - rows.length;
   const updated = rows
     .map((r) => r.stats_updated_at)
@@ -306,45 +329,32 @@ export function RankingsView({
           <>
             <section data-testid="top-10">
               <h2 className={h2Cls}>Top 10 live-signal EAs</h2>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
-                <div className="flex items-center gap-3">
-                  <label htmlFor="signal-sort" className="font-medium">
-                    Sort by
-                  </label>
-                  <select
-                    id="signal-sort"
-                    data-testid="sort-select"
-                    value={sort}
-                    onChange={(e) => onSort(e.target.value as SignalSort)}
-                    className={`min-h-12 rounded-lg border border-input bg-background px-3.5 text-base ${focusRing}`}
-                  >
-                    {SIGNAL_SORTS.map(([v, l]) => (
-                      <option key={v} value={v}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <DropGainLegend />
+              <div className="mt-6">
+                <ChoiceButtons
+                  label="Sort the ranking"
+                  options={SIGNAL_SORTS.map(([, l]) => l)}
+                  value={SIGNAL_SORTS.find(([v]) => v === sort)![1]}
+                  onChange={(l) => onSort(SIGNAL_SORTS.find((x) => x[1] === l)![0])}
+                />
               </div>
               <RiskWarning className="mt-4" />
-              <RankList rows={top} max={max} />
+              <RankList rows={top} />
               {open > 0 && (
                 <p className="mt-6 max-w-[46em] text-pretty text-[17px]">
                   {open === 1 ? "Place 10 is" : `Places ${rows.length + 1} to 10 are`} open. An EA
-                  joins the list only when it has a live signal we can score.
+                  joins the list when it has a live signal.
                 </p>
               )}
             </section>
             {rest.length > 0 && (
               <section data-testid="more-signals" className={sectionCls}>
                 <h2 className={h2Cls}>More live-signal EAs</h2>
-                <RankList rows={rest} max={max} />
+                <RankList rows={rest} />
               </section>
             )}
             <p className="mt-3 text-sm text-muted-foreground">
-              Source: MQL5 signal data{updated && `, updated ${shortDate(updated)}`}. All bars use
-              the same scale. A dash means the signal does not report that figure.
+              Source: MQL5 signal data{updated && `, updated ${shortDate(updated)}`}. n/a means the
+              figure is not known yet.
             </p>
           </>
         )}
@@ -442,12 +452,10 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
   const hold = d.avg_holding_hours;
   const drop = d.max_drawdown_pct;
   const subtitle = [
-    d.weeks != null && `${Math.round(d.weeks)} weeks live`,
     d.trades != null && `${d.trades.toLocaleString("en-US")} trades`,
     !!d.symbols?.length && `on ${d.symbols.join(", ")}`,
   ].filter(Boolean);
   const facts: [string, string][] = [
-    ["Average gain per month", pct(d.monthly_gain_pct, true)],
     ["Trades per week", num(d.trades_per_week, 1)],
     [
       "Average time in a trade",
@@ -487,7 +495,10 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
               {p.name}
               {p.version ? ` v${p.version.replace(/^v/i, "")}` : ""} live result
             </h1>
-            {subtitle.length > 0 && <p className={`mt-4 ${leadCls}`}>{subtitle.join(", ")}</p>}
+            {subtitle.length > 0 && <p className={`mt-4 ${leadCls}`}>{subtitle.join(" ")}</p>}
+            {hasFigures(d) && (
+              <Figures r={d} className="mt-6 max-w-[620px]" valueCls="text-[28px]" />
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-3.5">
               <BuyButton
                 buyUrl={p.buy_url ?? null}
@@ -535,7 +546,7 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
             <p
               className={`font-display text-[clamp(2.1rem,3.7vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] ${tone(d.growth_pct)}`}
             >
-              {pct(d.growth_pct, true)} in total
+              Gain {shortPct(d.growth_pct)}
             </p>
           )}
         </div>
@@ -558,14 +569,14 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
               {shortPct(drop)}
             </p>
             <div className="flex-[1_1_min(420px,100%)]">
-              <h2 className={h2Cls}>The worst fall so far</h2>
+              <h2 className={h2Cls}>Max DD, the worst fall so far</h2>
               <p className={`mt-3.5 max-w-[32em] ${leadCls}`}>
                 The deepest fall from a high point. An account that stood at $1,000 would have shown{" "}
                 {usd(1000 - drop * 10)}. Your own fall can be deeper.
               </p>
               <div
                 role="img"
-                aria-label={`Largest drop: ${shortPct(drop)} of the account`}
+                aria-label={`Max DD: ${shortPct(drop)} of the account`}
                 className="mt-6 h-[26px] overflow-hidden rounded-[5px] bg-muted"
               >
                 <div

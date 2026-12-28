@@ -15,12 +15,13 @@ test("homepage wiring @1280", async ({ page, request }, info) => {
   const ranking = ((await (await request.get(`${API}/signal-rankings?sort=score`)).json()).data as {
     product: { slug: string; name: string };
     max_drawdown_pct: number | null;
-  }[]).slice(0, 10);
+    score: number | null;
+  }[]).filter((r) => r.score != null).slice(0, 10); // no score, no place
   const rows = page.getByTestId("home-ranking-row").locator("h3");
   await expect(rows).toHaveText(ranking.map((r) => r.product.name));
   await expect(page.getByTestId("home-step")).toHaveCount(ranking.length);
 
-  await page.getByRole("button", { name: "Smallest drop" }).click();
+  await page.getByRole("button", { name: "Max DD" }).click();
   await expect(rows.first()).toHaveText(
     [...ranking].sort((x, y) => (x.max_drawdown_pct ?? 999) - (y.max_drawdown_pct ?? 999))[0]!.product.name,
   );

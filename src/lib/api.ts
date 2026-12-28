@@ -1,4 +1,4 @@
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import {
   type Product,
   type Category,
@@ -293,12 +293,12 @@ export function imgUrl(path: string | null | undefined): string | undefined {
 export const SIGNAL_SORTS = [
   ["score", "Top10EA Score"],
   ["monthly_gain", "Monthly gain"],
-  ["growth", "Total growth"],
-  ["drawdown", "Lowest drawdown"],
+  ["drawdown", "Max DD"],
+  ["growth", "Gain"],
   ["profit_factor", "Profit factor"],
+  ["weeks", "Days in history"],
   ["recovery_factor", "Recovery factor"],
   ["win_rate", "Win rate"],
-  ["weeks", "Longest track record"],
 ] as const;
 export type SignalSort = (typeof SIGNAL_SORTS)[number][0];
 
@@ -322,6 +322,8 @@ export interface SignalRow {
   recovery_factor: N;
   win_rate_pct: N;
   weeks: N;
+  /** Missing from an older backend; read it through daysInHistory(). */
+  days?: N;
   trades: N;
   curve: number[] | null;
   updated_at: string | null;
@@ -382,6 +384,19 @@ export const optionalRankings = (queryClient: QueryClient): Promise<SignalRow[] 
   withCap(
     queryClient.ensureQueryData({ ...signalRankingsQuery(), retry: false, staleTime: 60_000 }),
   );
+/**
+ * The ranking from optionalRankings(), or the browser's own request when the server had to skip it.
+ * Its own query key: a late answer in the server's cache would make server and browser print different pages.
+ */
+export const useRankings = (loaded: SignalRow[] | null) => {
+  const late = useQuery({
+    ...signalRankingsQuery(),
+    queryKey: ["signal-rankings", "late"],
+    enabled: loaded == null,
+    staleTime: 60_000,
+  });
+  return loaded ?? late.data ?? null;
+};
 export const signalDetailQuery = (slug: string) =>
   queryOptions({
     queryKey: ["signal-rankings", "detail", slug],

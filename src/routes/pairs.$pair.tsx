@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { currencyPairsQuery, optionalRankings, productsPageQuery } from "@/lib/api";
+import { currencyPairsQuery, optionalRankings, productsPageQuery, useRankings } from "@/lib/api";
 import {
   ListingView,
   ListingPending,
@@ -50,13 +50,18 @@ export const Route = createFileRoute("/pairs/$pair")({
 });
 
 function PairPage() {
-  const { pair, data, rankings, siblings } = Route.useLoaderData();
+  const { pair, data, rankings: loaded, siblings } = Route.useLoaderData();
+  const rankings = useRankings(loaded);
   const base = `/pairs/${pair.slug}`;
   return (
     <ListingView
       heading={pair.heading ?? pair.symbol}
       intro={pair.intro ?? `Trading tools that list ${pair.symbol} as a supported pair.`}
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Currency Pairs" }, { label: pair.symbol }]}
+      breadcrumbs={[
+        { label: "Home", href: "/" },
+        { label: "Currency Pairs" },
+        { label: pair.symbol },
+      ]}
       data={data}
       rankings={rankings}
       heroExtra={<SiblingChips label="Currency pairs" items={siblings} current={base} />}

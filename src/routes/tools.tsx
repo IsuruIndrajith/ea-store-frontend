@@ -5,6 +5,7 @@ import {
   currencyPairsQuery,
   eaCategoriesQuery,
   optionalRankings,
+  useRankings,
   productsPageQuery,
   type ProductListParams,
 } from "@/lib/api";
@@ -67,7 +68,8 @@ const field =
   "min-h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function ToolsPage() {
-  const { data, rankings } = Route.useLoaderData();
+  const { data, rankings: loaded } = Route.useLoaderData();
+  const rankings = useRankings(loaded);
   const search = Route.useSearch();
   const { data: cats } = useSuspenseQuery(eaCategoriesQuery());
   const { data: pairs } = useSuspenseQuery(currencyPairsQuery());

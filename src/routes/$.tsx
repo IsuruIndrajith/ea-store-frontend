@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { eaCategoriesQuery, optionalRankings, productsPageQuery } from "@/lib/api";
+import { eaCategoriesQuery, optionalRankings, productsPageQuery, useRankings } from "@/lib/api";
 import {
   ListingView,
   ListingPending,
@@ -64,7 +64,8 @@ export const Route = createFileRoute("/$")({
 });
 
 function CategoryListing() {
-  const { cat, parent, data, rankings, siblings } = Route.useLoaderData();
+  const { cat, parent, data, rankings: loaded, siblings } = Route.useLoaderData();
+  const rankings = useRankings(loaded);
   const base = `/${cat.path}`;
   return (
     <ListingView

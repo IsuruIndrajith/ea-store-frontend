@@ -26,7 +26,7 @@ test("shop: search and filters change the URL and keep each other", async ({ pag
 test("ranking opens a live result, sort goes into the URL", async ({ page }) => {
   await page.goto("/live-signal-ea");
   await page.waitForLoadState("networkidle");
-  await page.getByTestId("sort-select").selectOption("drawdown");
+  await page.getByRole("button", { name: "Max DD" }).click();
   await expect(page).toHaveURL(/sort=drawdown/);
   await page
     .getByTestId("ranking-row")

@@ -11,7 +11,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { shortPct } from "@/lib/home";
+import type { SignalRow } from "@/lib/api";
+import { daysInHistory, FIGURES } from "@/lib/home";
 import { cn } from "@/lib/utils";
 
 export const h1Cls =
@@ -197,65 +198,76 @@ export function FactTable({ rows, testId }: { rows: [string, ReactNode][]; testI
   );
 }
 
-export function DropGainLegend() {
+const figureTone = (label: string) => (label === "Max DD" ? "text-loss-ink" : "");
+
+/** All five figures; three per row on phones. */
+export function Figures({
+  r,
+  className,
+  valueCls = "text-[22px]",
+}: {
+  r: SignalRow;
+  className?: string;
+  valueCls?: string;
+}) {
   return (
-    <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted-foreground">
-      <span className="inline-flex items-center gap-2">
-        <span className="size-3.5 rounded-[3px] bg-loss" />
-        Largest drop
-      </span>
-      <span className="inline-flex items-center gap-2">
-        <span className="size-3.5 rounded-[3px] bg-primary" />
-        Average gain per month
-      </span>
-    </p>
+    <dl
+      data-testid="figures"
+      className={cn(
+        "grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-[84fr_62fr_72fr_86fr_98fr]",
+        className,
+      )}
+    >
+      {FIGURES.map((f) => (
+        <div key={f.label}>
+          <dt className="whitespace-nowrap text-sm text-muted-foreground">{f.label}</dt>
+          <dd
+            className={cn(
+              "font-display font-semibold leading-tight tracking-[-0.02em]",
+              valueCls,
+              figureTone(f.label),
+            )}
+          >
+            {f.value(r)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-interface DropGain {
-  max_drawdown_pct: number | null;
-  monthly_gain_pct: number | null;
+/** For cards: three figures, the other two in one line below. */
+export function CardFigures({ r, className }: { r: SignalRow; className?: string }) {
+  const days = daysInHistory(r);
+  const more = [
+    r.profit_factor != null && `Profit factor ${r.profit_factor.toFixed(2)}`,
+    days != null && `${days.toLocaleString("en-US")} days in history`,
+  ].filter(Boolean);
+  return (
+    <div data-testid="figures" className={className}>
+      <dl className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-3">
+        {FIGURES.slice(0, 3).map((f) => (
+          <div key={f.label} className="flex items-baseline justify-between gap-2 sm:block">
+            <dt className="whitespace-nowrap text-[13px] text-muted-foreground">{f.label}</dt>
+            <dd className={`font-display font-semibold leading-tight ${figureTone(f.label)}`}>
+              {f.value(r)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {more.length > 0 && <p className="mt-1.5 text-sm text-muted-foreground">{more.join(", ")}</p>}
+    </div>
+  );
 }
 
-/** One scale for every row, so the bars can be compared. */
-export const barScale = (rows: DropGain[]) =>
-  Math.max(1, ...rows.flatMap((r) => [r.max_drawdown_pct ?? 0, r.monthly_gain_pct ?? 0]));
-
-/** Drop to the left, monthly gain to the right. */
-export function DropGainBars({
-  r,
-  max,
-  className,
-}: {
-  r: DropGain;
-  max: number;
-  className?: string;
-}) {
-  // 60% leaves room for the number next to the longest bar.
-  const width = (v: number | null) => `${(Math.max(0, v ?? 0) / max) * 60}%`;
-  const drop = shortPct(r.max_drawdown_pct);
-  const gain = shortPct(r.monthly_gain_pct);
+/** What the figures mean and where they come from, for lists of tools. */
+export function FiguresNote({ className }: { className?: string }) {
   return (
-    <div
-      role="img"
-      aria-label={`Largest drop ${drop}. Average gain per month ${gain}.`}
-      className={cn("grid grid-cols-2 gap-1 text-[17px] font-semibold leading-none", className)}
-    >
-      <div className="flex items-center justify-end gap-2.5">
-        <span>{drop}</span>
-        <span
-          className="h-[30px] shrink-0 rounded-l-[5px] bg-loss"
-          style={{ width: width(r.max_drawdown_pct) }}
-        />
-      </div>
-      <div className="flex items-center gap-2.5">
-        <span
-          className="h-[30px] shrink-0 rounded-r-[5px] bg-primary"
-          style={{ width: width(r.monthly_gain_pct) }}
-        />
-        <span>{gain}</span>
-      </div>
-    </div>
+    <p className={cn("max-w-[62em] text-pretty text-sm text-muted-foreground", className)}>
+      Monthly gain is the average month since the start. Max DD is the deepest fall from the highest
+      point. Gain is the total since the start. Profit factor is the money won for every $1 lost.
+      n/a means the figure is not known yet. Source: MQL5 signal data.
+    </p>
   );
 }
 

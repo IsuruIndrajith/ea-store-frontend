@@ -10,6 +10,7 @@ import {
   imgUrl,
   money,
   optionalRankings,
+  useRankings,
   productQuery,
   productsQuery,
 } from "@/lib/api";
@@ -21,7 +22,7 @@ import type {
   SignalRow,
 } from "@/lib/api";
 import { shortDate } from "@/lib/format";
-import { shortPct, toHomeTool } from "@/lib/home";
+import { FIGURES, hasFigures, shortPct, toHomeTool } from "@/lib/home";
 import { knownFacts, splitSections } from "@/lib/mdTable";
 import { trackBuyClick } from "@/lib/trackBuyClick";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,6 @@ import { BuyButtonSticky } from "@/components/BuyButtonSticky";
 import { EaSku } from "@/components/EaSku";
 import { ListingError } from "@/components/ListingView";
 import {
-  barScale,
   btnPrimary,
   btnSoft,
   ClosingBand,
@@ -50,7 +50,7 @@ import {
 } from "@/components/PageParts";
 import { ProductArt, ProductRow } from "@/components/ProductCard";
 import { RiskWarning } from "@/components/RiskWarning";
-import { LiveSignalLink } from "@/components/SignalRankings";
+import { LiveSignalLink, Sparkline } from "@/components/SignalRankings";
 
 export const Route = createFileRoute("/product/$slug")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -70,10 +70,10 @@ export const Route = createFileRoute("/product/$slug")({
       .sort((a, b) => Number(!!b.buy_url) - Number(!!a.buy_url))
       .slice(0, 4)
       .map((x) => {
-        const rank = rankings?.find((r) => r.product.slug === x.slug)?.rank;
+        const rank = rankings?.find((r) => r.product.slug === x.slug && r.score != null)?.rank;
         return { tool: toHomeTool(x), note: rank ? `Number ${rank} in the live ranking` : undefined };
       });
-    return { ...p, related, live: rankings?.find((r) => r.product.slug === p.slug) ?? null };
+    return { ...p, related, rankings };
   },
   head: ({ loaderData: p, match }) => {
     if (!p) return {};
@@ -657,9 +657,9 @@ function SetReview({ sr }: { sr: SetReviewData }) {
   );
 }
 
-/** Its place in the live ranking, or a plain link when the ranking did not load. */
+/** Its place in the live ranking, or a plain link while it has none. */
 function LiveRank({ url, live }: { url: string | null | undefined; live: SignalRow | null }) {
-  if (!live) return <LiveSignalLink url={url} />;
+  if (live?.score == null) return <LiveSignalLink url={url} />;
   return (
     <Link
       to="/live-signal-ea/$slug"
@@ -673,72 +673,58 @@ function LiveRank({ url, live }: { url: string | null | undefined; live: SignalR
       <span className="px-4 py-3.5">
         <span className="block font-semibold">Number {live.rank} in the live ranking</span>
         <span className="text-[15px] text-muted-foreground underline underline-offset-4">
-          {live.score != null && `Score ${Math.round(live.score)} out of 100. `}See the full result
+          Score {Math.round(live.score)} out of 100. See the full result
         </span>
       </span>
     </Link>
   );
 }
 
-function HalfBar({
-  value,
-  label,
-  max,
-  left,
-}: {
-  value: number | null;
-  label: string;
-  max: number;
-  left?: boolean;
-}) {
-  const pad = left ? "pr-[clamp(8px,2.2vw,32px)]" : "pl-[clamp(8px,2.2vw,32px)]";
-  return (
-    <div className={`flex min-w-0 flex-col ${left ? "items-end text-right" : "items-start"}`}>
-      <p
-        className={`font-display text-[clamp(3rem,10vw,9rem)] font-semibold leading-[0.86] tracking-[-0.055em] ${pad}`}
-      >
-        {shortPct(value)}
-      </p>
-      <p className={`mt-3 font-medium ${pad}`}>{label}</p>
-      {/* mt-auto: a label that wraps must not push one bar lower than the other. */}
-      <div aria-hidden="true" className="mt-auto h-4" />
-      <div
-        style={{ width: `${(Math.max(0, value ?? 0) / max) * 100}%` }}
-        className={`h-[clamp(3rem,6.4vw,5.5rem)] ${left ? "rounded-l-[10px] bg-loss" : "rounded-r-[10px] bg-primary"}`}
-      />
-    </div>
-  );
-}
-
 function LiveNumbers({ live }: { live: SignalRow }) {
-  if (live.max_drawdown_pct == null && live.monthly_gain_pct == null) return null;
-  const max = barScale([live]);
+  if (!hasFigures(live)) return null;
   const stats = [
     ["Trades", live.trades?.toLocaleString("en-US")],
-    ["Profit factor", live.profit_factor],
     ["Win rate", live.win_rate_pct == null ? null : shortPct(live.win_rate_pct)],
-    ["Weeks live", live.weeks == null ? null : Math.round(live.weeks)],
+    ["Recovery factor", live.recovery_factor?.toFixed(2)],
   ].filter(([, v]) => v != null);
   return (
     <section className={`${wrapCls} ${sectionCls}`} data-testid="product-live-numbers">
       <h2 className={h2Cls}>What it made, and what it risked</h2>
-      <p className={`mt-3 max-w-[38em] ${leadCls}`}>
-        Measured on its public live signal. Both bars use the same scale.
-      </p>
-      <div className="mt-[clamp(1.9rem,4vw,3.5rem)] grid grid-cols-2 gap-1.5">
-        <HalfBar left value={live.max_drawdown_pct} label="Largest drop" max={max} />
-        <HalfBar value={live.monthly_gain_pct} label="Average gain per month" max={max} />
-      </div>
-      <dl className="mt-9 grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-4">
-        {stats.map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-[15px] text-muted-foreground">{k}</dt>
-            <dd className="font-display text-[32px] font-semibold leading-tight tracking-[-0.02em]">
-              {v}
+      <p className={`mt-3 max-w-[38em] ${leadCls}`}>Measured on its public live signal.</p>
+      <dl
+        data-testid="figures"
+        className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {FIGURES.map((f) => (
+          <div key={f.label}>
+            <dt className="font-medium">{f.label}</dt>
+            <dd
+              className={`mt-1.5 font-display text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.035em] ${f.label === "Max DD" ? "text-loss-ink" : ""}`}
+            >
+              {f.value(live)}
+            </dd>
+            <dd className="mt-2.5 text-pretty text-[15px] leading-snug text-muted-foreground">
+              {f.meaning}
             </dd>
           </div>
         ))}
       </dl>
+      {live.curve && live.curve.length > 1 && (
+        <div className="mt-9">
+          <h3 className="mb-3 text-lg font-semibold">Growth since the start</h3>
+          <Sparkline curve={live.curve} w={800} h={200} fluid />
+        </div>
+      )}
+      {stats.length > 0 && (
+        <dl className="mt-7 flex flex-wrap gap-x-14 gap-y-4 border-t pt-5">
+          {stats.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[15px] text-muted-foreground">{k}</dt>
+              <dd className="font-display text-[22px] font-semibold leading-tight">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="mt-5 text-sm text-muted-foreground">
         Source: MQL5 signal data{live.stats_updated_at && `, ${shortDate(live.stats_updated_at)}`}.
         The figures come from a public signal, not from a Top10EA test account. Past performance
@@ -752,6 +738,7 @@ function LiveNumbers({ live }: { live: SignalRow }) {
 
 function ProductPage() {
   const p = Route.useLoaderData();
+  const live = useRankings(p.rankings)?.find((r) => r.product.slug === p.slug) ?? null;
   const tool = toHomeTool(p);
   // Root preloads this list for the nav, so it is normally already cached.
   const { data: eaCats } = useQuery(eaCategoriesQuery());
@@ -811,10 +798,10 @@ function ProductPage() {
             <p className="mt-4 text-[15px] text-muted-foreground">{facts.join(", ")}</p>
             <EaSku sku={p.sku} />
             {p.rating > 0 && <p className="mt-1 text-[15px]">Rated {p.rating} out of 5</p>}
-            {p.growth > 0 && !p.live && (
+            {p.growth > 0 && !(live && hasFigures(live)) && (
               <p className="mt-1 text-[15px]">
-                Myfxbook gain <strong>+{p.growth}%</strong>, largest drop{" "}
-                <strong>{p.drawdown}%</strong>
+                Myfxbook: Gain <strong>{shortPct(p.growth)}</strong>, Max DD{" "}
+                <strong>{shortPct(p.drawdown)}</strong>
               </p>
             )}
             {p.short_description && (
@@ -841,7 +828,7 @@ function ProductPage() {
               />
             </div>
             <RiskWarning className="mt-3.5 max-w-[46em]" />
-            <LiveRank url={p.live_signal_url} live={p.live} />
+            <LiveRank url={p.live_signal_url} live={live} />
             {p.vendor_url && (
               <a
                 href={p.vendor_url}
@@ -856,7 +843,7 @@ function ProductPage() {
         </div>
       </section>
 
-      {p.live && <LiveNumbers live={p.live} />}
+      {live && <LiveNumbers live={live} />}
 
       {!!p.extended?.images?.length && (
         <section className={`${wrapCls} ${sectionCls}`}>

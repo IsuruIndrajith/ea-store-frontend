@@ -1,9 +1,21 @@
 import { RiskWarning } from "@/components/RiskWarning";
+import { CardFigures, Figures } from "@/components/PageParts";
+import { LOW_DRAWDOWN_MAX_PCT } from "@/config/home";
 import { SCORE_WEIGHTS } from "@/lib/api";
-import { lowDrawdown, shortPct, type HomeTool, type RankedTool } from "@/lib/home";
+import { hasFigures, lowDrawdown, shortPct, type HomeTool, type RankedTool } from "@/lib/home";
 import { Art, h2Cls, PriceAndBuy, sectionCls, ToolLink, wrapCls } from "./shared";
 
-export function BestSelling({ tools }: { tools: HomeTool[] }) {
+interface ToolsProps {
+  tools: HomeTool[];
+  ranked: RankedTool[];
+}
+/** The live figures of a tool, when it has any. */
+function ToolFigures({ slug, ranked }: { slug: string; ranked: RankedTool[] }) {
+  const r = ranked.find((x) => x.product.slug === slug);
+  return r && hasFigures(r) ? <CardFigures r={r} className="mb-3.5 max-w-[340px]" /> : null;
+}
+
+export function BestSelling({ tools, ranked }: ToolsProps) {
   if (tools.length === 0) return null;
   return (
     <section id="best-selling" data-testid="home-best-selling" className={sectionCls}>
@@ -18,6 +30,7 @@ export function BestSelling({ tools }: { tools: HomeTool[] }) {
                 <ToolLink slug={t.slug}>{t.name}</ToolLink>
               </h3>
               <p className="mb-3.5 mt-1 text-[15px] leading-snug text-muted-foreground">{t.line}</p>
+              <ToolFigures slug={t.slug} ranked={ranked} />
               <PriceAndBuy tool={t} className="mt-auto flex-wrap" />
             </li>
           ))}
@@ -39,7 +52,8 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
       <div className={wrapCls}>
         <h2 className={h2Cls}>Low drawdown tools</h2>
         <p className="mt-4 max-w-[32em] text-pretty text-lg text-muted-foreground">
-          Each bar is a whole account. The orange part is the largest drop on the live signal.
+          A tool belongs here when the Max DD of its live signal is {LOW_DRAWDOWN_MAX_PCT}% or less.
+          The orange part of the bar is that fall, the mark is the limit.
         </p>
         <RiskWarning className="mt-4" />
         <ul className="mt-[clamp(2.5rem,5vw,4rem)] flex flex-col gap-[clamp(2.75rem,4.6vw,3.75rem)]">
@@ -52,7 +66,7 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
                 className="flex flex-wrap items-center gap-x-9 gap-y-4"
               >
                 <p
-                  className={`w-full shrink-0 font-display font-semibold leading-[0.86] tracking-[-0.05em] lg:w-80 ${big ? "text-[clamp(6.5rem,14vw,11rem)]" : "text-[clamp(3.75rem,6.4vw,5rem)]"}`}
+                  className={`w-full shrink-0 font-display font-semibold leading-[0.86] tracking-[-0.05em] lg:w-[27rem] ${big ? "text-[clamp(6rem,11vw,9rem)]" : "text-[clamp(3.75rem,6.4vw,5rem)]"}`}
                 >
                   {shortPct(r.max_drawdown_pct)}
                 </p>
@@ -68,19 +82,22 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
                       >
                         <ToolLink slug={r.product.slug}>{r.product.name}</ToolLink>
                       </h3>
-                      {r.weeks != null && (
-                        <p className="mt-1 text-[15px] text-muted-foreground">
-                          {Math.round(r.weeks)} weeks live
-                        </p>
+                      {r.tool && (
+                        <p className="mt-1 text-[15px] text-muted-foreground">{r.tool.line}</p>
                       )}
                     </div>
                   </div>
+                  <Figures r={r} className="mt-4" valueCls={big ? "text-[22px]" : "text-lg"} />
                   <div
                     role="img"
-                    aria-label={`Largest drop: ${shortPct(r.max_drawdown_pct)} of the account`}
-                    className={`mt-4 overflow-hidden rounded bg-muted ${big ? "h-[22px]" : "h-3"}`}
+                    aria-label={`Max DD: ${shortPct(r.max_drawdown_pct)} of the account`}
+                    className={`relative mt-4 overflow-hidden rounded bg-muted ${big ? "h-[22px]" : "h-3"}`}
                   >
                     <div className="h-full bg-loss" style={{ width: `${r.max_drawdown_pct}%` }} />
+                    <div
+                      className="absolute inset-y-0 w-0.5 bg-foreground"
+                      style={{ left: `${LOW_DRAWDOWN_MAX_PCT}%` }}
+                    />
                   </div>
                 </div>
                 {/* Fixed width, so every bar has the same full length. */}
@@ -96,7 +113,7 @@ export function LowDrawdown({ ranked }: { ranked: RankedTool[] }) {
   );
 }
 
-export function LatestTools({ tools }: { tools: HomeTool[] }) {
+export function LatestTools({ tools, ranked }: ToolsProps) {
   const [first, ...rest] = tools;
   if (!first) return null;
   return (
@@ -112,7 +129,8 @@ export function LatestTools({ tools }: { tools: HomeTool[] }) {
                 <h3 className="text-3xl font-semibold leading-tight tracking-[-0.02em]">
                   <ToolLink slug={first.slug}>{first.name}</ToolLink>
                 </h3>
-                <p className="mt-1.5 text-muted-foreground">{first.line}</p>
+                <p className="mb-3.5 mt-1.5 text-muted-foreground">{first.line}</p>
+                <ToolFigures slug={first.slug} ranked={ranked} />
               </div>
               <PriceAndBuy tool={first} className="flex-[1_1_240px] lg:flex-none" />
             </div>
@@ -128,6 +146,7 @@ export function LatestTools({ tools }: { tools: HomeTool[] }) {
                   <p className="mb-3 mt-1 text-[15px] leading-snug text-muted-foreground">
                     {t.line}
                   </p>
+                  <ToolFigures slug={t.slug} ranked={ranked} />
                   <PriceAndBuy tool={t} className="flex-wrap gap-y-2.5" />
                 </div>
               </li>

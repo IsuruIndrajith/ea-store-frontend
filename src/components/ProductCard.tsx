@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { Product, SignalRow } from "@/lib/api";
 import { BuyButton } from "@/components/BuyButton";
-import { DropGainBars } from "@/components/PageParts";
+import { CardFigures, Figures } from "@/components/PageParts";
 import { focusRing } from "@/components/home/focus";
 import { Art, Price, PriceAndBuy, ToolLink } from "@/components/home/shared";
-import { shortPct, toHomeTool, type HomeTool } from "@/lib/home";
+import { hasFigures, shortPct, toHomeTool, type HomeTool } from "@/lib/home";
 import { trackBuyClick } from "@/lib/trackBuyClick";
 import { cn } from "@/lib/utils";
 
@@ -39,36 +39,14 @@ export function ProductArt({
   );
 }
 
-function ThinBar({ value, max, color }: { value: number | null; max: number; color: string }) {
-  return (
-    <>
-      <span>{shortPct(value)}</span>
-      <span
-        className={`h-3 rounded-[3px] ${color}`}
-        style={{ width: `${(Math.max(0, value ?? 0) / max) * 100}%` }}
-      />
-    </>
-  );
-}
-
-/** What the live signal says: drop and gain, or that there is none. */
-function Result({ p, live, max }: { p: Product; live: SignalRow | undefined; max: number }) {
-  if (live)
-    return (
-      <div
-        role="img"
-        aria-label={`Largest drop ${shortPct(live.max_drawdown_pct)}. Average gain per month ${shortPct(live.monthly_gain_pct)}.`}
-        className="grid grid-cols-[46px_1fr] items-center gap-x-2 gap-y-1 text-sm font-semibold leading-none"
-      >
-        <ThinBar value={live.max_drawdown_pct} max={max} color="bg-loss" />
-        <ThinBar value={live.monthly_gain_pct} max={max} color="bg-primary" />
-      </div>
-    );
+/** What the live signal says, or that there is none. */
+function Result({ p, live }: { p: Product; live: SignalRow | undefined }) {
+  if (live && hasFigures(live)) return <CardFigures r={live} />;
   return (
     <p className="text-sm text-muted-foreground">
       {p.growth > 0
-        ? `Myfxbook gain +${p.growth}%, largest drop ${p.drawdown}%`
-        : "No scored live signal yet"}
+        ? `Myfxbook: Gain ${shortPct(p.growth)}, Max DD ${shortPct(p.drawdown)}`
+        : "No live figures yet"}
     </p>
   );
 }
@@ -77,12 +55,10 @@ function Result({ p, live, max }: { p: Product; live: SignalRow | undefined; max
 export function ProductCard({
   p,
   live,
-  max = 1,
   showResult = false,
 }: {
   p: Product;
   live?: SignalRow | undefined;
-  max?: number;
   /** False while the ranking is unknown, so a card never says "no signal" by mistake. */
   showResult?: boolean;
 }) {
@@ -104,7 +80,7 @@ export function ProductCard({
       {p.rating > 0 && <p className="mt-1 text-[15px]">Rated {p.rating} out of 5</p>}
       {showResult && (
         <div className="mt-3 min-h-7">
-          <Result p={p} live={live} max={max} />
+          <Result p={p} live={live} />
         </div>
       )}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 pt-3.5">
@@ -139,14 +115,14 @@ export function ProductRow({ tool, note }: { tool: HomeTool; note?: string | und
   );
 }
 
-/** Ranked list item: place, tool, drop and gain, price. */
-export function RankedProductRow({ p, live, max }: { p: Product; live: SignalRow; max: number }) {
+/** Ranked list item: place, tool, live figures, price. */
+export function RankedProductRow({ p, live }: { p: Product; live: SignalRow }) {
   return (
     <li
       data-testid="product-card"
       className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl bg-card px-4 py-4 lg:px-6"
     >
-      <div className="flex min-w-0 flex-[1_1_min(350px,100%)] items-center gap-4">
+      <div className="flex min-w-0 flex-[1_1_min(300px,100%)] items-center gap-4">
         <span className="min-w-9 shrink-0 font-display text-[46px] font-bold leading-none tracking-[-0.04em]">
           {live.rank}
         </span>
@@ -155,17 +131,14 @@ export function RankedProductRow({ p, live, max }: { p: Product; live: SignalRow
           <h3 className="text-xl font-semibold leading-tight">
             <ToolLink slug={p.slug}>{p.name}</ToolLink>
           </h3>
-          <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
-            {[
-              live.score != null && `Score ${Math.round(live.score)}`,
-              live.weeks != null && `live ${Math.round(live.weeks)} weeks`,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
+          {live.score != null && (
+            <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
+              Score {Math.round(live.score)} out of 100
+            </p>
+          )}
         </div>
       </div>
-      <DropGainBars r={live} max={max} className="flex-[1.3_1_min(330px,100%)]" />
+      <Figures r={live} className="flex-[1.6_1_min(470px,100%)]" />
       <PriceAndBuy tool={toHomeTool(p)} className="flex-[1_1_230px]" />
     </li>
   );
