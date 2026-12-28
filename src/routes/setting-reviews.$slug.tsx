@@ -270,11 +270,15 @@ function SettingReviewPage() {
         intro={sr.meta_description}
         aside={
           sr.thumbnail_url && (
-            <img
-              src={sr.thumbnail_url}
-              alt={sr.h1 ?? ""}
-              className="w-full max-w-[460px] flex-[1_1_320px] self-center rounded-3xl"
-            />
+            <a
+              href={sr.thumbnail_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the picture in full size"
+              className={`block w-full max-w-[620px] flex-[1_1_min(540px,100%)] self-center rounded-3xl ${focusRing}`}
+            >
+              <img src={sr.thumbnail_url} alt={sr.h1 ?? ""} className="w-full rounded-3xl" />
+            </a>
           )
         }
       >
