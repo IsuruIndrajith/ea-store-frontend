@@ -1,5 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { InfoPage } from "@/components/InfoPage";
+import { X } from "lucide-react";
+import { h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
+import {
+  ClosingBand,
+  DeepBand,
+  endCls,
+  leadCls,
+  linkCls,
+  mintButton,
+  PageHero,
+  splitCls,
+} from "@/components/PageParts";
 import { RiskWarning } from "@/components/RiskWarning";
 import { BRAND } from "@/config/brand";
 import { breadcrumbLd, organizationLd, pageHead } from "@/lib/seo";
@@ -23,62 +34,112 @@ export const Route = createFileRoute("/about-us")({
   component: AboutPage,
 });
 
+const CHECKS = [
+  ["Live results", "Public signals and third-party statistics"],
+  ["Backtests", "Useful, but easy to make look good"],
+  ["Drawdown", "How far the account fell"],
+  ["Trading logic", "What makes it open and close a trade"],
+  ["Documentation", "How well the vendor explains it"],
+];
+
+const WILL_NOT = [
+  ["Promise you a profit", "Forex trading is risky, and every review says so."],
+  ["Rush you with a fake countdown", "No invented scarcity either."],
+  ["Hide the price or the refund rules", "Both are easy to find before you pay."],
+  [
+    "Ask for your trading password",
+    "We do not manage accounts or give personal investment advice.",
+  ],
+];
+
 function AboutPage() {
   return (
-    <InfoPage heading={`About ${BRAND.name}`} intro={INTRO}>
-      <h2>Who we are</h2>
-      <p>
-        {BRAND.name} is operated by {BRAND.contact.company}, a small team of traders, developers and
-        analysts who have spent years testing automated trading systems. We started {BRAND.siteName}{" "}
-        because finding reliable information about trading robots was hard: sales pages promise a
-        lot, and independent data is scattered.
-      </p>
+    <>
+      <PageHero
+        crumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
+        heading="Sales pages promise a lot. We look at the results."
+        headingCls="max-w-[13em] text-balance font-display text-[clamp(2.75rem,7vw,6.5rem)] font-semibold leading-[0.96] tracking-[-0.05em]"
+        intro={INTRO}
+      />
+      <section className={`${wrapCls} ${sectionCls}`}>
+        <div className={splitCls}>
+          <h2 className={h2Cls}>Who we are</h2>
+          <p className="text-pretty text-[clamp(1.2rem,1.8vw,1.5rem)] leading-normal">
+            {BRAND.name} is operated by {BRAND.contact.company}, a small team of traders, developers
+            and analysts who have spent years testing automated trading systems. We started this
+            site because reliable information about trading robots was hard to find.
+          </p>
+        </div>
+      </section>
 
-      <h2>What we do</h2>
-      <ul>
-        <li>
-          <strong>Review and rank EAs.</strong> Every product page shows the platform, supported
-          pairs, key features and, where available, live signal and Myfxbook results.
-        </li>
-        <li>
-          <strong>Publish setting reviews.</strong> Our{" "}
-          <Link to="/setting-reviews">setting reviews</Link> explain how a set file behaves, which
-          account size it suits and what risk it carries.
-        </li>
-        <li>
-          <strong>Sell licences and downloads.</strong> You can buy the tools we list through our
-          secure checkout, with support from our team after the purchase.
-        </li>
-      </ul>
+      <section className={`${wrapCls} ${sectionCls}`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-4">
+          <h2 className={`${h2Cls} flex-[1_1_min(420px,100%)]`}>What we check, in order</h2>
+          <p className={`flex-[1_1_min(380px,100%)] ${leadCls}`}>
+            A live track record comes first. A high rank means an EA did well in our checks. It is
+            never a promise of future profit.
+          </p>
+        </div>
+        <ol className="mt-10 flex flex-col gap-1.5">
+          {CHECKS.map(([name, text], i) => (
+            <li
+              key={name}
+              style={{ width: `max(${100 - i * 14}%, min(225px, 100%))` }}
+              className={`rounded-md px-4 py-4 lg:px-7 ${i === 0 ? "bg-mint text-mint-foreground" : "bg-step text-white"}`}
+            >
+              <h3 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold leading-tight">
+                {name}
+              </h3>
+              <p className="mt-0.5">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <h2>How we review</h2>
-      <p>
-        We look at verified track records first (live signals and third-party statistics), then
-        backtests, drawdown, the trading logic and the quality of the vendor's documentation. We
-        update reviews when new results or new versions appear. A high ranking means a product
-        performed well in our checks; it is never a promise of future profit.
-      </p>
+      <DeepBand>
+        <h2 className={h2Cls}>What we will not do</h2>
+        <ul className="mt-10 grid gap-x-16 gap-y-7 md:grid-cols-2">
+          {WILL_NOT.map(([name, text]) => (
+            <li key={name} className="flex gap-4">
+              <X className="mt-0.5 size-[26px] shrink-0 text-loss" aria-hidden="true" />
+              <div>
+                <h3 className="text-2xl font-semibold leading-tight">{name}</h3>
+                <p className="mt-1 text-muted-foreground">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </DeepBand>
 
-      <h2>Our promises to you</h2>
-      <ul>
-        <li>No guaranteed-profit claims. Forex trading is risky and every review says so.</li>
-        <li>No fake countdowns or invented scarcity.</li>
-        <li>
-          Clear prices, a clear <Link to="/refund-and-returns-policy">refund policy</Link> and real
-          people behind the support inbox.
-        </li>
-        <li>
-          Your data is handled as described in our <Link to="/privacy-policy">Privacy Policy</Link>.
-        </li>
-      </ul>
-
-      <h2>Get in touch</h2>
-      <p>
-        Questions about a product, an order or a review? <Link to="/contact-us">Contact us</Link>.
-        Our support team responds immediately and is available 24/7.
-      </p>
-
-      <RiskWarning className="mt-10 rounded-lg border border-border/60 p-4" />
-    </InfoPage>
+      <section className={`${wrapCls} ${sectionCls} ${endCls}`}>
+        <div className={splitCls}>
+          <h2 className={h2Cls}>How the site pays for itself</h2>
+          <div className="space-y-4 text-lg">
+            <p className="text-pretty">
+              We sell licences and downloads for the tools we list. You pay through a secure
+              checkout, and our team supports you after the purchase. Our{" "}
+              <Link to="/setting-reviews" className={linkCls}>
+                setting reviews
+              </Link>{" "}
+              are free to read.
+            </p>
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/refund-and-returns-policy" className={linkCls}>
+                Read the refund policy
+              </Link>
+              <Link to="/privacy-policy" className={linkCls}>
+                How we handle your data
+              </Link>
+            </p>
+            <RiskWarning />
+          </div>
+        </div>
+      </section>
+      <ClosingBand title="Have a question?">
+        <Link to="/contact-us" className={mintButton}>
+          Contact us
+        </Link>
+      </ClosingBand>
+    </>
   );
 }

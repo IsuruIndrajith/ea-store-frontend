@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant light (&:is(.light *));
 
 @theme inline {
   --font-display: "Space Grotesk", sans-serif;
@@ -32,18 +33,32 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hero: var(--hero);
+  --color-mint: var(--mint);
+  --color-mint-foreground: var(--mint-foreground);
+  --color-step: var(--step);
+  --color-step-open: var(--step-open);
+  --color-step-open-foreground: var(--step-open-foreground);
+  --color-loss: var(--loss);
+  --color-loss-ink: var(--loss-ink);
+  --animate-climb: climb 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes climb {
+    from { transform: translateY(70%); }
+  }
 }
 
 /* ── Top10EA dark navy + teal palette ──────────────────────────────────── */
-:root {
+/* .theme-dark keeps a block (footer, low drawdown) dark inside the light theme. */
+:root, .theme-dark {
+  color-scheme: dark;
   --radius: 0.625rem;
 
   /* Surfaces */
-  --background:        oklch(0.12 0.03 243);   /* #0A1628 deep navy */
+  --background:        #08111D;
   --foreground:        oklch(0.97 0.005 240);  /* near-white */
-  --card:              oklch(0.16 0.04 243);   /* #0F2035 card surface */
+  --card:              #101E2E;
   --card-foreground:   oklch(0.97 0.005 240);
-  --popover:           oklch(0.16 0.04 243);
+  --popover:           #101E2E;
   --popover-foreground: oklch(0.97 0.005 240);
 
   /* Brand — teal/mint replaces gold */
@@ -51,24 +66,83 @@
   --primary-foreground: oklch(0.12 0.03 243);  /* dark navy text on teal */
 
   /* Supporting surfaces */
-  --secondary:         oklch(0.20 0.04 243);
+  --secondary:         #1B3044;
   --secondary-foreground: oklch(0.97 0.005 240);
-  --muted:             oklch(0.19 0.035 243);
-  --muted-foreground:  oklch(0.64 0.04 240);   /* AA on --card (was 0.57, 4.36:1) */
-  --accent:            oklch(0.20 0.04 243);
+  --muted:             #1B2E43;
+  --muted-foreground:  #A9BACC;
+  --accent:            #1B3044;
   --accent-foreground: oklch(0.97 0.005 240);
 
   /* Utility */
   --destructive:       oklch(0.52 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
   --gain:              oklch(0.83 0.18 160);   /* same teal for positive numbers */
-  --border:            oklch(0.24 0.05 240);   /* subtle navy border */
-  --input:             oklch(0.24 0.05 240);
+  --border:            #2B4259;   /* visible on --card too */
+  --input:             #2B4259;
   --ring:              oklch(0.83 0.18 160);
 
   /* Gradient — teal, used by bg-gold / text-gold / shadow-gold utilities */
   --gradient-gold: linear-gradient(135deg, oklch(0.87 0.17 162), oklch(0.74 0.20 152));
   --shadow-gold:   0 20px 40px -20px color-mix(in oklab, var(--primary) 45%, transparent);
+
+  /* Homepage */
+  --hero:              #0D1D2E;
+  --mint:              #2EE6A6;   /* place 1 and closing band, both themes */
+  --mint-foreground:   #0B1B33;
+  --step:              #24476A;
+  --step-open:         #152B41;
+  --step-open-foreground: #93A8BD;
+  --loss:              #FFA658;
+  --loss-ink:          #FFB273;   /* the same colour as text */
+  --deep:              #0C3A30;
+  --deep-muted:        #1D5B4C;
+  --deep-muted-foreground: #BADBCF;
+}
+
+/* ── Light theme: class on <html>, set by the script in __root.tsx ──────── */
+.light {
+  color-scheme: light;
+  --background:        #FAFCFB;
+  --foreground:        #0B1B33;
+  --card:              #EDF4F1;
+  --card-foreground:   #0B1B33;
+  --popover:           #FFFFFF;
+  --popover-foreground: #0B1B33;
+  --primary:           #077A54;   /* 5.4:1 with white */
+  --primary-foreground: #FFFFFF;
+  --secondary:         #DCEBE4;
+  --secondary-foreground: #0B1B33;
+  --muted:             #DDE8E3;
+  --muted-foreground:  #44566F;
+  --accent:            #DCEBE4;
+  --accent-foreground: #0B1B33;
+  --gain:              #077A54;
+  --border:            #BFD0C8;
+  --input:             #7F948B;
+  --ring:              #077A54;
+  --gradient-gold: linear-gradient(135deg, #077A54, #05603F);
+  --hero:              #E3F0EA;
+  --step:              #0B1B33;
+  --step-open:         #C9DED4;
+  --step-open-foreground: #3F574D;
+  --loss:              #EE8F3A;
+  --loss-ink:          #9A4A08;   /* readable on white and on --card */
+}
+/* Used together with .theme-dark. */
+.surface-deep {
+  background-color: var(--deep);
+  --muted: var(--deep-muted);
+  --muted-foreground: var(--deep-muted-foreground);
+}
+/* The deep block and the footer are navy in the light theme. */
+.light .theme-dark {
+  --background:        #0B1B33;
+  --deep:              #0B1B33;
+  --deep-muted:        #2A3F5E;
+  --deep-muted-foreground: #C3D1E2;
+  --muted-foreground:  #C3D1E2;
+  --loss:              #EE8F3A;
+  --loss-ink:          #FFB273;
 }
 
 @utility bg-gold    { background-image: var(--gradient-gold); }

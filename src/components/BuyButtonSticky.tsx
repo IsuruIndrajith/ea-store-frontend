@@ -4,7 +4,7 @@ import { BuyButton } from "@/components/BuyButton";
 interface BuyButtonStickyProps {
   buyUrl: string | null;
   eaName: string;
-  onBeforeNavigate?: () => void;
+  onBeforeNavigate?: (() => void) | undefined;
 }
 
 export function BuyButtonSticky({ buyUrl, eaName, onBeforeNavigate }: BuyButtonStickyProps) {
@@ -14,7 +14,7 @@ export function BuyButtonSticky({ buyUrl, eaName, onBeforeNavigate }: BuyButtonS
   return (
     <div
       data-testid="buy-button-sticky"
-      className="sticky bottom-0 z-40 -mx-4 -mb-12 mt-8 lg:hidden bg-card border-t border-border px-4 py-3"
+      className="sticky bottom-0 z-40 lg:hidden bg-card border-t border-border px-4 py-3"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       <div className="flex items-center gap-3 max-w-7xl mx-auto">
@@ -27,7 +27,7 @@ export function BuyButtonSticky({ buyUrl, eaName, onBeforeNavigate }: BuyButtonS
           onBeforeNavigate={onBeforeNavigate}
         />
       </div>
-      <RiskWarning className="mx-auto mt-2 max-w-7xl" />
+      <RiskWarning className="mx-auto mt-2 max-w-7xl text-xs" />
     </div>
   );
 }

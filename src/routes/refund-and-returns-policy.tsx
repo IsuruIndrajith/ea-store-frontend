@@ -15,7 +15,16 @@ export const Route = createFileRoute("/refund-and-returns-policy")({
       path: "/refund-and-returns-policy",
     }),
   component: () => (
-    <InfoPage heading="Refund and Returns Policy" intro={INTRO} updated>
+    <InfoPage
+      path="/refund-and-returns-policy"
+      heading="Refund and Returns Policy"
+      intro={INTRO}
+      short={[
+        ["14 days", "to ask for a refund"],
+        ["72 hours", "for us to deliver a missing file"],
+        ["5 to 10 days", "business days, for the money to go back"],
+      ]}
+    >
       <h2>1. Digital products</h2>
       <p>
         Everything sold on {BRAND.siteName} is a digital product (software, set files, source code

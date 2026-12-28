@@ -46,6 +46,7 @@ export function OfferListPending({ type }: { type: OfferType }) {
 }
 
 export function OfferListError({ type, error }: { type: OfferType; error: Error }) {
+  console.error(error);
   const router = useRouter();
   return (
     <OfferListLayout
@@ -54,7 +55,6 @@ export function OfferListError({ type, error }: { type: OfferType; error: Error 
       breadcrumbs={crumbs(type)}
       offers={[]}
       state="error"
-      errorMessage={error.message}
       onRetry={() => router.invalidate()}
     />
   );

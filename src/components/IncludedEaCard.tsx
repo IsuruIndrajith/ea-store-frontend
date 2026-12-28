@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { focusRing } from "@/components/home/focus";
 import { formatOfferPrice } from "@/components/OfferCard";
+import { ProductArt } from "@/components/ProductCard";
 
 export interface IncludedEa {
   slug: string;
@@ -18,42 +20,34 @@ export function IncludedEaCard({ ea }: { ea: IncludedEa }) {
     <Link
       to={`/product/${ea.slug}` as "/"}
       data-testid="included-ea-card"
-      className="flex h-full min-h-[44px] flex-col gap-3 rounded-xl border border-border/60 bg-card p-3 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`group flex h-full flex-col rounded-2xl ${focusRing}`}
     >
-      <div className="flex items-center gap-3">
-        {ea.thumbnail_url ? (
-          <img
-            src={ea.thumbnail_url}
-            alt=""
-            width={56}
-            height={56}
-            loading="lazy"
-            className="h-14 w-14 shrink-0 rounded-lg object-cover"
-          />
-        ) : (
-          <div
-            data-testid="included-ea-placeholder"
-            aria-hidden="true"
-            className="h-14 w-14 shrink-0 rounded-lg bg-muted"
-          />
-        )}
-        <div className="min-w-0">
-          <span className="block font-semibold break-words">{ea.name}</span>
-          {ea.platform && (
-            <span className="block text-xs text-muted-foreground">{ea.platform}</span>
-          )}
-        </div>
-      </div>
+      {ea.thumbnail_url ? (
+        <ProductArt src={ea.thumbnail_url} name={ea.name} />
+      ) : (
+        <span data-testid="included-ea-placeholder">
+          <ProductArt src={null} name={ea.name} />
+        </span>
+      )}
+      <span className="mt-3.5 block font-display text-[19px] font-semibold leading-tight transition-colors [overflow-wrap:anywhere] group-hover:text-primary">
+        {ea.name}
+      </span>
+      {ea.platform && (
+        <span className="mt-1 block text-[15px] text-muted-foreground">{ea.platform}</span>
+      )}
       {ea.short_description && (
-        <p className="line-clamp-3 text-sm text-muted-foreground">{ea.short_description}</p>
+        <p className="mt-2 line-clamp-3 text-muted-foreground">{ea.short_description}</p>
       )}
       {ea.verdict && (
-        <p className="line-clamp-2 text-sm">
+        <p className="mt-2 line-clamp-2">
           <span className="font-medium">Verdict:</span> {ea.verdict}
         </p>
       )}
       {ea.price !== null && (
-        <p data-testid="included-ea-price" className="mt-auto font-bold">
+        <p
+          data-testid="included-ea-price"
+          className="mt-auto pt-3 font-display text-xl font-semibold"
+        >
           {formatOfferPrice(ea.price)}
         </p>
       )}

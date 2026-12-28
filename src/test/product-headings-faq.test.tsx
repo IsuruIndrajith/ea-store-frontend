@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { DescriptionTab, FaqList, MarkdownBlock, stripFaqSection } from "@/routes/product.$slug";
+import { FaqList } from "@/components/PageParts";
+import { DescriptionTab, MarkdownBlock, stripFaqSection } from "@/routes/product.$slug";
 import { faqLd, ldScript } from "@/lib/seo";
 import { Route } from "@/routes/product.$slug";
 import { MD } from "@/routes/setting-reviews.$slug";

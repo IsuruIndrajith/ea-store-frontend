@@ -1,9 +1,11 @@
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
   currencyPairsQuery,
   eaCategoriesQuery,
+  optionalRankings,
+  useRankings,
   productsPageQuery,
   type ProductListParams,
 } from "@/lib/api";
@@ -13,6 +15,7 @@ import {
   ListingError,
   pageOutOfRange,
 } from "@/components/ListingView";
+import { btnPrimary, linkCls } from "@/components/PageParts";
 import { listingHead } from "@/lib/seo";
 import { BRAND } from "@/config/brand";
 
@@ -44,7 +47,8 @@ export const Route = createFileRoute("/tools")({
       context.queryClient.ensureQueryData(currencyPairsQuery()),
     ]);
     if (pageOutOfRange(data, deps.search.page)) throw notFound();
-    return { data, search: deps.search };
+    const rankings = await optionalRankings(context.queryClient);
+    return { data, rankings, search: deps.search };
   },
   head: ({ loaderData }) =>
     listingHead({
@@ -61,10 +65,11 @@ export const Route = createFileRoute("/tools")({
 });
 
 const field =
-  "min-h-[44px] w-full min-w-0 rounded-lg border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "min-h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function ToolsPage() {
-  const { data } = Route.useLoaderData();
+  const { data, rankings: loaded } = Route.useLoaderData();
+  const rankings = useRankings(loaded);
   const search = Route.useSearch();
   const { data: cats } = useSuspenseQuery(eaCategoriesQuery());
   const { data: pairs } = useSuspenseQuery(currencyPairsQuery());
@@ -87,27 +92,52 @@ function ToolsPage() {
     return s ? `/tools?${s}` : "/tools";
   };
 
-  const toolbar = (
+  // Two forms, one search: the text box is in the title band, the filters sit above the grid.
+  const searchBox = (
     <form
       role="search"
-      aria-label="Filter tools"
-      data-testid="tools-filters"
-      className="rounded-2xl border border-border/60 bg-card p-4"
+      className="flex w-full max-w-[440px] flex-[1_1_300px] flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         set({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim() || undefined });
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.5fr_1fr_1.2fr_auto]">
+      <label htmlFor="tools-q" className="font-semibold">
+        Search by name
+      </label>
+      <span className="flex gap-2">
         <input
           key={search.q ?? ""}
+          id="tools-q"
           name="q"
           type="search"
-          aria-label="Search tools"
-          placeholder="Search EAs…"
+          placeholder="Hedgehog, Arasaka"
           defaultValue={search.q ?? ""}
-          className={`${field} sm:col-span-2 lg:col-span-1`}
+          className={`${field} min-h-14 flex-1 text-[17px]`}
         />
+        <button type="submit" className={`shrink-0 ${btnPrimary}`}>
+          Search
+        </button>
+      </span>
+    </form>
+  );
+
+  const toolbar = (
+    <div
+      role="group"
+      aria-label="Filter tools"
+      data-testid="tools-filters"
+      className="flex flex-wrap items-center justify-between gap-x-7 gap-y-4"
+    >
+      <p className="text-lg font-semibold" data-testid="tools-count" aria-live="polite">
+        {data.meta.total} {data.meta.total === 1 ? "product" : "products"}
+        {hasFilter(search) && (
+          <Link to="/tools" className={`ml-4 text-base ${linkCls}`}>
+            Clear filters
+          </Link>
+        )}
+      </p>
+      <div className="grid w-full grid-cols-2 gap-2.5 lg:w-auto lg:grid-cols-[auto_auto_auto_auto]">
         <select
           aria-label="Platform"
           className={field}
@@ -156,18 +186,8 @@ function ToolsPage() {
           <option value="price-asc">Price: low to high</option>
           <option value="price-desc">Price: high to low</option>
         </select>
-        <button type="submit" className={`${field} font-semibold text-primary`}>
-          Search
-        </button>
       </div>
-      <p
-        className="mt-3 text-sm text-muted-foreground"
-        data-testid="tools-count"
-        aria-live="polite"
-      >
-        {data.meta.total} {data.meta.total === 1 ? "product" : "products"}
-      </p>
-    </form>
+    </div>
   );
 
   return (
@@ -176,6 +196,9 @@ function ToolsPage() {
       intro={INTRO}
       breadcrumbs={[{ label: "Home", href: "/" }, { label: HEADING }]}
       data={data}
+      rankings={rankings}
+      layout="grid"
+      heroExtra={searchBox}
       buildHref={buildHref}
       toolbar={toolbar}
     />

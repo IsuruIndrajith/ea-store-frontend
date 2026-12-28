@@ -32,7 +32,7 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 |---|---|---|---|
 | `buyUrl` | `string \| null` | — | `null` renders unavailable state |
 | `eaName` | `string` | — | Used in `aria-label` |
-| `variant` | `"primary" \| "compact" \| "sticky"` | `"primary"` | Controls size and layout |
+| `variant` | `"primary" \| "large" \| "compact" \| "soft" \| "sticky" \| "onMint"` | `"primary"` | Controls size and layout |
 | `className` | `string?` | — | Applied to wrapper |
 | `onBeforeNavigate` | `() => void` | — | Fire-and-forget tracking hook |
 
@@ -41,7 +41,10 @@ Added `BuyButton` (primary/compact/sticky variants), `BuyButtonSticky` mobile ba
 | Variant | Usage | Layout |
 |---|---|---|
 | `primary` | Product page hero summary box | Full-width, label + risk line below |
-| `compact` | `ProductCard` listing | Single line "Buy now →", no disclosure |
+| `large` | Offer and live-result heads | Large button; the caller places `RiskWarning` |
+| `compact` | Rows with one main action | Small filled button; `RiskWarning` sits above the list |
+| `soft` | `ProductCard` grid | Small quiet button; `RiskWarning` sits above the grid |
+| `onMint` | Closing band | Dark button on `--mint`; `RiskWarning` in the band |
 | `sticky` | `BuyButtonSticky` mobile bar | Full-width, two-line label, `rounded-lg` |
 
 ### Tokens used
@@ -81,27 +84,29 @@ All CSS tokens are defined in `src/styles.css` via `@theme inline` and `:root` c
 
 ### 1.1 Colour Tokens
 
+Dark values; the light values are in section 7 and `.light` in `styles.css`.
+
 | Token name | CSS variable | Current value | Where used |
 |---|---|---|---|
-| `--background` | `--color-background` | `oklch(0.12 0.03 243)` ≈ `#0A1628` deep navy | `body` background |
+| `--background` | `--color-background` | `#08111D` | `body` background |
 | `--foreground` | `--color-foreground` | `oklch(0.97 0.005 240)` ≈ near-white | body text |
-| `--card` | `--color-card` | `oklch(0.16 0.04 243)` ≈ `#0F2035` | ProductCard, FAQ details, stat tiles |
+| `--card` | `--color-card` | `#101E2E` | ProductCard, FAQ details, stat tiles |
 | `--card-foreground` | `--color-card-foreground` | same near-white | text inside cards |
-| `--popover` | `--color-popover` | `oklch(0.16 0.04 243)` | shadcn/ui popovers (unused in custom pages) |
+| `--popover` | `--color-popover` | `#101E2E` | shadcn/ui popovers (unused in custom pages) |
 | `--popover-foreground` | `--color-popover-foreground` | near-white | — |
 | `--primary` | `--color-primary` | `oklch(0.83 0.18 160)` ≈ `#00E5A0` teal | CTAs, prices, stars, active tabs, ring |
 | `--primary-foreground` | `--color-primary-foreground` | `oklch(0.12 0.03 243)` dark navy | text on teal buttons |
-| `--secondary` | `--color-secondary` | `oklch(0.20 0.04 243)` | shadcn/ui only |
+| `--secondary` | `--color-secondary` | `#1B3044` | shadcn/ui only |
 | `--secondary-foreground` | `--color-secondary-foreground` | near-white | — |
-| `--muted` | `--color-muted` | `oklch(0.19 0.035 243)` | table headers (`bg-muted/30`), hover states |
-| `--muted-foreground` | `--color-muted-foreground` | `oklch(0.57 0.04 240)` ≈ `#6B8099` | secondary text throughout |
-| `--accent` | `--color-accent` | `oklch(0.20 0.04 243)` | shadcn/ui only |
+| `--muted` | `--color-muted` | `#1B2E43` | table headers (`bg-muted/30`), hover states |
+| `--muted-foreground` | `--color-muted-foreground` | `#A9BACC` | secondary text throughout |
+| `--accent` | `--color-accent` | `#1B3044` | shadcn/ui only |
 | `--accent-foreground` | `--color-accent-foreground` | near-white | — |
 | `--destructive` | `--color-destructive` | `oklch(0.63 0.22 25)` ≈ red | discount badge |
 | `--destructive-foreground` | `--color-destructive-foreground` | `oklch(0.98 0 0)` white | text on destructive |
 | `--gain` | `--color-gain` | `oklch(0.83 0.18 160)` same teal | Growth stat, check icons in features list |
-| `--border` | `--color-border` | `oklch(0.24 0.05 240)` subtle navy | all borders |
-| `--input` | `--color-input` | `oklch(0.24 0.05 240)` | form inputs |
+| `--border` | `--color-border` | `#2B4259` | all borders |
+| `--input` | `--color-input` | `#2B4259` | form inputs |
 | `--ring` | `--color-ring` | `oklch(0.83 0.18 160)` teal | focus rings |
 
 **Note:** `--gain` and `--primary` are identical values. They represent the same colour used in two semantic roles (brand CTA vs positive financial value). This is intentional but undocumented.
@@ -230,7 +235,7 @@ All ForexEA360 references have been replaced with Top10EA across all source file
 Brand constants are now centralised in `src/config/brand.ts` (`BRAND.name`, `BRAND.tagline`, `BRAND.domain`, `BRAND.copyright`).
 Header and footer logos use `<img src="/brand/top10ea.com_logo_light-removebg-preview.png" alt="Top10EA">` from `public/brand/`.
 
-### HIGH — Duplicate `FaqList` component
+### ~~HIGH — Duplicate `FaqList` component~~ RESOLVED (2026-12-28, `PageParts.tsx`)
 `FaqList` is defined identically (same props, same markup) in three files:
 - `src/routes/index.tsx:146–156` (static page-level FAQ)
 - `src/routes/product.$slug.tsx:69–93`
@@ -280,7 +285,7 @@ Section `<h3>` elements inside tab content alternate between `font-semibold` (mo
 | `--color-brand-accent` | `#00E5A0` | `oklch(0.83 0.18 160)` | Positive numbers (gain), chart highlights, decorative glows — current teal kept as accent |
 | `--color-brand-accent-fg` | `#061320` | — | Text on accent surfaces |
 
-#### Surfaces (dark-only; light mode out of scope until requested)
+#### Surfaces (original proposal; current values are in 1.1 and section 7)
 
 | Token name | Hex approx | OKLCH | Usage intent |
 |---|---|---|---|
@@ -377,7 +382,7 @@ Listed by impact on correctness, trust, and maintainability:
 ### ~~Priority 1 — Rebrand: remove all ForexEA360 references~~ DONE (2026-11-30)
 `src/config/brand.ts` created. All ForexEA360 strings replaced. Header/footer wordmark uses brand PNG. Zero grep hits in `src/`.
 
-### Priority 2 — Extract shared `FaqList` and `MarkdownRenderer` components
+### Priority 2 — Extract shared `FaqList` (DONE 2026-12-28) and `MarkdownRenderer` components
 Move the two duplicated components into `src/components/FaqList.tsx` and `src/components/MarkdownRenderer.tsx`. Eliminates three copies of `FaqList` (with their minor spacing drift) and two copies of the ReactMarkdown component map. Any future fix or feature applies once.
 
 ### Priority 3 — Replace arbitrary shadow values with tokens
@@ -417,6 +422,8 @@ The following components exist in shadcn/ui but are not yet wired into product-f
 
 ## 6. Homepage redesign additions (2026-12-03, A-05)
 
+> Replaced by section 7. Kept for history.
+
 **Logo sizes** (dark PNG only, `BRAND.logo` 930x268; 2x-safe max CSS height 134 px): header 40 px (mobile) / 48 px (lg); hero `h-20` (80 px) at 375 / `lg:h-28` (112 px); footer 40 px. Hero logo is eager + `fetchPriority="high"`, alt = brand name.
 
 **Hero** (`src/components/home/HomeHero.tsx`): logo, H1 = `BRAND.tagline`, sub, search (`GET /tools?q=`, label "Search Expert Advisors"), single filled primary CTA "Browse Expert Advisors", `categories` slot, `widget` slot (right column at lg, stacked below on mobile). Section padding standard `py-10 lg:py-14`. No "How it works".
@@ -430,3 +437,42 @@ The following components exist in shadcn/ui but are not yet wired into product-f
 **Motion rules:** colour/border transitions only; lifts and glows wrapped in `motion-safe:`; no pulsing, auto-scroll or counters; global `prefers-reduced-motion` rule in `styles.css`.
 
 **Changelog 2026-12-03:** added `components/home/*` (HomeHero, CategoryButtons, EaLogoWidget), global reduced-motion rule, section 6 docs.
+
+---
+
+## 7. Homepage v2 and light theme (2026-12-27)
+
+Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed.
+
+**Themes** (`styles.css`): dark is `:root`, light is the class `light` on `<html>`. `THEME_SCRIPT` (`src/lib/theme.ts`) sets it before the first paint: saved choice (`top10ea-theme`) first, else the device setting. The header button switches it. Use tokens for every colour; use `light:` only when a fixed colour fails contrast on light. `.theme-dark` keeps a block dark inside the light theme (footer, low drawdown). Dark `--background`, `--card`, `--muted-foreground` and related surfaces moved to the v2 palette.
+
+**New tokens:** `--hero`, `--mint` (place 1, closing band), `--step`, `--step-open`, `--loss` (drawdown bars), `--deep` (low drawdown ground).
+
+**Sections** (`components/home/*`): `HomeStairs` (ten steps, open places shown as open), `HomeRanking` (drop and gain on one scale, 4 sorts), `BestSelling`, `LowDrawdown` (measured drawdown only, up to 25%), `LatestTools`, `ScoreExplained` (uses `SCORE_WEIGHTS`), `ToolFinder`.
+
+**Best selling:** hidden until `BEST_SELLING_SLUGS` in `src/config/home.ts` holds the real order from WooCommerce. Never fill it with a guess.
+
+**Trust:** `RiskWarning` sits above the products in every section that has Buy buttons.
+
+---
+
+## 8. All other pages (2026-12-28)
+
+Same tokens and shapes as section 7. Shared parts live in `src/components/PageParts.tsx`: button and chip classes, `Crumbs`, `PageHero`, `ClosingBand`, `DeepBand`, `FaqList`, `FactTable`, `Figures`, `CardFigures` and `FiguresNote` (the five live figures), `MessagePage`. Use these before writing new markup.
+
+| Page | Built from |
+|---|---|
+| Shop, categories, pairs | `ListingPage` / `ListingView`, `ProductCard`, `RankedProductRow`, `ProductRow` |
+| Product | `product.$slug.tsx`; the old tabs are now sections on one page |
+| Live ranking and live result | `SignalRankings`, `SignalGrowth` |
+| Setting reviews | `setting-reviews.*`; `lib/mdTable.ts` reads the inputs out of the guide's tables |
+| Bundles and memberships | `OfferLayouts`, `OfferCard`, `PlanSelector` (still switched off by `OFFER_PAGES_ENABLED`) |
+| Legal | `InfoPage` |
+| 404 and errors | `MessagePage`; `defaultErrorComponent` in `router.tsx` covers every route without its own |
+
+**Rules**
+- Live figures always use the same five names and order: Monthly gain, Max DD, Gain, Profit factor, Days in history. They come from `FIGURES` in `lib/home.ts`. Unknown values say n/a. Max DD text uses `text-loss-ink`.
+- A tool with no scored signal says so. Never fill the gap with a guess.
+- Error screens use plain words. The technical message goes to the console only.
+- Pictures inside markdown are `<span>` wrappers, because a `<figure>` in a `<p>` breaks hydration.
+- `optionalRankings()` runs after the page's own data and is capped, so a slow ranking never blocks a page.
