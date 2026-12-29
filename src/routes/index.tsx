@@ -4,8 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { signalRankingsQuery } from "@/lib/api";
-import { homeGuidesQuery, homeToolsQuery } from "@/lib/home";
-import { BEST_SELLING_SLUGS } from "@/config/home";
+import { homeBestSellingQuery, homeGuidesQuery, homeToolsQuery } from "@/lib/home";
 import { BRAND } from "@/config/brand";
 import { ClosingBand, linkCls, mintButton } from "@/components/PageParts";
 import { OfferCard } from "@/components/OfferCard";
@@ -32,13 +31,18 @@ export const Route = createFileRoute("/")({
       ld: [organizationLd(), websiteLd()],
     }),
   loader: async ({ context: { queryClient } }) => {
-    // Only the tools are required; the page still works without rankings. Guides load in the browser.
+    // Only the tools are required; the page still works without the others. Guides load in the browser.
     const [tools] = await Promise.all([
       queryClient.ensureQueryData(homeToolsQuery()),
       queryClient.prefetchQuery({ ...signalRankingsQuery(), retry: false }),
+      queryClient.prefetchQuery({ ...homeBestSellingQuery(), retry: false }),
     ]);
     // Returned so the browser starts with the server's data; without it the page blanks and refetches.
-    return { tools, rankings: queryClient.getQueryData(signalRankingsQuery().queryKey) };
+    return {
+      tools,
+      rankings: queryClient.getQueryData(signalRankingsQuery().queryKey),
+      bestSelling: queryClient.getQueryData(homeBestSellingQuery().queryKey),
+    };
   },
   component: Index,
 });
@@ -81,6 +85,12 @@ function Index() {
     ...(initial.rankings && { initialData: initial.rankings }),
     staleTime: 60_000,
   });
+  const bestSelling =
+    useQuery({
+      ...homeBestSellingQuery(),
+      retry: false,
+      ...(initial.bestSelling && { initialData: initial.bestSelling }),
+    }).data ?? [];
   const guides = useQuery({ ...homeGuidesQuery(), retry: false }).data ?? [];
   const bundles = useQuery({
     ...offersQuery("bundle"),
@@ -98,7 +108,6 @@ function Index() {
   const ranked = (rankings.data ?? []).map((r) => ({ ...r, tool: bySlug.get(r.product.slug) }));
   // Signals without a score come last in the API and have no place yet.
   const top = ranked.filter((r) => r.score != null).slice(0, 10);
-  const bestSelling = BEST_SELLING_SLUGS.flatMap((slug) => bySlug.get(slug) ?? []);
 
   return (
     <>

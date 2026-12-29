@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, faqLd, pageHead, pickH1, productLd } from "@/lib/seo";
+import { breadcrumbLd, faqLd, pageHead, plain, pickH1, productLd } from "@/lib/seo";
 import {
   eaCategoriesQuery,
   imgUrl,
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/product/$slug")({
     const image = p.og_image ?? p.thumbnail_url;
     return pageHead({
       title,
-      description: p.meta_description ?? p.short_description ?? p.description?.slice(0, 160) ?? title,
+      description: p.meta_description ?? p.short_description ?? plain(p.description) ?? title,
       path,
       type: "product",
       image,
@@ -747,6 +747,7 @@ function ProductPage() {
   const catNames = [
     ...new Set(
       (p.ea_categories ?? []).flatMap((slug) => {
+        if (slug === "best-selling") return []; // a sales list, not what the tool is
         const c = eaCats?.find((x) => x.slug === slug);
         return (c?.parent_slug ? catName(c.parent_slug) : c?.name) ?? [];
       }),

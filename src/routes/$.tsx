@@ -78,6 +78,8 @@ function CategoryListing() {
       ]}
       data={data}
       rankings={rankings}
+      // Best sellers keep the order set in the admin; the ranked layout sorts by signal score.
+      layout={cat.slug === "best-selling" ? "grid" : "ranked"}
       heroExtra={
         <SiblingChips label={parent?.name ?? cat.name} items={siblings} current={base} />
       }

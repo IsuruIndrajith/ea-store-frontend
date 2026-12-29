@@ -1,6 +1,5 @@
 // A-05 homepage. Run: npx playwright test -c <config> (web :8080, store :9000).
 import { test, expect } from "@playwright/test";
-import { BEST_SELLING_SLUGS } from "../../../src/config/home";
 
 const API = "http://127.0.0.1:9000/api";
 const slugs = async (r: import("@playwright/test").APIRequestContext, q: string) =>
@@ -32,8 +31,11 @@ test("homepage wiring @1280", async ({ page, request }, info) => {
     .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
   expect(latest).toEqual((await slugs(request, "sort=newest&per_page=4")).map((x) => `/product/${x}`));
 
-  // No sales data in the API: the section stays away until config/home.ts lists real best sellers.
-  if (BEST_SELLING_SLUGS.length === 0) await expect(page.getByText("Best selling tools")).toHaveCount(0);
+  // The admin's order, first 5; no section while the category is off or empty.
+  const best = await slugs(request, "ea_category=best-selling&per_page=5");
+  await expect(page.getByTestId("home-best-selling").locator("h3 a")).toHaveCount(best.length);
+  for (const [i, s] of best.entries())
+    await expect(page.getByTestId("home-best-selling").locator("h3 a").nth(i)).toHaveAttribute("href", `/product/${s}`);
 
   for (const id of ["home-ranking", "home-low-drawdown", "home-latest"])
     await expect(page.getByTestId(id).getByTestId("risk-warning")).toBeVisible();

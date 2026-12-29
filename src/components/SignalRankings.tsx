@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ExternalLink } from "lucide-react";
 import {
   SCORE_WEIGHTS,
   SIGNAL_SORTS,
@@ -640,6 +641,16 @@ export function DetailView({ d, now }: { d: SignalDetail; now?: number }) {
               Source: MQL5 signal data. Growth &amp; trades updated {relTime(d.updated_at, now)};
               risk statistics updated {relTime(d.stats_updated_at, now)}.
             </p>
+            {d.signal_url && (
+              <a
+                href={d.signal_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-3 inline-flex min-h-11 items-center gap-1.5 ${linkCls}`}
+              >
+                View this signal on MQL5 <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
             <p className="mt-3 text-muted-foreground">
               Past performance does not guarantee future results.
             </p>

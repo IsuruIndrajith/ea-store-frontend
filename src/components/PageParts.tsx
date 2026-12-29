@@ -1,6 +1,8 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { focusRing } from "@/components/home/focus";
 import { h2Cls, wrapCls } from "@/components/home/shared";
 import {
@@ -171,9 +173,23 @@ export function FaqList({
                 className={`size-5 shrink-0 text-primary transition-transform ${open === i ? "rotate-45" : ""}`}
               />
             </button>
-            <p hidden={open !== i} className="text-pretty pb-5 pl-5 pr-14 text-muted-foreground">
-              {faq.answer}
-            </p>
+            <div
+              hidden={open !== i}
+              className="space-y-3 text-pretty break-words pb-5 pl-5 pr-14 text-muted-foreground [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+            >
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  a: ({ href, children }) => (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                      {children}
+                    </a>
+                  ),
+                }}
+              >
+                {faq.answer}
+              </ReactMarkdown>
+            </div>
           </div>
         ))}
       </div>

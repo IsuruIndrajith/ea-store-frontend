@@ -153,6 +153,10 @@ describe("signal rankings", () => {
     expect(html).toContain("monthly-heatmap");
     expect(html).toContain("Source: MQL5 signal data.");
     expect(html).not.toContain("mql5.com");
+    const url = "https://www.mql5.com/en/signals/1";
+    expect(renderToStaticMarkup(<DetailView d={{ ...detail, signal_url: url }} />)).toContain(
+      `href="${url}" target="_blank"`,
+    );
   });
   it("detail shows the five figures at the top", () => {
     const html = renderToStaticMarkup(<DetailView d={{ ...detail, days: 283 }} />);

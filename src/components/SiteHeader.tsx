@@ -49,7 +49,7 @@ function toggleTheme() {
   }
 }
 
-const topCls = `inline-flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${focusRing}`;
+const topCls = `inline-flex h-9 items-center rounded-md px-2 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${focusRing}`;
 
 /** Disclosure dropdown: links stay in the DOM (crawlable) and are hidden while closed. */
 function DesktopGroup({

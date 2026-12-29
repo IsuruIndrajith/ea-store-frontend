@@ -339,6 +339,7 @@ export interface SignalDetail extends SignalRow {
   equity: N;
   currency: string | null;
   // Optional: an older backend omits these.
+  signal_url?: string;
   /** [trade number, close date, growth %] */
   growth_history?: [number, string, number][] | null;
   profit?: N;
