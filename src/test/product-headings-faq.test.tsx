@@ -57,6 +57,25 @@ describe("FAQ rendered once", () => {
   });
 });
 
+describe("links in FAQ answers", () => {
+  const linked = [
+    {
+      question: "Q",
+      answer: "See [the signal](https://www.mql5.com/en/signals/1) or https://t.me/x now.",
+    },
+  ];
+  it("are clickable on the page and plain text in structured data", () => {
+    const html = renderToStaticMarkup(<FaqList faqs={linked} />);
+    expect(html).toMatch(/<a href="https:..www.mql5.com.en.signals.1" target="_blank"[^>]*>the signal</);
+    expect(html).toContain('href="https://t.me/x"');
+    expect(html).not.toContain("](");
+    expect(JSON.stringify(faqLd(linked))).toContain("See the signal or");
+    const text = (answer: string) => faqLd([{ question: "Q", answer }]).mainEntity[0]?.acceptedAnswer.text;
+    expect(text('[p](https://x.org/A_(b)) and [q](https://x.org "t (u)")')).toBe("p and q");
+    expect(text(null as never)).toBe("");
+  });
+});
+
 describe("stripFaqSection", () => {
   it("FAQ in the middle", () => {
     expect(stripFaqSection(md)).toBe("## Overview\ntext\n### Detail\nmore\n## Risk\nrisk text\n");

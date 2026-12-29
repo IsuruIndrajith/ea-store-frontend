@@ -450,7 +450,7 @@ Replaces section 6: `HomeHero`, `CategoryButtons` and `EaLogoWidget` are removed
 
 **Sections** (`components/home/*`): `HomeStairs` (ten steps, open places shown as open), `HomeRanking` (drop and gain on one scale, 4 sorts), `BestSelling`, `LowDrawdown` (measured drawdown only, up to 25%), `LatestTools`, `ScoreExplained` (uses `SCORE_WEIGHTS`), `ToolFinder`.
 
-**Best selling:** hidden until `BEST_SELLING_SLUGS` in `src/config/home.ts` holds the real order from WooCommerce. Never fill it with a guess.
+**Best selling:** the first 5 tools of the "Best Selling" category, picked and ordered in the store admin (EA Categories); hidden while that category is off or empty. Fill it from real WooCommerce sales, never with a guess.
 
 **Trust:** `RiskWarning` sits above the products in every section that has Buy buttons.
 

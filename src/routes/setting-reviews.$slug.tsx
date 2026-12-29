@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Plus } from "lucide-react";
-import { articleLd, breadcrumbLd, faqLd, pageHead, pickH1 } from "@/lib/seo";
+import { articleLd, breadcrumbLd, faqLd, pageHead, plain, pickH1 } from "@/lib/seo";
 import { setReviewQuery, productQuery, imgUrl, money } from "@/lib/api";
 import { toHomeTool } from "@/lib/home";
 import { guideInputs, knownFacts, type GuideInput } from "@/lib/mdTable";
@@ -27,9 +27,6 @@ import {
 import { RiskWarning } from "@/components/RiskWarning";
 import { focusRing } from "@/components/home/focus";
 import { ChoiceButtons, h2Cls, sectionCls, wrapCls } from "@/components/home/shared";
-
-const plain = (md?: string | null) =>
-  md?.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>~|-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) || undefined;
 
 export const Route = createFileRoute("/setting-reviews/$slug")({
   validateSearch: (s: Record<string, unknown>) => ({

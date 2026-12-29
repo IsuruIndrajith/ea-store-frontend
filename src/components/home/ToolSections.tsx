@@ -1,5 +1,5 @@
 import { RiskWarning } from "@/components/RiskWarning";
-import { CardFigures, Figures } from "@/components/PageParts";
+import { CardFigures, Figures, linkCls } from "@/components/PageParts";
 import { LOW_DRAWDOWN_MAX_PCT } from "@/config/home";
 import { SCORE_WEIGHTS } from "@/lib/api";
 import { hasFigures, lowDrawdown, shortPct, type HomeTool, type RankedTool } from "@/lib/home";
@@ -20,10 +20,15 @@ export function BestSelling({ tools, ranked }: ToolsProps) {
   return (
     <section id="best-selling" data-testid="home-best-selling" className={sectionCls}>
       <div className={wrapCls}>
-        <h2 className={h2Cls}>Best selling tools</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+          <h2 className={h2Cls}>Best selling tools</h2>
+          <a href="/best-selling" className={`inline-flex min-h-11 items-center ${linkCls}`}>
+            See all best selling tools
+          </a>
+        </div>
         <RiskWarning className="mt-4" />
-        <ul className="-mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:px-0">
-          {tools.slice(0, 5).map((t) => (
+        <ul className="relative -mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:px-0">
+          {tools.map((t) => (
             <li key={t.slug} className="flex w-[230px] shrink-0 snap-center flex-col lg:w-auto">
               <Art src={t.image} className="w-full" />
               <h3 className="mt-3.5 text-lg font-semibold leading-tight">

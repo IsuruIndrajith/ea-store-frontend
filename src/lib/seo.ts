@@ -182,13 +182,26 @@ export const productLd = (p: {
     : {}),
 });
 
+/** `[text](url)`, also when the url or its title holds one pair of brackets. */
+const MD_LINK = /!?\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g;
+
+/** Markdown as plain text for a meta description. */
+export const plain = (md?: string | null) =>
+  md
+    ?.replace(MD_LINK, "$1")
+    .replace(/[#*_`>~|-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160) || undefined;
+
 export const faqLd = (faqs: { question: string; answer: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({
     "@type": "Question",
     name: f.question,
-    acceptedAnswer: { "@type": "Answer", text: f.answer },
+    // The page shows links; structured data gets their text only. An editor can leave an answer empty.
+    acceptedAnswer: { "@type": "Answer", text: (f.answer ?? "").replace(MD_LINK, "$1") },
   })),
 });
 

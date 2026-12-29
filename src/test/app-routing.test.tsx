@@ -47,7 +47,9 @@ describe("buildNavItems", () => {
     ({ slug, path, name, parent_slug: parent, heading: null, intro: null, meta_title: null, meta_description: null, sort_order: 1, product_count: 0 });
 
   it("keeps the seed when the API is unavailable", () => {
-    expect(buildNavItems(NAV_ITEMS, null, null)).toEqual(NAV_ITEMS);
+    expect(buildNavItems(NAV_ITEMS, null, null)).toEqual(
+      NAV_ITEMS.map((i) => (i.href === "/best-selling" ? { ...i, hidden: true } : i)),
+    );
   });
 
   it("takes labels and children from the API and hides what it no longer lists", () => {

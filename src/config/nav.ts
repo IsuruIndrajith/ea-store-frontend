@@ -20,6 +20,8 @@ const mt = (base: string, mt4: string, mt5: string): NavChild[] => [
 /** Order and labels are fixed by the request; fallback seed values for API-fed labels. */
 export const NAV_ITEMS: NavItem[] = [
   { label: "All Tools", href: "/tools" },
+  // Shown once the category is switched on in the store admin.
+  { label: "Best Selling", href: "/best-selling" },
   {
     label: "Currency Pairs",
     children: ["XAUUSD", "BTCUSD", "EURUSD", "GBPUSD", "AUDCAD", "USDJPY"].map((p) => ({

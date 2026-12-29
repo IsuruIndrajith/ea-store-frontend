@@ -54,6 +54,15 @@ export const homeToolsQuery = () =>
     staleTime: 60_000,
   });
 
+/** Chosen and ordered in the store admin (EA Categories, Best Selling); empty while that is switched off. */
+export const homeBestSellingQuery = () =>
+  queryOptions({
+    queryKey: ["home", "best-selling"],
+    queryFn: async () =>
+      (await getProductsPage({ ea_category: "best-selling", per_page: 5 })).data.map(toHomeTool),
+    staleTime: 60_000,
+  });
+
 export const homeGuidesQuery = () =>
   queryOptions({
     queryKey: ["home", "guides"],
