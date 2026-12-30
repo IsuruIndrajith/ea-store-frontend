@@ -23,6 +23,7 @@ describe("sitemap", () => {
     expect(xml).not.toMatch(/ea-bundles|memberships|setting-reviews/);
     expect(buildSitemap(data, true)).toContain("/memberships/y");
     expect(xml).toContain("<loc>https://top10ea.com/refund-and-returns-policy</loc>");
+    expect(xml).toContain("<loc>https://top10ea.com/dmca-policy</loc>");
     expect(buildSitemap([...data, { type: "set_review", path: "/setting-reviews/s", updated_at: T }], false)).toContain("/setting-reviews</loc>");
   });
   it("lists learn-more pages and the /live-signal-ea index only when there are rankings", () => {

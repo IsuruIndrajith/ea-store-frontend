@@ -15,6 +15,7 @@ import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
+import { Route as DmcaPolicyRouteImport } from './routes/dmca-policy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundAndReturnsPolicyRouteImport } from './routes/refund-and-returns-policy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -64,6 +65,11 @@ const CartRoute = CartRouteImport.update({
 const ContactUsRoute = ContactUsRouteImport.update({
   id: '/contact-us',
   path: '/contact-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DmcaPolicyRoute = DmcaPolicyRouteImport.update({
+  id: '/dmca-policy',
+  path: '/dmca-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/contact-us': typeof ContactUsRoute
+  '/dmca-policy': typeof DmcaPolicyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-returns-policy': typeof RefundAndReturnsPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -202,6 +209,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/contact-us': typeof ContactUsRoute
+  '/dmca-policy': typeof DmcaPolicyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-returns-policy': typeof RefundAndReturnsPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/contact-us': typeof ContactUsRoute
+  '/dmca-policy': typeof DmcaPolicyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-returns-policy': typeof RefundAndReturnsPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/contact-us'
+    | '/dmca-policy'
     | '/privacy-policy'
     | '/refund-and-returns-policy'
     | '/robots.txt'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/contact-us'
+    | '/dmca-policy'
     | '/privacy-policy'
     | '/refund-and-returns-policy'
     | '/robots.txt'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/contact-us'
+    | '/dmca-policy'
     | '/privacy-policy'
     | '/refund-and-returns-policy'
     | '/robots.txt'
@@ -344,6 +356,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   ContactUsRoute: typeof ContactUsRoute
+  DmcaPolicyRoute: typeof DmcaPolicyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundAndReturnsPolicyRoute: typeof RefundAndReturnsPolicyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -406,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/contact-us'
       fullPath: '/contact-us'
       preLoaderRoute: typeof ContactUsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dmca-policy': {
+      id: '/dmca-policy'
+      path: '/dmca-policy'
+      fullPath: '/dmca-policy'
+      preLoaderRoute: typeof DmcaPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -572,6 +592,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   ContactUsRoute: ContactUsRoute,
+  DmcaPolicyRoute: DmcaPolicyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundAndReturnsPolicyRoute: RefundAndReturnsPolicyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

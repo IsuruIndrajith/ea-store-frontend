@@ -9,12 +9,13 @@ const LEGAL_PAGES = [
   { label: "Refund policy", href: "/refund-and-returns-policy" },
   { label: "Terms and conditions", href: "/terms-and-conditions" },
   { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "DMCA policy", href: "/dmca-policy" },
 ] as const;
 
 const isHeading = (n: ReactNode): n is ReactElement<{ id?: string; children?: ReactNode }> =>
   isValidElement(n) && n.type === "h2";
 
-/** Legal pages: title band with links to the other two, page contents, readable text column. */
+/** Legal pages: title band with links to the others, page contents, readable text column. */
 export function InfoPage({
   path,
   heading,
