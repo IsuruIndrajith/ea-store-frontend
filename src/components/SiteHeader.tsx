@@ -9,6 +9,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { CookieConsent } from "@/components/CookieConsent";
 import { RISK_WARNING_TEXT } from "@/components/RiskWarning";
 import { NAV_ITEMS, type NavItem } from "@/config/nav";
 import { useCart } from "@/lib/cart";
@@ -359,6 +360,7 @@ export function SiteFooter() {
         <p className="text-xs text-muted-foreground">
           <span data-testid="risk-warning">{RISK_WARNING_TEXT}</span> &nbsp;{BRAND.copyright}
         </p>
+        <CookieConsent />
       </div>
     </footer>
   );
