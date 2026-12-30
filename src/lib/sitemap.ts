@@ -8,6 +8,7 @@ export const LEGAL_PATHS = [
   "/privacy-policy",
   "/terms-and-conditions",
   "/refund-and-returns-policy",
+  "/dmca-policy",
 ];
 
 export type SitemapEntry = { type: string; path: string; updated_at: string | null };

@@ -301,6 +301,7 @@ const FOOTER_COLUMNS: [string, [string, string][]][] = [
       ["/privacy-policy", "Privacy Policy"],
       ["/terms-and-conditions", "Terms and Conditions"],
       ["/refund-and-returns-policy", "Refund and Returns Policy"],
+      ["/dmca-policy", "DMCA Takedown Policy & Report"],
     ],
   ],
 ];

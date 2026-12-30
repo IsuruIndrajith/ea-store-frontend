@@ -10,11 +10,11 @@ export const BRAND = {
   // EXAMPLE details: replace with the real company data before launch.
   contact: {
     company: "Top10EA Digital Ltd.",
-    email: "top10forexea@gmail.com",
+    email: "support@top10ea.com",
     telegram: "@Top10EAofficial",
     telegramUrl: "https://t.me/Top10EAofficial",
     hours: "24/7, every day of the year",
     responseTime: "immediately, 24/7",
   },
-  legalUpdated: "December 7, 2026",
+  legalUpdated: "December 30, 2026",
 } as const;
