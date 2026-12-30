@@ -52,8 +52,10 @@ export const Route = createFileRoute("/privacy-policy")({
       <h2>4. Cookies</h2>
       <p>
         We use essential cookies to keep you signed in and remember your cart. With your consent we
-        may use analytics cookies to understand how the site is used. You can block or delete
-        cookies in your browser settings; some features may then stop working.
+        use Google Analytics cookies to understand how the site is used. They stay off until you
+        accept, and you can change your choice at any time under "Cookie settings" at the bottom of
+        every page. You can also block or delete cookies in your browser settings; some features may
+        then stop working.
       </p>
 
       <h2>5. Sharing your data</h2>
