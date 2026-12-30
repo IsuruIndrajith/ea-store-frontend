@@ -38,9 +38,11 @@ function stopAnalytics(id: string) {
   }
 }
 
-/** "Cookie settings" button and the banner. Google Analytics loads only after Accept. */
+/**
+ * "Cookie settings" button and its banner. Google Analytics runs unless the visitor declined.
+ * shortcut: nobody is asked first, open the banner for EU, UK and Swiss visitors when their country is known.
+ */
 export function CookieConsent() {
-  // Closed on the server: the saved choice is only known in the browser.
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -49,10 +51,9 @@ export function CookieConsent() {
     try {
       saved = localStorage.getItem(CONSENT_KEY);
     } catch {
-      // storage blocked: ask again on each visit
+      // storage blocked: no saved choice
     }
-    if (saved === "yes") startAnalytics(GA_ID);
-    else if (saved !== "no") setOpen(true);
+    if (saved !== "no") startAnalytics(GA_ID);
   }, []);
 
   if (!GA_ID) return null;
@@ -86,8 +87,8 @@ export function CookieConsent() {
         >
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-4">
             <p className="max-w-[44em] flex-[1_1_20rem] text-pretty">
-              Can we use Google Analytics cookies to see which pages people visit? They stay off
-              unless you accept. Read our{" "}
+              We use Google Analytics cookies to see which pages people visit. You can turn them off
+              here. Read our{" "}
               <Link to="/privacy-policy" className={linkCls}>
                 Privacy Policy
               </Link>

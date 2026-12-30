@@ -44,18 +44,17 @@ export const Route = createFileRoute("/privacy-policy")({
         </li>
         <li>To answer support requests (performance of a contract and legitimate interest).</li>
         <li>To keep the site secure and prevent fraud (legitimate interest).</li>
-        <li>To measure and improve our pages (legitimate interest, or consent where required).</li>
+        <li>To measure and improve our pages (legitimate interest).</li>
         <li>To send product news, only if you have opted in. You can unsubscribe at any time.</li>
         <li>To meet tax, accounting and other legal obligations.</li>
       </ul>
 
       <h2>4. Cookies</h2>
       <p>
-        We use essential cookies to keep you signed in and remember your cart. With your consent we
-        use Google Analytics cookies to understand how the site is used. They stay off until you
-        accept, and you can change your choice at any time under "Cookie settings" at the bottom of
-        every page. You can also block or delete cookies in your browser settings; some features may
-        then stop working.
+        We use essential cookies to keep you signed in and remember your cart. We also use Google
+        Analytics cookies to understand how the site is used. You can turn them off at any time
+        under "Cookie settings" at the bottom of every page. You can also block or delete cookies in
+        your browser settings; some features may then stop working.
       </p>
 
       <h2>5. Sharing your data</h2>
