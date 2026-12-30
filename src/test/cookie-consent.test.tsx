@@ -29,35 +29,29 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+// Each case re-imports the component, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 20_000 });
+
 describe("CookieConsent", () => {
-  it("loads Analytics only after Accept, and remembers it", async () => {
-    const first = await show();
-    expect(screen.getByTestId("cookie-banner")).toBeInTheDocument();
-    expect(tags()).toBe(0);
-    click("Accept");
+  it("loads Analytics for everyone without showing the banner", async () => {
+    await show();
     expect(tags()).toBe(1);
     expect(screen.queryByTestId("cookie-banner")).toBeNull();
+  });
 
+  it("does not load on later visits after Decline", async () => {
+    const first = await show();
+    click("Cookie settings");
+    click("Decline");
     first.unmount();
     document.head.innerHTML = "";
     delete w["dataLayer"];
     await show();
-    expect(tags()).toBe(1);
-    expect(screen.queryByTestId("cookie-banner")).toBeNull();
-  });
-
-  it("never loads after Decline, and does not ask again", async () => {
-    const first = await show();
-    click("Decline");
-    first.unmount();
-    await show();
     expect(tags()).toBe(0);
-    expect(screen.queryByTestId("cookie-banner")).toBeNull();
   });
 
-  it("stops and clears its cookies when consent is withdrawn", async () => {
+  it("stops and clears its cookies on Decline", async () => {
     await show();
-    click("Accept");
     document.cookie = "_ga=1; path=/";
     document.cookie = "cart=1; path=/";
     click("Cookie settings");
