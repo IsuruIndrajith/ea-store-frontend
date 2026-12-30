@@ -33,6 +33,7 @@ describe("App routing", () => {
     ["/privacy-policy", "/privacy-policy"],
     ["/terms-and-conditions", "/terms-and-conditions"],
     ["/refund-and-returns-policy", "/refund-and-returns-policy"],
+    ["/dmca-policy", "/dmca-policy"],
     ["/forex-ea/mt5", "/$"],
     ["/myfxbook-ea", "/$"],
   ])("resolves %s to %s", (path, routeId) => {
